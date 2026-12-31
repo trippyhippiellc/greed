@@ -14,8 +14,11 @@
 // COINS: coinAt(index) gives the canonical ring position { x, y } (depends on
 // seed + index only; clear of the tier-0 bar at t = 0). coinAt(index, bars)
 // also moves the coin along its ring (or into the safe eye as a last resort)
-// to stay COIN_CLEAR (14) units from every bar. Pass the live bars at spawn
-// time (run.state.hazards works as-is) so a coin never appears inside a bar.
+// to stay COIN_CLEAR (14) units from every bar, never closer than
+// COIN_CLEAR_MIN (11). Core's hazard hit radius is 3.2 and coin pickup radius
+// is 7.5, so a spawn needs at least 10.7 units of clearance for the dot to
+// reach it without touching the bar. Pass the live bars at spawn time
+// (run.state.hazards works as-is) so a coin never appears inside a bar.
 
 const TAU = Math.PI * 2;
 const ARENA_R = 100;
@@ -26,7 +29,9 @@ const SPEED_TIER_STEP = 0.08;
 const SPEED_TIER_CAP = 1.8;
 
 const COIN_CLEAR = 14; // preferred distance from every bar at spawn
-const COIN_CLEAR_MIN = 6.5; // hard floor: bar hit radius 3.0 + coin radius
+// Hard floor: hazard hit radius 3.2 + coin pickup radius 7.5 = 10.7 in core.js,
+// plus a small margin. A coin closer to a bar than this cannot be reached safely.
+const COIN_CLEAR_MIN = 11;
 const COIN_MIN_SEP = 4; // minimum distance between two coins on one ring
 const COIN_RING_COUNT = 7;
 const COIN_RING_BASE = [22, 34, 46, 58, 69, 80, 90]; // radii, +-1.5 jitter
@@ -119,13 +124,14 @@ function clearanceAt(r, a, bars) {
 
 // Safe { r, a } near the ring point (r, a): the point itself if it is at least
 // `clear` from every bar, else the nearest ring angle that is (relaxing down to
-// COIN_CLEAR_MIN), else inside the safe eye (inside every bar's inner gap).
+// COIN_CLEAR_MIN), else inside the safe eye (inside every bar's inner gap and
+// at least COIN_CLEAR_MIN from every bar end).
 function placeSafe(r, a, bars, clear) {
   if (!bars || bars.length === 0) return { r, a };
   if (clearanceAt(r, a, bars) >= clear) return { r, a };
   const STEP = 0.05; // radians
   const maxK = Math.ceil(Math.PI / STEP);
-  const relax = [clear, clear * 0.75, clear * 0.5, COIN_CLEAR_MIN];
+  const relax = [clear, Math.max(COIN_CLEAR_MIN, clear * 0.8), COIN_CLEAR_MIN];
   for (let ci = 0; ci < relax.length; ci++) {
     const c = relax[ci];
     if (ci > 0 && c >= relax[ci - 1]) continue;
@@ -141,7 +147,8 @@ function placeSafe(r, a, bars, clear) {
     const g = Number(bars[i].gapStart);
     if (Number.isFinite(g) && g < minGap) minGap = g;
   }
-  return { r: Math.min(r, Math.max(0, minGap - 8)), a };
+  // Stay well inside the eye so the nearest bar end is COIN_CLEAR_MIN + margin away.
+  return { r: Math.min(r, Math.max(0, minGap - COIN_CLEAR_MIN - 0.1)), a };
 }
 
 function angularGap(a, b) {
