@@ -1,10 +1,10 @@
-// GREED shell entry (round 2): menu, daily board, name, buttons, shop wiring, service worker.
+// GREED shell entry: menu, daily board, name, buttons, shop wiring, service worker.
 import { dayString } from './arena.js';
 import {
   getName, setName, getBest, buildShareText, submitScore, top,
 } from './boards.js';
 import {
-  el, fmt, showToast, showScreen, screenName, renderAchievementsScreen, shareTextNow,
+  el, fmt, showToast, showScreen, screenName, renderAchievementsScreen, shareTextNow, flushPendingRewards,
 } from './ui.js';
 import {
   startRun, stopRun, doBank, quitRun, refreshWallet, applyEquipped, shareText, startLoop, unlockAudio, resizeRenderer, runHooks,
@@ -82,6 +82,7 @@ function refreshMenu() {
 function showMenu() {
   stopRun();
   refreshMenu();
+  if (flushPendingRewards() > 0) refreshWallet();
   showScreen('menu');
 }
 
@@ -149,6 +150,7 @@ function registerServiceWorker() {
 
 refreshMenu();
 showScreen('menu');
+try { if (flushPendingRewards() > 0) refreshWallet(); } catch (err) { /* ignore */ }
 try { pushEquipped(); } catch (err) { /* no cosmetics yet is fine */ }
 startLoop();
 registerServiceWorker();
