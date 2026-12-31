@@ -1,4 +1,4 @@
-// GREED shop screen (round 2): category tabs, item cards with live previews, buy and equip.
+// GREED shop screen: category tabs, item cards with live previews, buy and equip.
 import { CATEGORIES, byCategory, DEFAULTS } from './cosmetics.js';
 import { ACHIEVEMENTS, getWallet, isOwned, buy, equip, getEquipped } from './boards.js';
 import { el, fmt, showWallet, showToast, showScreen } from './ui.js';
@@ -106,7 +106,7 @@ function renderTabs() {
   }
 }
 
-/* One shop card: preview, name, desc, price or lock line, action (Buy / Equip / badge). */
+/* One shop card: preview with category chip, name, desc, price or lock line, action (Buy / Equip / badge). */
 function buildCard(item, eq, have) {
   const owned = ownedNow(item.id);
   const current = eq[item.category] === item.id;
@@ -124,7 +124,10 @@ function buildCard(item, eq, have) {
   canvas.width = 128;
   canvas.height = 128;
   canvas.setAttribute('aria-hidden', 'true');
-  preview.append(canvas);
+  const cat = document.createElement('span');
+  cat.className = 'shop-cat';
+  cat.textContent = TAB_LABEL[item.category] || item.category;
+  preview.append(canvas, cat);
 
   const info = document.createElement('div');
   info.className = 'shop-item';
@@ -170,11 +173,19 @@ function buildCard(item, eq, have) {
     btn.textContent = 'Equip';
     actions.append(btn);
   } else {
+    const short = Math.max(0, Math.ceil(Number(item.price) || 0) - have);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn shop-buy shop-buy-btn';
     btn.setAttribute('data-action', 'buy');
-    btn.textContent = 'Buy · ' + fmt(item.price);
+    if (short > 0) {
+      btn.disabled = true;
+      btn.classList.add('shop-buy--short');
+      btn.textContent = 'Need ' + fmt(short) + ' more';
+      btn.setAttribute('aria-label', 'Need ' + fmt(short) + ' more gummies');
+    } else {
+      btn.textContent = 'Buy · ' + fmt(item.price);
+    }
     actions.append(btn);
   }
   card.append(actions);
@@ -189,5 +200,8 @@ export function renderShop() {
   showWallet(have);
   renderTabs();
   el.shopGrid.textContent = '';
-  for (const item of byCategory(tab)) el.shopGrid.append(buildCard(item, eq, have));
+  const items = byCategory(tab).slice();
+  const at = items.findIndex((x) => x.id === eq[tab]);
+  if (at > 0) items.unshift(items.splice(at, 1)[0]);
+  for (const item of items) el.shopGrid.append(buildCard(item, eq, have));
 }

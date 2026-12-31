@@ -1,3 +1,27 @@
-/* GREED shell-only layout guards. The gummy look lives in styles.css (Agent 3). */
+/* GREED shell-only layout guards and small fixes. The gummy look lives in styles.css (Agent 3). */
 .achievement-body .achievement-reward { align-self: flex-start; margin-top: 4px; }
 .screen--achievements .achievements-title { margin-top: 0; }
+
+/* Shop tabs wrap to a second row so every category is visible and one-thumb reachable at 390 wide. */
+.shop-tabs { flex-wrap: wrap; overflow-x: visible; row-gap: 8px; }
+
+/* Category chip in the corner of each shop card preview. */
+.shop-preview .shop-cat {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 1;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: rgba(24, 9, 20, 0.72);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 236, 226, 0.22);
+  pointer-events: none;
+}
+
+/* End screen: Play again is the one main button; Shop & equip and Menu sit together as a quiet pair. */
+.end-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
