@@ -1,6 +1,20 @@
 // GREED core: rules, run state and events.
 // Plain ES module. No DOM and no dependencies. All positions and distances use world units.
 //
+// Round 2 (SPEC2 section 1): tap-to-roll control and a 'ready' state.
+//   - A new run waits in status 'ready': the clock is stopped, hazards are still, the fuse is
+//     full and no coins spawn. state.player.dir is the unit travel vector ({x:1,y:0} at start).
+//   - run.steer(x, y) turns the dot toward the tapped point (x, y) in world units. From 'ready'
+//     it also starts the run. A tap outside the rim (hypot(x, y) > ARENA_R) does not count and
+//     steer returns false.
+//   - In 'playing' the dot rolls straight along player.dir at the tier speed. It never stops on
+//     its own, collects coins on touch (it keeps rolling through them) and bounces off the rim
+//     at ARENA_R - PLAYER_R: player.dir is reflected about the radial normal and the speed is
+//     kept. Each bounce emits a 'bounce' event {x, y} at the rim point.
+//   - run.update(dt, input) still works. input is { px, py } or { steer: { x, y } } on a tap
+//     frame (both carry the tapped point in world units), or null on other frames. On a tap
+//     frame update acts like run.steer(px, py) and then advances the step.
+//
 // Imports from ./arena.js (owned by agent 2):
 //   makeArena(seed)          deterministic arena factory
 //   dayString(date)          local YYYY-MM-DD
@@ -23,12 +37,13 @@ export const PLAYER_R = 2.5;
 export const COIN_R = 3.0;
 export const COIN_LIFETIME = 4.0;
 
-// Rule constants (fixed by SPEC.md).
+// Rule constants. Coin, fuse, hazard, bank and tier rules are unchanged from round 1.
+// Round 2 speed: 62 units/s at tier 0, +6 per tier, cap 100.
 export const COIN_PICKUP_R = 6.0; // a coin is gathered when the distance from the player centre is under 6.0
 export const HAZARD_HIT_R = 3.0; // a bar is touched when the distance from the player centre to the bar segment is under 3.0
-export const PLAYER_SPEED_BASE = 55;
+export const PLAYER_SPEED_BASE = 62;
 export const PLAYER_SPEED_PER_TIER = 6;
-export const PLAYER_SPEED_CAP = 95;
+export const PLAYER_SPEED_CAP = 100;
 export const COIN_SPAWN_BASE = 0.55; // seconds per coin at tier 0
 export const COIN_SPAWN_MIN = 0.28; // fastest spawn interval (cap)
 export const COIN_SPAWN_TIER_STEP = 0.045; // seconds removed from the interval per tier
@@ -36,7 +51,7 @@ export const POT_PER_COIN = 10;
 export const MAX_DT = 0.05;
 
 const TAU = Math.PI * 2;
-const EDGE_R = ARENA_R - PLAYER_R; // the player dot stays fully inside the arena
+const EDGE_R = ARENA_R - PLAYER_R; // rim for the player centre: the dot stays fully inside the arena
 
 function mod(a, n) {
   const r = a % n;
@@ -47,7 +62,7 @@ function normalizeAngle(a) {
   return mod(a, TAU);
 }
 
-/** Player speed in units/s for a tier: 55 + 6 * tier, capped at 95. */
+/** Player roll speed in units/s for a tier: 62 + 6 * tier, capped at 100. */
 export function playerSpeedForTier(tier) {
   return Math.min(PLAYER_SPEED_CAP, PLAYER_SPEED_BASE + PLAYER_SPEED_PER_TIER * tier);
 }
@@ -74,7 +89,7 @@ function distPointToSegment(px, py, ax, ay, bx, by) {
 }
 
 /**
- * Create a run.
+ * Create a run. It starts in status 'ready' and waits for the first steer.
  * @param {{ arena?: object, seed?: string }} options arena from makeArena (or a seed string),
  *   seed string (the local day YYYY-MM-DD for daily play).
  */
@@ -88,7 +103,7 @@ export function createRun({ arena, seed } = {}) {
 
   const hazards = Array.isArray(arena.hazards) ? arena.hazards : [];
 
-  let status = 'playing';
+  let status = 'ready';
   let timeSec = 0;
   let score = 0;
   let pot = 0;
@@ -97,12 +112,16 @@ export function createRun({ arena, seed } = {}) {
   let coinsCollected = 0;
   let banks = 0;
   let endReason = null;
+  let bounces = 0; // rim bounces this run
+  let coinStreak = 0; // coins collected since the last bank
+  let maxCoinStreak = 0; // longest coin streak reached this run
 
   let hazardTime = 0; // seconds of hazard motion, scaled by speedForTier(tier)
   const player = { x: 0, y: 0, angle: 0 };
+  const dir = { x: 1, y: 0 }; // unit travel vector
   let coins = []; // { id, x, y, born }
   let nextCoinIndex = 0;
-  let spawnTimer = 0; // the first coin spawns on the first update step
+  let spawnTimer = 0; // the first coin spawns on the first playing step
   let events = [];
 
   function activeHazardCount() {
@@ -170,16 +189,101 @@ export function createRun({ arena, seed } = {}) {
       tier,
       fuse,
       fuseMax: FUSE_START,
-      player: { x: player.x, y: player.y, angle: player.angle },
+      player: { x: player.x, y: player.y, angle: player.angle, dir: { x: dir.x, y: dir.y } },
       coins: coinList,
       hazards: activeHazards(),
       coinsCollected,
       banks,
+      bounces,
+      coinStreak,
+      maxCoinStreak,
       endReason,
     };
   }
 
+  // Turn the dot toward the tapped point (x, y) in world units. Starts a ready run.
+  function steer(x, y) {
+    if (status === 'over') return false;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+    if (Math.hypot(x, y) > ARENA_R + 1e-9) return false; // taps outside the rim do not count
+    const dx = x - player.x;
+    const dy = y - player.y;
+    const d = Math.hypot(dx, dy);
+    if (d > 1e-9) {
+      dir.x = dx / d;
+      dir.y = dy / d;
+      player.angle = Math.atan2(dir.y, dir.x);
+    }
+    if (status === 'ready') status = 'playing';
+    return true;
+  }
+
+  // Tap point carried by update(dt, input): { px, py } or { steer: { x, y } }.
+  function readSteerInput(input) {
+    if (!input || typeof input !== 'object') return null;
+    const s = input.steer;
+    if (s && typeof s === 'object' && Number.isFinite(s.x) && Number.isFinite(s.y)) {
+      return { x: s.x, y: s.y };
+    }
+    if (Number.isFinite(input.px) && Number.isFinite(input.py)) {
+      return { x: input.px, y: input.py };
+    }
+    return null;
+  }
+
+  // Roll the dot straight along dir for `dist` units. On the rim (centre radius ARENA_R - PLAYER_R)
+  // reflect dir about the radial normal, keep the remaining distance and emit 'bounce'.
+  function moveWithBounce(dist) {
+    let remaining = dist;
+    let guard = 0;
+    while (remaining > 1e-12 && guard < 4) {
+      const nx = player.x + dir.x * remaining;
+      const ny = player.y + dir.y * remaining;
+      if (nx * nx + ny * ny <= EDGE_R * EDGE_R) {
+        player.x = nx;
+        player.y = ny;
+        remaining = 0;
+        break;
+      }
+
+      // Distance along dir to the rim: forward root of |p + dir * s| = EDGE_R (|dir| = 1).
+      const b = player.x * dir.x + player.y * dir.y;
+      const c = player.x * player.x + player.y * player.y - EDGE_R * EDGE_R;
+      let s = Math.sqrt(Math.max(0, b * b - c)) - b;
+      if (!(s >= 0)) s = 0;
+      if (s > remaining) s = remaining;
+      player.x += dir.x * s;
+      player.y += dir.y * s;
+
+      // Put the centre exactly on the rim and reflect about the radial normal.
+      const r = Math.hypot(player.x, player.y) || 1;
+      const ux = player.x / r;
+      const uy = player.y / r;
+      player.x = ux * EDGE_R;
+      player.y = uy * EDGE_R;
+      const dot = dir.x * ux + dir.y * uy;
+      if (dot > 0) {
+        dir.x -= 2 * dot * ux;
+        dir.y -= 2 * dot * uy;
+        const dl = Math.hypot(dir.x, dir.y) || 1;
+        dir.x /= dl;
+        dir.y /= dl;
+        player.angle = Math.atan2(dir.y, dir.x);
+      }
+
+      remaining -= s;
+      bounces += 1;
+      emit('bounce', { x: player.x, y: player.y });
+      guard += 1;
+    }
+  }
+
   function update(dt, input) {
+    if (status === 'over') return snapshot();
+
+    // A tap frame starts a ready run, or turns a rolling dot. Other frames pass null.
+    const tap = readSteerInput(input);
+    if (tap) steer(tap.x, tap.y);
     if (status !== 'playing') return snapshot();
 
     let step = Number(dt);
@@ -190,23 +294,8 @@ export function createRun({ arena, seed } = {}) {
     fuse -= step;
     hazardTime += step * tierSpeed();
 
-    // 1. Move the player toward the pointer at the tier speed, inside the arena.
-    if (input && Number.isFinite(input.px) && Number.isFinite(input.py)) {
-      const dx = input.px - player.x;
-      const dy = input.py - player.y;
-      const d = Math.hypot(dx, dy);
-      if (d > 1e-9) {
-        const travel = Math.min(d, playerSpeedForTier(tier) * step);
-        player.x += (dx / d) * travel;
-        player.y += (dy / d) * travel;
-        player.angle = Math.atan2(dy, dx);
-        const r = Math.hypot(player.x, player.y);
-        if (r > EDGE_R) {
-          player.x *= EDGE_R / r;
-          player.y *= EDGE_R / r;
-        }
-      }
-    }
+    // 1. Roll the dot straight along dir at the tier speed; bounce off the rim.
+    moveWithBounce(playerSpeedForTier(tier) * step);
 
     // 2. Spawn coins from the arena's deterministic sequence. The live bars are passed so
     //    the arena can keep a new coin clear of every bar.
@@ -225,7 +314,8 @@ export function createRun({ arena, seed } = {}) {
       coins = coins.filter((c) => timeSec - c.born < COIN_LIFETIME);
     }
 
-    // 4. Gather coins the player touches. Coins can save a run on the last step.
+    // 4. Gather coins the player touches. The dot keeps rolling through them. Coins can save a
+    //    run on the last step.
     const value = coinValueForTier(tier);
     if (coins.length) {
       const kept = [];
@@ -234,6 +324,8 @@ export function createRun({ arena, seed } = {}) {
           pot += value;
           fuse += FUSE_PER_COIN;
           coinsCollected += 1;
+          coinStreak += 1;
+          if (coinStreak > maxCoinStreak) maxCoinStreak = coinStreak;
           emit('coin', { x: c.x, y: c.y, value });
         } else {
           kept.push(c);
@@ -270,6 +362,7 @@ export function createRun({ arena, seed } = {}) {
     banks += 1;
     tier += 1;
     fuse = FUSE_START;
+    coinStreak = 0;
     emit('bank', { x: player.x, y: player.y, value: amount });
     emit('tierup', { value: tier });
     return true;
@@ -288,6 +381,7 @@ export function createRun({ arena, seed } = {}) {
       return snapshot();
     },
     update,
+    steer,
     bank,
     takeEvents,
   };
@@ -296,8 +390,10 @@ export function createRun({ arena, seed } = {}) {
 /**
  * End-of-run summary.
  * Events carry: coin {x, y, value}; bank {x, y, value = amount banked}; tierup {value = new tier};
- * hit {x, y, value = lost pot}; fuseout {x, y, value = lost pot}.
- * A run that is still playing summarizes as reason 'bankquit' (it has no endReason).
+ * bounce {x, y} (rim point); hit {x, y, value = lost pot}; fuseout {x, y, value = lost pot}.
+ * The summary keeps every round 1 field and adds `bounces` (rim bounces in the run) and
+ * `maxCoinStreak` (most coins collected without a bank in the run) for round 2 achievements.
+ * A run that is still ready or playing summarizes as reason 'bankquit' (it has no endReason).
  */
 export function summarize(run, day) {
   const s = run.state;
@@ -308,6 +404,8 @@ export function summarize(run, day) {
     tier: s.tier,
     banks: s.banks,
     coins: s.coinsCollected,
+    bounces: s.bounces ?? 0,
+    maxCoinStreak: s.maxCoinStreak ?? 0,
     reason: s.endReason || 'bankquit',
     durationMs: Math.round(s.timeSec * 1000),
   };
