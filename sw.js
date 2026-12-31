@@ -84,11 +84,14 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
-      const cached = await cache.match(req, { ignoreSearch: true });
+      // One cache entry per file: ignore any query string so it cannot shadow the real file.
+      const key = new URL(req.url);
+      key.search = '';
+      const cached = await cache.match(key.href);
       // Revalidate with the server so a cached file picks up updates on the next load.
       const network = fetch(req, { cache: 'no-cache' })
         .then((res) => {
-          if (res && res.ok && res.type === 'basic') cache.put(req, res.clone());
+          if (res && res.ok && res.type === 'basic') cache.put(key.href, res.clone());
           return res;
         })
         .catch(() => null);
