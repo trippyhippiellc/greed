@@ -9,6 +9,16 @@
 // Round 6: POST /score needs a run summary proof. The worker rechecks the summary
 // against the day seed and the game rules, rejects impossible scores, and rate
 // limits each name. See README.md for the rules, the limits and how to tune them.
+//
+// Round 8: gold gummy packs (real money through Stripe Checkout).
+//   GET  /gold/packs                     -> { ok, packs: [{ packId, gold, priceCents, currency, label }] }
+//   POST /gold/checkout { packId, playerId } -> { ok, url, sessionId, ... }
+//   POST /gold/redeem { packId, receipt, playerId } -> { ok, gold, totalGold, duplicate, ... }
+//   GET  /gold/balance?playerId=...      -> { ok, playerId, gold, purchases, record }
+//   POST /gold/restore { playerId | record } -> same shape as /gold/balance
+// Gold is granted only after Stripe confirms the Checkout Session is paid.
+// Each session id is stored once: a replay returns the same result and never
+// doubles gold. See README.md for Austin's setup steps and the limits.
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const BOARD_SIZE = 100;
@@ -32,6 +42,29 @@ const REASONS = new Set(['fuse', 'hit', 'bankquit']);
 // Rate limit: at most RATE_MAX POST /score calls per name in one window.
 const RATE_WINDOW_MS = 60 * 1000;
 const RATE_MAX = 10;
+
+// ---------------------------------------------------------------------------
+// Round 8: gold gummy packs. One source of truth for the shop.
+// priceCents is USD cents. The bonus is already in the gold amount.
+// priceEnv names the worker secret that holds the Stripe Price id for the pack.
+// If you change a price here, change the Stripe Price to match (same cents).
+// ---------------------------------------------------------------------------
+
+const GOLD_PACKS = [
+  { packId: 'gold-pack-100', gold: 100, priceCents: 99, currency: 'USD', label: '100 gold gummies', priceEnv: 'STRIPE_PRICE_GOLD_100' },
+  { packId: 'gold-pack-300', gold: 300, priceCents: 299, currency: 'USD', label: '300 gold gummies', priceEnv: 'STRIPE_PRICE_GOLD_300' },
+  { packId: 'gold-pack-800', gold: 800, priceCents: 799, currency: 'USD', label: '800 gold gummies', priceEnv: 'STRIPE_PRICE_GOLD_800' },
+];
+
+const PACKS_BY_ID = new Map(GOLD_PACKS.map((p) => [p.packId, p]));
+const GOLD_PAGE_URL = 'https://trippyhippiellc.github.io/greed/';
+const SESSION_RE = /^cs_[A-Za-z0-9_]{8,255}$/;
+const PLAYER_ID_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const MAX_GOLD_BODY = 2048;
+const MAX_RESTORE_BODY = 8192;
+const GOLD_RATE_WINDOW_MS = 60 * 1000;
+// Calls per minute per identity (IP address when present, else player id).
+const GOLD_RATE = { packs: 120, checkout: 10, redeem: 30, balance: 60, restore: 30 };
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -251,6 +284,342 @@ async function postScore(request, env) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Round 8: gold helpers (packs, Stripe Checkout, receipts, signed record)
+// ---------------------------------------------------------------------------
+
+function publicPack(p) {
+  return { packId: p.packId, gold: p.gold, priceCents: p.priceCents, currency: p.currency, label: p.label };
+}
+
+function goldError(error, status, extra = {}) {
+  return json({ ok: false, error, ...extra }, status);
+}
+
+function cleanPlayerId(value) {
+  if (typeof value !== 'string') return '';
+  const s = value.trim();
+  return PLAYER_ID_RE.test(s) ? s : '';
+}
+
+function cleanReceipt(value) {
+  if (typeof value !== 'string') return '';
+  const s = value.trim();
+  return SESSION_RE.test(s) ? s : '';
+}
+
+async function readJsonBody(request, maxBytes) {
+  const raw = await request.text();
+  if (raw.length > maxBytes) return { error: json({ ok: false, error: 'too_large' }, 413) };
+  let body;
+  try {
+    body = JSON.parse(raw);
+  } catch (_) {
+    return { error: json({ ok: false, error: 'bad_json' }, 400) };
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { error: json({ ok: false, error: 'bad_body' }, 400) };
+  }
+  return { body };
+}
+
+function stripeKey(env) {
+  return typeof env.STRIPE_SECRET_KEY === 'string' ? env.STRIPE_SECRET_KEY.trim() : '';
+}
+
+// One rate window per route + identity, stored in D1 (gold_rate table).
+// Every call counts, accepted or rejected. Returns { ok, retryAfter? }.
+async function takeGoldSlot(env, route, identity, now) {
+  const max = GOLD_RATE[route];
+  const windowStart = Math.floor(now / GOLD_RATE_WINDOW_MS) * GOLD_RATE_WINDOW_MS;
+  await env.DB.prepare(
+    `INSERT INTO gold_rate (key, window_start, count) VALUES (?1, ?2, 1)
+     ON CONFLICT(key) DO UPDATE SET
+       count = CASE WHEN gold_rate.window_start = excluded.window_start THEN gold_rate.count + 1 ELSE 1 END,
+       window_start = excluded.window_start`
+  ).bind(identity, windowStart).run();
+  const row = await env.DB.prepare(
+    'SELECT window_start, count FROM gold_rate WHERE key = ?1'
+  ).bind(identity).first();
+  const count = Number(row && row.count);
+  if (Number.isFinite(count) && count > max) {
+    const start = Number(row && row.window_start) || windowStart;
+    const retryAfter = Math.max(1, Math.ceil((start + GOLD_RATE_WINDOW_MS - now) / 1000));
+    return { ok: false, retryAfter };
+  }
+  return { ok: true };
+}
+
+// Gold limits are per caller: the Cloudflare IP header when present, else the
+// player id, else a shared bucket. Route name keeps the buckets separate.
+function goldRateIdentity(request, playerId) {
+  const ip = request.headers.get('CF-Connecting-IP');
+  if (ip && ip.trim()) return 'i:' + ip.trim().slice(0, 64);
+  const pid = cleanPlayerId(playerId);
+  if (pid) return 'p:' + pid;
+  return 'unknown';
+}
+
+function rate429(slot) {
+  return json({ ok: false, error: 'rate_limited', retryAfter: slot.retryAfter }, 429, {
+    'Retry-After': String(slot.retryAfter),
+  });
+}
+
+// Minimal Stripe API call with the secret key (never sent to the client).
+async function stripeRequest(env, method, path, form) {
+  const key = stripeKey(env);
+  if (!key) return { ok: false, error: 'gold_not_configured', status: 503 };
+  let res;
+  try {
+    res = await fetch('https://api.stripe.com/v1' + path, {
+      method,
+      headers: {
+        Authorization: `Bearer ${key}`,
+        ...(form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}),
+      },
+      ...(form ? { body: form.toString() } : {}),
+    });
+  } catch (_) {
+    return { ok: false, error: 'stripe_unreachable', status: 502 };
+  }
+  let data = null;
+  try {
+    data = await res.json();
+  } catch (_) {
+    data = null;
+  }
+  if (!res.ok) {
+    if (res.status === 404) return { ok: false, error: 'session_not_found', status: 400 };
+    return { ok: false, error: 'stripe_error', status: 502 };
+  }
+  return { ok: true, data: data && typeof data === 'object' ? data : {} };
+}
+
+// Signed record of paid gold, kept by the client so a new device can restore
+// it by player id. HMAC-SHA256 with GOLD_SIGN_KEY (falls back to the Stripe
+// secret when GOLD_SIGN_KEY is not set). Format: v1.<payload>.<signature>.
+function signKey(env) {
+  const own = typeof env.GOLD_SIGN_KEY === 'string' ? env.GOLD_SIGN_KEY.trim() : '';
+  return own || stripeKey(env);
+}
+
+function b64url(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function b64urlToBytes(text) {
+  const pad = '='.repeat((4 - (text.length % 4)) % 4);
+  const bin = atob(text.replace(/-/g, '+').replace(/_/g, '/') + pad);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function hmacB64(keyText, text) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(keyText), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(text));
+  return b64url(new Uint8Array(sig));
+}
+
+async function makeGoldRecord(env, playerId, totalGold, purchases) {
+  const key = signKey(env);
+  if (!key) return null;
+  const payload = { v: 1, playerId, gold: totalGold, purchases, iat: Date.now() };
+  const body = b64url(new TextEncoder().encode(JSON.stringify(payload)));
+  const sig = await hmacB64(key, body);
+  return `v1.${body}.${sig}`;
+}
+
+async function readGoldRecord(env, record) {
+  if (typeof record !== 'string' || record.length > MAX_RESTORE_BODY) return null;
+  const key = signKey(env);
+  if (!key) return null;
+  const parts = record.split('.');
+  if (parts.length !== 3 || parts[0] !== 'v1') return null;
+  const expected = await hmacB64(key, parts[1]);
+  if (expected.length !== parts[2].length) return null;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i += 1) diff |= expected.charCodeAt(i) ^ parts[2].charCodeAt(i);
+  if (diff !== 0) return null;
+  try {
+    const data = JSON.parse(new TextDecoder().decode(b64urlToBytes(parts[1])));
+    return data && data.v === 1 && cleanPlayerId(data.playerId) ? data : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+// Paid gold total and receipts for one player id. D1 is the authority.
+async function goldLedger(env, playerId) {
+  const totalRow = await env.DB.prepare(
+    'SELECT COALESCE(SUM(gold), 0) AS total FROM gold_receipts WHERE player_id = ?1'
+  ).bind(playerId).first();
+  const total = Math.max(0, Math.floor(Number(totalRow && totalRow.total) || 0));
+  const { results } = await env.DB.prepare(
+    'SELECT session_id, pack_id, gold, created_at FROM gold_receipts WHERE player_id = ?1 ORDER BY created_at ASC, session_id ASC LIMIT 500'
+  ).bind(playerId).all();
+  const purchases = (results || []).map((r) => ({
+    sessionId: r.session_id,
+    packId: r.pack_id,
+    gold: r.gold,
+    at: r.created_at,
+  }));
+  return { total, purchases };
+}
+
+async function goldBalancePayload(env, playerId) {
+  const ledger = await goldLedger(env, playerId);
+  const record = await makeGoldRecord(env, playerId, ledger.total, ledger.purchases);
+  return { ok: true, playerId, gold: ledger.total, purchases: ledger.purchases, record };
+}
+
+async function redeemResult(env, row, duplicate) {
+  const ledger = await goldLedger(env, row.player_id);
+  const record = await makeGoldRecord(env, row.player_id, ledger.total, ledger.purchases);
+  return json({
+    ok: true,
+    packId: row.pack_id,
+    gold: row.gold,
+    playerId: row.player_id,
+    totalGold: ledger.total,
+    duplicate,
+    record,
+  });
+}
+
+async function getGoldPacks(request, env) {
+  const slot = await takeGoldSlot(env, 'packs', goldRateIdentity(request, ''), Date.now());
+  if (!slot.ok) return rate429(slot);
+  return json({ ok: true, packs: GOLD_PACKS.map(publicPack) });
+}
+
+async function getGoldBalance(request, url, env) {
+  const playerId = cleanPlayerId(url.searchParams.get('playerId') || '');
+  const slot = await takeGoldSlot(env, 'balance', goldRateIdentity(request, playerId), Date.now());
+  if (!slot.ok) return rate429(slot);
+  if (!playerId) return goldError('bad_player', 400);
+  return json(await goldBalancePayload(env, playerId));
+}
+
+// Create one Stripe Checkout Session for a pack. The price id comes from a
+// worker secret; the client cannot choose an amount or a gold value.
+async function postGoldCheckout(request, env) {
+  const parsed = await readJsonBody(request, MAX_GOLD_BODY);
+  if (parsed.error) return parsed.error;
+  const body = parsed.body;
+  const slot = await takeGoldSlot(env, 'checkout', goldRateIdentity(request, body.playerId), Date.now());
+  if (!slot.ok) return rate429(slot);
+  const packId = typeof body.packId === 'string' ? body.packId.trim() : '';
+  const pack = PACKS_BY_ID.get(packId);
+  if (!pack) return goldError('unknown_pack', 400);
+  const playerId = cleanPlayerId(body.playerId);
+  if (!playerId) return goldError('bad_player', 400);
+  if (!stripeKey(env)) return goldError('gold_not_configured', 503);
+  const priceId = typeof env[pack.priceEnv] === 'string' ? env[pack.priceEnv].trim() : '';
+  if (!priceId) return goldError('price_not_set', 503);
+  const successUrl = typeof env.GOLD_SUCCESS_URL === 'string' && env.GOLD_SUCCESS_URL.trim()
+    ? env.GOLD_SUCCESS_URL.trim()
+    : `${GOLD_PAGE_URL}?gold=success&session_id={CHECKOUT_SESSION_ID}`;
+  const form = new URLSearchParams();
+  form.set('mode', 'payment');
+  form.set('success_url', successUrl);
+  form.set('cancel_url', `${GOLD_PAGE_URL}?gold=cancel`);
+  form.set('client_reference_id', playerId);
+  form.set('line_items[0][price]', priceId);
+  form.set('line_items[0][quantity]', '1');
+  form.set('metadata[packId]', pack.packId);
+  form.set('metadata[playerId]', playerId);
+  form.set('metadata[gold]', String(pack.gold));
+  const result = await stripeRequest(env, 'POST', '/checkout/sessions', form);
+  if (!result.ok) return goldError(result.error, result.status || 502);
+  const session = result.data;
+  if (typeof session.url !== 'string' || !/^https:\/\//.test(session.url)) return goldError('stripe_error', 502);
+  return json({
+    ok: true,
+    packId: pack.packId,
+    gold: pack.gold,
+    priceCents: pack.priceCents,
+    currency: pack.currency,
+    url: session.url,
+    sessionId: typeof session.id === 'string' ? session.id : '',
+  });
+}
+
+// Redeem a paid Checkout Session. The worker asks Stripe directly for the
+// session status, reads the pack from the session metadata, and grants only
+// that pack's gold. The session id is stored once, so a replay returns the
+// same result and never doubles gold.
+async function postGoldRedeem(request, env) {
+  const parsed = await readJsonBody(request, MAX_GOLD_BODY);
+  if (parsed.error) return parsed.error;
+  const body = parsed.body;
+  const slot = await takeGoldSlot(env, 'redeem', goldRateIdentity(request, body.playerId), Date.now());
+  if (!slot.ok) return rate429(slot);
+  const packId = typeof body.packId === 'string' ? body.packId.trim() : '';
+  const pack = PACKS_BY_ID.get(packId);
+  if (!pack) return goldError('unknown_pack', 400);
+  const receipt = cleanReceipt(body.receipt);
+  if (!receipt) return goldError('bad_receipt', 400);
+
+  const seen = await env.DB.prepare(
+    'SELECT session_id, player_id, pack_id, gold FROM gold_receipts WHERE session_id = ?1'
+  ).bind(receipt).first();
+  if (seen) return await redeemResult(env, seen, true);
+
+  if (!stripeKey(env)) return goldError('gold_not_configured', 503);
+  const result = await stripeRequest(env, 'GET', '/checkout/sessions/' + encodeURIComponent(receipt));
+  if (!result.ok) return goldError(result.error, result.status || 502);
+  const session = result.data;
+
+  // Never trust an amount or gold value sent by the client. Check Stripe.
+  if (session.status !== 'complete' || session.payment_status !== 'paid') {
+    return goldError('not_paid', 402);
+  }
+  const meta = session.metadata && typeof session.metadata === 'object' ? session.metadata : {};
+  if (meta.packId !== pack.packId) return goldError('pack_mismatch', 400);
+  if (Number(session.amount_total) !== pack.priceCents) return goldError('amount_mismatch', 400);
+  if (String(session.currency || '').toLowerCase() !== pack.currency.toLowerCase()) {
+    return goldError('amount_mismatch', 400);
+  }
+  const playerId = cleanPlayerId(meta.playerId) || cleanPlayerId(session.client_reference_id) || cleanPlayerId(body.playerId);
+  if (!playerId) return goldError('bad_player', 400);
+
+  const info = await env.DB.prepare(
+    `INSERT OR IGNORE INTO gold_receipts (session_id, player_id, pack_id, gold, amount_cents, currency, created_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`
+  ).bind(receipt, playerId, pack.packId, pack.gold, pack.priceCents, pack.currency.toLowerCase(), Date.now()).run();
+  const inserted = !!(info && info.meta && Number(info.meta.changes) > 0);
+  const row = await env.DB.prepare(
+    'SELECT session_id, player_id, pack_id, gold FROM gold_receipts WHERE session_id = ?1'
+  ).bind(receipt).first();
+  if (!row) return goldError('server_error', 500);
+  return await redeemResult(env, row, !inserted);
+}
+
+// Restore paid gold on a new device by player id, or by the signed record the
+// old device saved. The answer is always read fresh from D1.
+async function postGoldRestore(request, env) {
+  const parsed = await readJsonBody(request, MAX_RESTORE_BODY);
+  if (parsed.error) return parsed.error;
+  const body = parsed.body;
+  const slot = await takeGoldSlot(env, 'restore', goldRateIdentity(request, body.playerId), Date.now());
+  if (!slot.ok) return rate429(slot);
+  let playerId = '';
+  if (body.record != null && body.record !== '') {
+    const data = await readGoldRecord(env, body.record);
+    if (!data) return goldError('bad_record', 400);
+    playerId = data.playerId;
+  } else {
+    playerId = cleanPlayerId(body.playerId);
+    if (!playerId) return goldError('bad_player', 400);
+  }
+  return json(await goldBalancePayload(env, playerId));
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -262,6 +631,11 @@ export default {
     try {
       if (request.method === 'GET' && url.pathname === '/top') return await getTop(url, env);
       if (request.method === 'POST' && url.pathname === '/score') return await postScore(request, env);
+      if (request.method === 'GET' && url.pathname === '/gold/packs') return await getGoldPacks(request, env);
+      if (request.method === 'POST' && url.pathname === '/gold/checkout') return await postGoldCheckout(request, env);
+      if (request.method === 'POST' && url.pathname === '/gold/redeem') return await postGoldRedeem(request, env);
+      if (request.method === 'GET' && url.pathname === '/gold/balance') return await getGoldBalance(request, url, env);
+      if (request.method === 'POST' && url.pathname === '/gold/restore') return await postGoldRestore(request, env);
       return json({ ok: false, error: 'not_found' }, 404);
     } catch (_) {
       return json({ ok: false, error: 'server_error' }, 500);
