@@ -23,6 +23,8 @@ export const el = {};
 for (const key of Object.keys(ID)) el[key] = document.getElementById(ID[key]);
 
 export const fmt = (n) => Number.isFinite(Number(n)) ? Math.round(Number(n)).toLocaleString('en-US') : '0';
+/* 1 coin, 2 coins: pick the word that fits the count. */
+const countWord = (n, one, many) => Math.round(Number(n) || 0) === 1 ? one : many;
 
 export function formatDuration(ms) {
   const total = Math.max(0, Math.round((Number(ms) || 0) / 1000));
@@ -84,7 +86,8 @@ function achievementRow(a, isUnlocked) {
   desc.textContent = a.desc || '';
   const reward = document.createElement('span');
   reward.className = 'achievement-reward';
-  reward.textContent = fmt(rewardOf(a.id)) + ' gummies';
+  const gummies = rewardOf(a.id);
+  reward.textContent = fmt(gummies) + ' ' + countWord(gummies, 'gummy', 'gummies');
   body.append(name, desc, reward);
   const tag = document.createElement('span');
   tag.className = 'achievement-tag';
@@ -102,7 +105,7 @@ function endRewardRow(a, reward) {
   name.textContent = a.name || '';
   const value = document.createElement('span');
   value.className = 'end-reward-value achievement-reward';
-  value.textContent = fmt(reward) + ' gummies';
+  value.textContent = fmt(reward) + ' ' + countWord(reward, 'gummy', 'gummies');
   li.append(name, value);
   return li;
 }
@@ -149,7 +152,27 @@ const REASON_LINE = {
 export function reasonHeadline(reason) { return HEADLINE[reason] || 'Run over'; }
 export function reasonText(reason) { return REASON_LINE[reason] || 'Run over.'; }
 
-/* Fill the end screen from one plain view object. Score, coins, tier and share. */
+/* Set the word after a count on an end fact chip: "coin" or "coins". */
+function setEndFactWord(numEl, one, many) {
+  if (!numEl) return;
+  const word = countWord(String(numEl.textContent || '').replace(/,/g, ''), one, many);
+  const next = numEl.nextSibling;
+  if (next && next.nodeType === 3) {
+    next.nodeValue = ' ' + word;
+    return;
+  }
+  const parent = numEl.parentNode;
+  if (!parent) return;
+  let wordEl = parent.querySelector('.end-fact-word');
+  if (!wordEl) {
+    wordEl = document.createElement('span');
+    wordEl.className = 'end-fact-word';
+    parent.appendChild(wordEl);
+  }
+  wordEl.textContent = word;
+}
+
+/* Fill the end screen from one plain view object. Score, coins, banks and share. */
 export function fillEndScreen(v) {
   const reason = v.reason || 'fuse';
   if (el.endTitle) el.endTitle.textContent = reasonHeadline(reason);
@@ -157,9 +180,14 @@ export function fillEndScreen(v) {
     el.endReason.textContent = reasonText(reason);
     el.endReason.className = 'end-reason' + (HEADLINE[reason] ? ' end-reason--' + reason : '');
   }
+  const coins = Math.max(0, Math.round(Number(v.coins) || 0));
+  const banks = Math.max(0, Math.round(Number(v.banks ?? v.tier) || 0));
   if (el.endScore) el.endScore.textContent = fmt(v.score);
-  if (el.endTier) el.endTier.textContent = String(v.tier ?? 0);
-  if (el.endCoins) el.endCoins.textContent = String(v.coins ?? 0);
+  /* The chip id stays end-tier; one bank is one tier, so the count reads as banks. */
+  if (el.endTier) el.endTier.textContent = fmt(banks);
+  setEndFactWord(el.endTier, 'bank', 'banks');
+  if (el.endCoins) el.endCoins.textContent = fmt(coins);
+  setEndFactWord(el.endCoins, 'coin', 'coins');
   if (el.newBest) el.newBest.hidden = !v.isNewBest;
   if (el.endGummiesN) el.endGummiesN.textContent = fmt(v.earned);
   if (el.endGummiesWord) el.endGummiesWord.textContent = Math.round(Number(v.earned) || 0) === 1 ? 'gummy' : 'gummies';
@@ -197,7 +225,7 @@ export function flushPendingRewards() {
   }
   try { clearPendingRewards(); } catch (err) { /* ignore */ }
   const label = (names.length === 1 ? 'New achievement: ' : 'New achievements: ') + names.join(', ');
-  showToast(total > 0 ? label + ' · +' + fmt(total) + ' gummies' : label, 4500);
+  showToast(total > 0 ? label + ' · +' + fmt(total) + ' ' + countWord(total, 'gummy', 'gummies') : label, 4500);
   return list.length;
 }
 
