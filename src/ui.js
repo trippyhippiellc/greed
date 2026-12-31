@@ -1,5 +1,5 @@
 // GREED shell UI helpers (round 2): element refs, screens, wallet display, list items, end screen.
-import { ACHIEVEMENTS, unlocked, achievementReward } from './boards.js';
+import { ACHIEVEMENTS, unlocked, achievementReward, pendingRewards, clearPendingRewards } from './boards.js';
 
 const ID = {
   app: 'app', stage: 'stage', canvas: 'game-canvas', readyOverlay: 'ready-overlay',
@@ -166,9 +166,7 @@ export function fillEndScreen(v) {
   if (el.endGummiesN) el.endGummiesN.textContent = fmt(v.earned);
   if (el.endGummiesWord) el.endGummiesWord.textContent = Math.round(Number(v.earned) || 0) === 1 ? 'gummy' : 'gummies';
   if (el.endGummies) el.endGummies.hidden = false;
-  if (el.endWalletN) el.endWalletN.textContent = fmt(v.wallet);
-  if (el.endWalletWord) el.endWalletWord.textContent = Math.round(Number(v.wallet) || 0) === 1 ? 'gummy' : 'gummies';
-  if (el.endWallet) el.endWallet.hidden = false;
+  showEndWallet(v.wallet);
   if (el.endAchList) el.endAchList.textContent = '';
   const fresh = Array.isArray(v.fresh) ? v.fresh : [];
   if (el.endAchWrap) el.endAchWrap.hidden = fresh.length === 0;
@@ -181,6 +179,30 @@ export function fillEndScreen(v) {
     el.shareBtn.hidden = !v.shareText;
     el.shareBtn.textContent = 'Share run';
   }
+}
+
+/* Wallet line on the end screen. Called again if a board reward lands late. */
+export function showEndWallet(wallet) {
+  if (el.endWalletN) el.endWalletN.textContent = fmt(wallet);
+  if (el.endWalletWord) el.endWalletWord.textContent = Math.round(Number(wallet) || 0) === 1 ? 'gummy' : 'gummies';
+  if (el.endWallet) el.endWallet.hidden = false;
+}
+
+/* Show rewards paid in the background (Top 100 from the board) in a toast once, then clear them. */
+export function flushPendingRewards() {
+  let list = [];
+  try { list = (pendingRewards() || []).filter(Boolean); } catch (err) { list = []; }
+  if (!list.length) return 0;
+  let total = 0;
+  const names = [];
+  for (const a of list) {
+    total += Math.max(0, Number(a.reward) || 0);
+    if (a.name) names.push(a.name);
+  }
+  try { clearPendingRewards(); } catch (err) { /* ignore */ }
+  const label = (names.length === 1 ? 'New achievement: ' : 'New achievements: ') + names.join(', ');
+  showToast(total > 0 ? label + ' · +' + fmt(total) + ' gummies' : label, 4500);
+  return list.length;
 }
 
 /* ------------------------------------------------------------------ share */
