@@ -7,16 +7,15 @@ const ID = {
   bankBtn: 'bank-btn', bankPot: 'bank-pot', quitBtn: 'quit-btn',
   screenMenu: 'screen-menu', screenShop: 'screen-shop', screenAchievements: 'screen-achievements', screenEnd: 'screen-end',
   walletAmount: 'wallet-amount', shopWalletAmount: 'shop-wallet-amount', achWalletAmount: 'ach-wallet-amount',
-  nameInput: 'name-input', bestToday: 'best-today', menuDay: 'menu-day', boardList: 'board-list', boardNote: 'board-note',
+  nameInput: 'name-input', bestToday: 'best-today', boardNote: 'board-note', challengeLine: 'challenge-line',
   playBtn: 'play-btn', shopBtn: 'shop-btn', achievementsBtn: 'achievements-btn', soundBtn: 'sound-btn',
   shopBack: 'shop-back', shopTabs: 'shop-tabs', shopGrid: 'shop-grid', shopTitle: 'shop-title', shopSub: 'shop-sub',
   achBack: 'achievements-back', achList: 'achievements-list', achCount: 'achievements-count',
-  endDay: 'end-day', endTitle: 'end-title', endReason: 'end-reason', endScore: 'end-score', newBest: 'new-best',
-  endTier: 'end-tier', endBanks: 'end-banks', endCoins: 'end-coins', endTime: 'end-time',
+  endTitle: 'end-title', endReason: 'end-reason', endScore: 'end-score', newBest: 'new-best',
+  endTier: 'end-tier', endCoins: 'end-coins',
   endGummies: 'end-gummies', endGummiesN: 'end-gummies-n', endGummiesWord: 'end-gummies-word',
-  endWallet: 'end-wallet', endWalletN: 'end-wallet-n', endWalletWord: 'end-wallet-word',
   endAchWrap: 'end-achievements-wrap', endAchList: 'end-achievements-list', endOffer: 'end-offer',
-  endShopBtn: 'end-shop-btn', shareText: 'share-text', shareBtn: 'share-btn', againBtn: 'again-btn', menuBtn: 'menu-btn',
+  endShopBtn: 'end-shop-btn', shareBtn: 'share-btn', againBtn: 'again-btn', menuBtn: 'menu-btn',
   toast: 'toast',
 };
 
@@ -150,44 +149,40 @@ const REASON_LINE = {
 export function reasonHeadline(reason) { return HEADLINE[reason] || 'Run over'; }
 export function reasonText(reason) { return REASON_LINE[reason] || 'Run over.'; }
 
-/* Fill every field of the end screen from one plain view object. */
+/* Fill the end screen from one plain view object. Score, coins, tier and share. */
 export function fillEndScreen(v) {
   const reason = v.reason || 'fuse';
-  if (el.endDay) el.endDay.textContent = 'Daily arena ' + (v.day || '');
-  el.endTitle.textContent = reasonHeadline(reason);
-  el.endReason.textContent = reasonText(reason);
-  el.endReason.className = 'end-reason' + (HEADLINE[reason] ? ' end-reason--' + reason : '');
-  el.endScore.textContent = fmt(v.score);
-  el.endTier.textContent = String(v.tier ?? 0);
-  el.endBanks.textContent = String(v.banks ?? 0);
-  el.endCoins.textContent = String(v.coins ?? 0);
-  el.endTime.textContent = formatDuration(v.durationMs);
+  if (el.endTitle) el.endTitle.textContent = reasonHeadline(reason);
+  if (el.endReason) {
+    el.endReason.textContent = reasonText(reason);
+    el.endReason.className = 'end-reason' + (HEADLINE[reason] ? ' end-reason--' + reason : '');
+  }
+  if (el.endScore) el.endScore.textContent = fmt(v.score);
+  if (el.endTier) el.endTier.textContent = String(v.tier ?? 0);
+  if (el.endCoins) el.endCoins.textContent = String(v.coins ?? 0);
   if (el.newBest) el.newBest.hidden = !v.isNewBest;
   if (el.endGummiesN) el.endGummiesN.textContent = fmt(v.earned);
   if (el.endGummiesWord) el.endGummiesWord.textContent = Math.round(Number(v.earned) || 0) === 1 ? 'gummy' : 'gummies';
   if (el.endGummies) el.endGummies.hidden = false;
-  showEndWallet(v.wallet);
   if (el.endAchList) el.endAchList.textContent = '';
   const fresh = Array.isArray(v.fresh) ? v.fresh : [];
   if (el.endAchWrap) el.endAchWrap.hidden = fresh.length === 0;
-  for (const row of fresh) {
-    if (!row || !row.achievement) continue;
-    el.endAchList.append(endRewardRow(row.achievement, Math.max(0, Number(row.reward) || 0)));
+  if (el.endAchList) {
+    for (const row of fresh) {
+      if (!row || !row.achievement) continue;
+      el.endAchList.append(endRewardRow(row.achievement, Math.max(0, Number(row.reward) || 0)));
+    }
   }
-  if (el.shareText) el.shareText.textContent = v.shareText || '';
   if (el.shareBtn) {
     el.shareBtn.hidden = !v.shareText;
-    el.shareBtn.textContent = 'Share run';
+    el.shareBtn.textContent = SHARE_LABEL;
+    el.shareBtn.dataset.label = SHARE_LABEL;
     el.shareBtn.dataset.share = v.shareText || '';
   }
 }
 
-/* Wallet line on the end screen. Called again if a board reward lands late. */
-export function showEndWallet(wallet) {
-  if (el.endWalletN) el.endWalletN.textContent = fmt(wallet);
-  if (el.endWalletWord) el.endWalletWord.textContent = Math.round(Number(wallet) || 0) === 1 ? 'gummy' : 'gummies';
-  if (el.endWallet) el.endWallet.hidden = false;
-}
+/* Kept for callers: the wallet pill is not on the end screen any more. */
+export function showEndWallet() {}
 
 /* Show rewards paid in the background (Top 100 from the board) in a toast once, then clear them. */
 export function flushPendingRewards() {
@@ -208,11 +203,25 @@ export function flushPendingRewards() {
 
 /* ------------------------------------------------------------------ share */
 
+const SHARE_LABEL = 'Share';
+
+/* Native share sheet when the browser has one (iPhone, Android, some desktops).
+   The share text from buildShareText has the line then the link on the next line,
+   so the link goes in `url` and the line stays in `text`. Copy is the fallback. */
 export async function shareTextNow(text, btn) {
-  if (!text) return;
-  if (navigator.share) {
+  const full = String(text || '');
+  if (!full) return;
+  const label = (btn && btn.dataset && btn.dataset.label) || SHARE_LABEL;
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    let data = { title: 'GREED', text: full };
+    const at = full.lastIndexOf('\n');
+    if (at > 0) {
+      const line = full.slice(0, at).trim();
+      const link = full.slice(at + 1).trim();
+      if (line && /^https?:\/\//.test(link)) data = { title: 'GREED', text: line, url: link };
+    }
     try {
-      await navigator.share({ title: 'GREED', text });
+      await navigator.share(data);
       return;
     } catch (err) {
       if (err && err.name === 'AbortError') return;
@@ -221,29 +230,29 @@ export async function shareTextNow(text, btn) {
   let copied = false;
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(full);
       copied = true;
     }
   } catch (err) { /* fall back below */ }
   if (!copied) {
     try {
       const ta = document.createElement('textarea');
-      ta.value = text;
+      ta.value = full;
       ta.setAttribute('readonly', '');
       ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;width:1px;height:1px;opacity:0;';
       document.body.appendChild(ta);
       ta.focus();
       ta.select();
-      ta.setSelectionRange(0, text.length);
+      ta.setSelectionRange(0, full.length);
       copied = document.execCommand('copy');
       ta.remove();
     } catch (err) { copied = false; }
   }
   if (copied) {
-    showToast('Copied. Paste it anywhere.');
+    showToast('Copied. Paste it anywhere.', 1800);
     if (btn) {
-      btn.textContent = 'Copied!';
-      setTimeout(() => { btn.textContent = 'Share run'; }, 1600);
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = label; }, 1600);
     }
   } else {
     showToast('Could not copy. Press and hold the text to copy it.', 3200);

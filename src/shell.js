@@ -1,10 +1,10 @@
 // GREED shell entry: menu, daily board, name, buttons, shop wiring, service worker.
 import { dayString } from './arena.js';
 import {
-  getName, setName, getBest, buildShareText, submitScore, top,
+  getName, setName, getBest, getChallenge, challengeLine, top,
 } from './boards.js';
 import {
-  el, fmt, showToast, showScreen, screenName, renderAchievementsScreen, shareTextNow, flushPendingRewards,
+  el, fmt, showScreen, screenName, renderAchievementsScreen, shareTextNow, flushPendingRewards,
 } from './ui.js';
 import {
   startRun, stopRun, doBank, quitRun, refreshWallet, applyEquipped, shareText, startLoop, unlockAudio, resizeRenderer, runHooks,
@@ -16,54 +16,41 @@ let day = dayString(new Date());
 let profileName = '';
 let boardSeq = 0;
 
+/* Challenge link (?beat=&d=&n=): Play starts that day until one run ends. */
+let challenge = null;
+try { challenge = getChallenge(); } catch (err) { challenge = null; }
+let challengeLive = !!challenge;
+
 function persistName() {
   try { setName(profileName); } catch (err) { /* ignore */ }
 }
 
 /* ------------------------------------------------------------------ daily board */
 
-function boardEmpty(text) {
-  const li = document.createElement('li');
-  li.className = 'board-empty';
-  li.textContent = text;
-  el.boardList.append(li);
-}
+const BOARD_OFF = 'Daily board: off. Your best stays on this phone.';
 
+/* The board is one small line under the controls, never a box. */
 async function loadBoard(whichDay) {
-  if (!el.boardList) return;
+  if (!el.boardNote) return;
   const seq = ++boardSeq;
-  el.boardList.textContent = '';
-  boardEmpty('Loading...');
-  if (el.boardNote) el.boardNote.textContent = '';
+  el.boardNote.textContent = 'Daily board: checking...';
   let res = null;
   try { res = await top(whichDay, 5); } catch (err) { res = null; }
   if (seq !== boardSeq || whichDay !== day || screenName() !== 'menu') return;
-  el.boardList.textContent = '';
-  const rows = res && Array.isArray(res.rows) ? res.rows.slice(0, 5) : null;
+  const rows = res && Array.isArray(res.rows) ? res.rows.slice(0, 3) : null;
   if (!res || res.offline || !rows) {
-    boardEmpty('Daily board is offline. Your best today is saved on this device.');
+    el.boardNote.textContent = BOARD_OFF;
     return;
   }
   if (!rows.length) {
-    boardEmpty('No scores yet today. Be the first.');
+    el.boardNote.textContent = 'Daily board: no scores yet today.';
     return;
   }
-  rows.forEach((r, i) => {
-    const li = document.createElement('li');
+  const parts = rows.map((r) => {
     const rowName = String((r && r.name) || 'Player').slice(0, 16);
-    li.className = 'board-row' + (profileName && rowName === profileName ? ' is-you' : '');
-    const rank = document.createElement('span');
-    rank.className = 'board-rank';
-    rank.textContent = String(i + 1);
-    const nm = document.createElement('span');
-    nm.className = 'board-name';
-    nm.textContent = rowName;
-    const sc = document.createElement('span');
-    sc.className = 'board-score';
-    sc.textContent = fmt(r && r.score);
-    li.append(rank, nm, sc);
-    el.boardList.append(li);
+    return rowName + ' ' + fmt(r && r.score);
   });
+  el.boardNote.textContent = 'Daily board: ' + parts.join(' · ');
 }
 
 /* ------------------------------------------------------------------ menu */
@@ -75,9 +62,20 @@ function refreshMenu() {
   let best = 0;
   try { best = Number(getBest(day)) || 0; } catch (err) { best = 0; }
   if (el.bestToday) el.bestToday.textContent = fmt(best);
-  if (el.menuDay) el.menuDay.textContent = 'Daily arena ' + day;
+  if (el.challengeLine) {
+    const line = challenge && challengeLive ? challengeLine(challenge) : '';
+    el.challengeLine.textContent = line;
+    el.challengeLine.hidden = !line;
+  }
+  refreshSoundBtn();
   refreshWallet();
   loadBoard(day);
+}
+
+/* Seed day for Play: the challenge day when a challenge link is open, else today. */
+function playDay() {
+  if (challenge && challengeLive && challenge.day) return challenge.day;
+  return dayString(new Date());
 }
 
 function showMenu() {
@@ -100,7 +98,7 @@ if (el.nameInput) {
       e.preventDefault();
       el.nameInput.blur();
       unlockAudio();
-      startRun(dayString(new Date()));
+      startRun(playDay());
     }
   });
   el.nameInput.addEventListener('blur', () => {
@@ -109,7 +107,7 @@ if (el.nameInput) {
   });
 }
 
-/* Sound switch: hidden until agent 3's audio module has a mute function. */
+/* Sound switch: shown when the audio module has a mute function, hidden when not. */
 function refreshSoundBtn() {
   const btn = el.soundBtn;
   if (!btn) return;
@@ -129,7 +127,7 @@ if (el.soundBtn) {
   });
 }
 
-el.playBtn.addEventListener('click', () => { unlockAudio(); startRun(dayString(new Date())); });
+el.playBtn.addEventListener('click', () => { unlockAudio(); startRun(playDay()); });
 el.againBtn.addEventListener('click', () => { unlockAudio(); startRun(dayString(new Date())); });
 el.menuBtn.addEventListener('click', () => { showMenu(); });
 el.bankBtn.addEventListener('click', (e) => { e.preventDefault(); doBank(); });
@@ -144,6 +142,8 @@ if (el.achBack) el.achBack.addEventListener('click', () => { showMenu(); });
 if (el.shareBtn) el.shareBtn.addEventListener('click', () => { shareTextNow(shareText() || el.shareBtn.dataset.share || '', el.shareBtn); });
 
 runHooks.onLeave = showMenu;
+/* One challenge run is enough: back to the normal arena and the normal share link. */
+runHooks.onEnd = () => { challengeLive = false; };
 
 /* After a purchase the shop asks the shell to update the game at once. */
 initShop({
@@ -171,7 +171,8 @@ function registerServiceWorker() {
 
 refreshMenu();
 showScreen('menu');
-if (hasSoundMute()) { setSoundMuted(isSoundMuted()); refreshSoundBtn(); }
+if (hasSoundMute()) { setSoundMuted(isSoundMuted()); }
+refreshSoundBtn();
 try { if (flushPendingRewards() > 0) refreshWallet(); } catch (err) { /* ignore */ }
 try { pushEquipped(); } catch (err) { /* no cosmetics yet is fine */ }
 startLoop();
