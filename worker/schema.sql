@@ -20,3 +20,25 @@ CREATE TABLE IF NOT EXISTS name_rate (
   window_start INTEGER NOT NULL,
   count INTEGER NOT NULL
 );
+
+-- Round 8: each paid Stripe Checkout Session is stored once. The primary key on
+-- session_id makes redeem idempotent: a replay never inserts a second row and
+-- never adds gold twice. SUM(gold) for a player_id is the paid gold total.
+CREATE TABLE IF NOT EXISTS gold_receipts (
+  session_id TEXT NOT NULL PRIMARY KEY,
+  player_id TEXT NOT NULL,
+  pack_id TEXT NOT NULL,
+  gold INTEGER NOT NULL,
+  amount_cents INTEGER NOT NULL,
+  currency TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_gold_receipts_player ON gold_receipts (player_id, created_at);
+
+-- Round 8: per-caller rate limit for the gold endpoints (fixed window, counts every call).
+CREATE TABLE IF NOT EXISTS gold_rate (
+  key TEXT NOT NULL PRIMARY KEY,
+  window_start INTEGER NOT NULL,
+  count INTEGER NOT NULL
+);

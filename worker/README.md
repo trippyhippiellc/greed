@@ -1,26 +1,51 @@
-# GREED score server (optional)
+# GREED score server and gold shop (optional)
 
-A small daily leaderboard on Cloudflare Workers + D1. It costs $0 and needs no credit card.
-Workers Free gives 100,000 requests per day. D1 Free gives 5 million rows read and 100,000 rows written per day, with 5 GB storage.
-When a daily limit is hit, requests fail until 00:00 UTC. The client then falls back to offline boards.
+A small daily leaderboard and gold gummy shop on Cloudflare Workers + D1, with card payments through Stripe Checkout.
+It uses free plans only. Workers Free gives 100,000 requests per day. D1 Free gives 5 million rows read and 100,000 rows written per day, with 5 GB storage.
+When a daily limit is hit, requests fail until 00:00 UTC. The client then falls back to offline boards and the game still works.
 
-If the worker is not deployed, the game still works: `submitScore` and `top` resolve `{ offline: true }` when `window.GREED_BOARD_URL` is unset.
+If the worker is not deployed, the game still works: `submitScore`, `top` and the gold shop calls resolve `{ offline: true }` when `window.GREED_BOARD_URL` is unset.
 
-## Run steps for Austin (one time, about 5 minutes)
+## Run steps for Austin (one time, about 15 minutes)
 
-1. Make a free Cloudflare account at https://dash.cloudflare.com/sign-up (email only, no card). Workers Free is the default plan.
-2. Open a terminal in this `worker/` folder.
-3. Run `npx wrangler login`. A browser opens; approve the login.
-4. Run `npx wrangler d1 create greed-board`. Copy the printed `database_id` into `wrangler.toml`.
-5. Run `npx wrangler d1 execute greed-board --remote --file=schema.sql`. This creates the `scores` table and the `name_rate` table. Run this again after any schema change; every statement uses `IF NOT EXISTS`, so it is safe to repeat.
-6. Run `npx wrangler deploy`. The output shows the URL, for example `https://greed-leaderboard.your-name.workers.dev`.
-7. Give that URL to Agent 4 (owner of `index.html` and `app.js`). Agent 4 must set it before any board call:
-   `window.GREED_BOARD_URL = 'https://greed-leaderboard.your-name.workers.dev';`
-8. Check it: open `https://<your-worker-url>/top?day=2026-12-31&limit=10` in a browser. It must return `{"ok":true,...,"rows":[]}`.
+Do these in order. Steps 1 to 5 set up the leaderboard and the gold storage. Steps 6 to 9 add the Stripe keys. Step 10 sets the success URL.
 
-No secret or API key is needed. Nothing is billed. To stop the server, run `npx wrangler delete` or delete the worker in the Cloudflare dashboard.
+1. **Make a free Cloudflare account** at https://dash.cloudflare.com/sign-up (email only, no card). Workers Free is the default plan. No paid plan is needed for any step here.
+2. **Open a terminal in this `worker/` folder** and run `npx wrangler login`. A browser opens; approve the login.
+3. **Create the database:** run `npx wrangler d1 create greed-board`. Copy the printed `database_id` into `wrangler.toml`.
+4. **Create the tables:** run `npx wrangler d1 execute greed-board --remote --file=schema.sql`.
+   This creates `scores`, `name_rate`, `gold_receipts` and `gold_rate`. Run this again after any schema change; every statement uses `IF NOT EXISTS`, so it is safe to repeat.
+5. **Deploy the worker:** run `npx wrangler deploy`. The output shows the URL, for example `https://greed-leaderboard.your-name.workers.dev`.
+6. **Make your own Stripe account** at https://stripe.com (free to create). Start in **test mode**: the dashboard has a "Test mode" switch, and test payments use card `4242 4242 4242 4242` with any future date and any CVC. No real money moves in test mode. Stripe has no monthly fee, but it takes a small fee from each real card payment (see Stripe's current pricing for your country). To receive real payouts you must finish Stripe's account activation with your own details.
+7. **Create three one-time prices in Stripe** (Dashboard → Product catalog → Add product). Each one is a one-time payment in USD. The amount in cents must match the pack in `leaderboard.js` (`priceCents`), or redeem rejects the payment with `amount_mismatch`:
+
+   | Pack | Gold | Price | Stripe Price id goes into secret |
+   |---|---|---|---|
+   | `gold-pack-100` | 100 | $0.99 | `STRIPE_PRICE_GOLD_100` |
+   | `gold-pack-300` | 300 | $2.99 | `STRIPE_PRICE_GOLD_300` |
+   | `gold-pack-800` | 800 | $7.99 | `STRIPE_PRICE_GOLD_800` |
+
+   Copy each Price id (starts with `price_`). To change a price or add a pack later, edit `GOLD_PACKS` at the top of `leaderboard.js` and the matching Stripe Price together.
+8. **Put the 4 Stripe values and 1 signing key into worker secrets.** Run each command and paste the value when wrangler asks. Never put a key in a file or commit it.
+   - `npx wrangler secret put STRIPE_SECRET_KEY` → your Stripe **Secret key** (Dashboard → Developers → API keys). It starts with `sk_test_` in test mode or `sk_live_` in live mode.
+   - `npx wrangler secret put STRIPE_PRICE_GOLD_100` → the `price_...` id for the 100 gold pack.
+   - `npx wrangler secret put STRIPE_PRICE_GOLD_300` → the `price_...` id for the 300 gold pack.
+   - `npx wrangler secret put STRIPE_PRICE_GOLD_800` → the `price_...` id for the 800 gold pack.
+   - `npx wrangler secret put GOLD_SIGN_KEY` → any long random text (for example the output of `openssl rand -hex 32`). This signs the gold restore record. If you skip this secret, the worker signs with `STRIPE_SECRET_KEY` instead.
+   Secrets apply to the deployed worker at once. If you are not sure, run `npx wrangler deploy` again.
+9. **Set the success URL (you normally do nothing here).** The worker builds `success_url` for each Checkout Session itself: `https://trippyhippiellc.github.io/greed/?gold=success&session_id={CHECKOUT_SESSION_ID}`. You do not need to set a success URL in the Stripe dashboard. Only if the game URL changes, run `npx wrangler secret put GOLD_SUCCESS_URL` and paste the full URL with `{CHECKOUT_SESSION_ID}` in it, for example `https://your-domain.example/?gold=success&session_id={CHECKOUT_SESSION_ID}`. Also set the cancel URL if needed in `GOLD_PAGE_URL` in `leaderboard.js`.
+10. **Give the worker URL to Agent 4** (owner of `index.html`, `src/coin_shop.js` and the shell). Agent 4 must set it before any board or gold call:
+    `window.GREED_BOARD_URL = 'https://greed-leaderboard.your-name.workers.dev';`
+11. **Check it:**
+    - Open `https://<your-worker-url>/gold/packs` in a browser. It must return `{"ok":true,"packs":[...]}` with the three packs and USD cents prices.
+    - Open `https://<your-worker-url>/top?day=2026-12-31&limit=10`. It must return `{"ok":true,...,"rows":[]}`.
+    - In test mode, start a checkout from the game, pay with `4242 4242 4242 4242`, return to the game with `?gold=success&session_id=cs_test_...`, and confirm the gold appears. Reload the success URL (a replay) and confirm the gold does not double.
+
+Nothing is billed for Cloudflare. To stop the worker, run `npx wrangler delete` or delete it in the Cloudflare dashboard. To stop taking real payments, remove the `STRIPE_SECRET_KEY` secret or replace it with a test key.
 
 ## API
+
+### Leaderboard
 
 - `GET /top?day=YYYY-MM-DD&limit=100` (limit 1 to 100)
   Returns `{ "ok": true, "day": "YYYY-MM-DD", "rows": [{ "name": "Austin", "score": 1240 }] }`, highest score first.
@@ -47,6 +72,42 @@ No secret or API key is needed. Nothing is billed. To stop the server, run `npx 
 - Error codes: `bad_json`, `bad_body`, `too_large`, `bad_day`, `day_out_of_range`, `bad_seed`, `bad_score`, `bad_tier`, `bad_banks`, `bad_coins`, `bad_reason`, `bad_duration`, `run_too_long`, `too_many_coins`, `score_too_high`, `fuse_mismatch`, `bad_proof`, `rate_limited`, `not_found`, `server_error`.
 - CORS is open (`*`) so GitHub Pages can call it from the browser.
 
+### Gold gummies (round 8)
+
+All gold responses are JSON. Error shape is `{ "ok": false, "error": "<code>" }`.
+
+- `GET /gold/packs` — the shop catalogue, one source of truth. Returns `{ "ok": true, "packs": [{ "packId": "gold-pack-100", "gold": 100, "priceCents": 99, "currency": "USD", "label": "100 gold gummies" }, ...] }`. Gold is a whole number, price is in USD cents. Packs live in `GOLD_PACKS` at the top of `leaderboard.js`:
+  - `gold-pack-100`: 100 gold, 99 cents
+  - `gold-pack-300`: 300 gold, 299 cents
+  - `gold-pack-800`: 800 gold, 799 cents
+  The bonus is already in the gold amount (300 gold costs less than three 100 packs; 800 gold costs less than eight 100 packs).
+- `POST /gold/checkout` with `{ "packId": "gold-pack-300", "playerId": "<16 to 64 letters, digits, - or _>" }`.
+  The worker creates one Stripe Checkout Session for the pack's Price id and returns `{ "ok": true, "packId": "gold-pack-300", "gold": 300, "priceCents": 299, "currency": "USD", "url": "https://checkout.stripe.com/...", "sessionId": "cs_..." }`.
+  Open `url` to pay on Stripe. The success URL returns to the game as `https://trippyhippiellc.github.io/greed/?gold=success&session_id=cs_...`. Any `gold`, `amount` or `priceCents` field sent by the client is ignored.
+- `POST /gold/redeem` with `{ "packId": "gold-pack-300", "receipt": "cs_...", "playerId": "<optional>" }`.
+  `receipt` is the Checkout Session id from the success URL. The worker asks Stripe directly for that session with the secret key and checks: `status` is `complete`, `payment_status` is `paid`, the session metadata `packId` matches the pack, and `amount_total` and `currency` match the pack in `GOLD_PACKS`. Gold is always the pack's gold; a client-sent gold value or amount is ignored. The payer's player id comes from the session metadata (set at checkout), then `client_reference_id`.
+  Success: `{ "ok": true, "packId": "gold-pack-300", "gold": 300, "playerId": "...", "totalGold": 300, "duplicate": false, "record": "v1.<payload>.<signature>" }`.
+  Replay: the same session id returns the same result with `"duplicate": true` and the current `totalGold`; it never adds gold twice. The worker does not call Stripe again on a replay.
+- `GET /gold/balance?playerId=...` — paid gold total and purchases for that player id, read from D1: `{ "ok": true, "playerId": "...", "gold": 300, "purchases": [{ "sessionId": "cs_...", "packId": "gold-pack-300", "gold": 300, "at": 1767225600000 }], "record": "v1...." }`.
+- `POST /gold/restore` with `{ "playerId": "..." }` or `{ "record": "v1...." }` — restore on a new device. The signed record is checked with `GOLD_SIGN_KEY`; a bad record returns HTTP 400 `bad_record`. The answer is read fresh from D1 with the same shape as `/gold/balance`.
+- Gold error codes: `bad_json`, `bad_body`, `too_large`, `unknown_pack`, `bad_player`, `bad_receipt`, `not_paid` (HTTP 402), `pack_mismatch`, `amount_mismatch`, `bad_record`, `gold_not_configured` (HTTP 503, no `STRIPE_SECRET_KEY`), `price_not_set` (HTTP 503, pack's Price secret is empty), `stripe_unreachable`, `stripe_error`, `session_not_found`, `rate_limited`, `no_database`, `server_error`.
+
+## Gold storage and idempotency
+
+Everything uses the same D1 database (`greed-board`). No KV namespace is needed.
+
+- `gold_receipts` has one row per paid Stripe Checkout Session (`session_id` is the primary key). The row keeps the player id, pack id, gold, amount in cents and currency. Paid gold for a player is `SUM(gold)` for that `player_id`.
+- Redeem writes with `INSERT OR IGNORE`. If two requests arrive at the same time, only one row is written and both return the same result. A replay finds the stored row first and returns it with `duplicate: true`.
+- `gold_rate` is the rate limit table for gold endpoints.
+
+## Gold rate limit and validation
+
+- Limits per caller per 60 seconds: packs 120, checkout 10, redeem 30, balance 60, restore 30. Every call counts, accepted or rejected. The caller is the Cloudflare IP header (`CF-Connecting-IP`) when present, else the player id, else a shared bucket. Over the limit: HTTP 429, `{ "ok": false, "error": "rate_limited", "retryAfter": <seconds> }`, with a `Retry-After` header. Rows are stored in `gold_rate`.
+- `playerId` must be 16 to 64 characters: letters, digits, `-` or `_`. The client makes a random 24-character id in `greed.pid`.
+- `receipt` must look like a Checkout Session id (`cs_` plus letters, digits or `_`, 8 to 255 characters).
+- Body size: 2048 bytes for packs, checkout and redeem; 8192 bytes for restore.
+- Tune the packs in `GOLD_PACKS` and the limits in `GOLD_RATE` at the top of `leaderboard.js`, then run `npx wrangler deploy` again.
+
 ## Proof rules (round 6)
 
 A score is stored only when its run summary passes every check. The worker rechecks the summary against the day seed with the same rules as `src/core.js`:
@@ -63,7 +124,7 @@ A score is stored only when its run summary passes every check. The worker reche
 
 The limits are constants at the top of `leaderboard.js`: `MAX_SCORE`, `MAX_RUN_MS`, `MAX_BANKS`, `MAX_COINS`, `FUSE_MS`, `COIN_FUSE_MS`, `BOUNCE_FUSE_MS`, `POT_UNIT`, `MIN_SPAWN_MS`, `TIME_SLACK_MS`, `RATE_WINDOW_MS`, `RATE_MAX`. If Austin changes the game rules in `src/core.js` (fuse, coin fuse gain, bounce cost, coin spawn rate, coin value), change these constants to match and run `npx wrangler deploy` again.
 
-## Rate limit
+## Score rate limit
 
 Each name can call `POST /score` at most 10 times per 60 seconds. Every call counts, accepted or rejected, and the count is stored in D1 (`name_rate` table). Over the limit the worker returns HTTP 429 with `{ "ok": false, "error": "rate_limited", "retryAfter": <seconds> }` and a `Retry-After` header.
 A rejected call is not stored on the board. Each name keeps one row per day; a new score replaces the old one only if it is higher.
@@ -72,12 +133,33 @@ Names are not accounts. Anyone can type any name, so the limit applies per typed
 
 ## What the worker stops and what it does not stop
 
-The proof stops impossible summaries: a huge score with few coins or banks, more coins than the spawn rate allows, a run longer than the fuse rule allows, a run longer than 15 minutes, a wrong day seed, or a mismatch between tier and banks. It also slows one name that floods the board. The fuse check gets tighter when the client sends `bounces` (round 6); a cheater can leave it out, so the worker never depends on it.
+**Scores:** The proof stops impossible summaries: a huge score with few coins or banks, more coins than the spawn rate allows, a run longer than the fuse rule allows, a run longer than 15 minutes, a wrong day seed, or a mismatch between tier and banks. It also slows one name that floods the board. The fuse check gets tighter when the client sends `bounces`; a cheater can leave it out, so the worker never depends on it. The proof does not stop a modified client that computes a plausible summary without playing, a bot that plays well, made-up names, or a copy of the game.
 
-The proof does not stop a modified client that computes a plausible summary without playing, a bot that plays well, made-up names, or a copy of the game. The worker has no login and no secret. It cannot prove that a run happened. Do not treat the board as cheat-proof.
+**Gold:** The worker is the only authority on what was paid for. It creates the Checkout Session with the pack's own Price id, never trusts a client-sent amount or gold value, verifies the paid session directly with Stripe using a secret key that never reaches the browser, and stores each session once so a replay cannot double gold. Rate limits slow flooding.
+
+What it does not stop:
+- A player can edit `greed.gold` and `greed.goldOwned` in their own browser and unlock premium items locally. The game has no login, so the client decides what it shows. The worker knows what was paid, not what is displayed on that device.
+- The anonymous player id works like a password. Anyone who knows a player id can restore that player's paid gold on another device. There is no email or login to prove ownership.
+- Refunds, chargebacks, coupon codes, sales tax and receipts by email are not handled. Stripe's dashboard shows every payment; a refund does not remove gold from the D1 ledger.
+- The worker records paid gold, not spent gold. Spending gold on premium items happens on the client and is not checked by the worker.
+
+Optional next steps if the shop grows: add a login (for example email magic link or a passkey) so gold is tied to an account; record spent gold and item ownership on the worker; add a Stripe webhook instead of redeem-time checks; hide the player id behind the login.
 
 ## Client match (`src/boards.js`)
 
 - `submitScore(entry)` sends `{ day, seed, name, score, tier, banks, coins, reason, durationMs }` (and `bounces`, `maxCoinStreak` when known) to `/score`. The response `rank` is saved in history and unlocks the `top-100` achievement when the rank is 100 or better.
 - `top(day, limit)` reads `/top` and returns `{ rows: [{ name, score }] }`.
-- Both resolve `{ offline: true }` on a network error, timeout, unset URL or rejected proof. They never throw.
+- `buildShareText(summary, name)` returns one line plus a challenge link. `challengeUrl`, `parseChallenge`, `getChallenge` and `challengeLine` handle round 6 challenge links.
+- Round 8 gold helpers: `getPlayerId()` (anonymous id in `greed.pid`), `goldPacks()`, `goldCheckout(packId)`, `goldRedeem(packId, receipt)`, `goldBalance(playerId?)`, `goldRestore(playerId | { playerId } | { record })`. They call the worker routes above and return the worker JSON; on a network error, timeout or unset URL they resolve `{ offline: true }`. They never throw.
+- Agent 4's `src/coin_shop.js` owns `greed.gold`, `greed.goldOwned` and the premium `gold-` items. After `goldRedeem` or `goldRestore` returns `gold` / `totalGold`, Agent 4 writes the balance to `greed.gold`. The pack ids are `gold-pack-100`, `gold-pack-300` and `gold-pack-800` (same ids as the Coin Shop UI). The worker is the price authority: 100 gold is 99 cents, 300 is 299 cents and 800 is 799 cents ($7.99). The Coin Shop must show prices from `GET /gold/packs`, not from a local price list.
+- Both board calls and gold calls resolve `{ offline: true }` on a network error, timeout or unset URL, and never throw.
+
+## Tests
+
+Run the worker tests from this folder:
+
+```
+node gold_test.mjs
+```
+
+They use Node's built-in SQLite (Node 22.5 or newer) for D1 and a fake Stripe fetch. No network and no Cloudflare account are needed. They cover the pack list shape, checkout fields, unknown pack, unpaid session, amount and pack mismatch, idempotent replay, signed record and restore, validation and the rate limit.
