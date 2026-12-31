@@ -2,6 +2,8 @@
 // Owner: Agent 5. Plain ES module, no dependencies.
 // Round 2 adds: Gummies wallet, cosmetics ownership, equipped items, achievement rewards
 // and settleRun(). Every round 1 export still works the same way.
+// Round 6 adds: challenge links (?beat=<score>&d=<YYYY-MM-DD>&n=<name>), the one-line
+// challenge text and a short human share text with the link.
 // Safe in private mode and in Node: if localStorage throws or is missing, state stays in memory.
 
 const KEY_NAME = 'greed.name';
@@ -20,6 +22,7 @@ const NAME_MAX = 16;
 const DAY_MS = 86400000;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const WALLET_MAX = 9999999;
+const MAX_BEAT = 5000000; // same cap as the worker score check
 
 // ---------------------------------------------------------------------------
 // Storage (localStorage with an in-memory overlay when storage is blocked)
@@ -764,26 +767,74 @@ export function noteRank(day, rank) {
 // Share text and copy
 // ---------------------------------------------------------------------------
 
-const END_LINES = {
-  fuse: 'The fuse ran out. Pot lost.',
-  hit: 'Hit a sweeper. Pot lost.',
-  bankquit: 'Cashed out before the fuse ran out.',
-};
+// Challenge links (round 6): SITE_URL?beat=<score>&d=<YYYY-MM-DD>&n=<name>
+// beat = the score to beat, d = the daily arena seed day, n = the player name
+// (the saved name from greed.name, no login). With no valid day the plain
+// SITE_URL is returned, so the normal link keeps working.
+export function challengeUrl(day, score, name) {
+  const d = cleanDay(day);
+  if (!d) return SITE_URL;
+  const who = cleanName(name != null && name !== '' ? name : getName()) || DEFAULT_NAME;
+  const points = Math.min(MAX_BEAT, Math.max(0, Math.floor(num(score))));
+  return `${SITE_URL}?beat=${points}&d=${d}&n=${encodeURIComponent(who)}`;
+}
 
+// Parse a query string (or a full link) for a challenge. Returns
+// { name, score, day } or null when beat or d is missing or not valid.
+// A missing name falls back to 'Someone'.
+export function parseChallenge(search) {
+  let raw = search;
+  if (raw == null) {
+    if (typeof location === 'undefined' || !location || typeof location.search !== 'string') return null;
+    raw = location.search;
+  }
+  if (typeof raw !== 'string') return null;
+  let text = raw.trim();
+  if (!text) return null;
+  const hashAt = text.indexOf('#');
+  if (hashAt >= 0) text = text.slice(0, hashAt);
+  const queryAt = text.indexOf('?');
+  if (queryAt >= 0) text = text.slice(queryAt + 1);
+  let params;
+  try {
+    params = new URLSearchParams(text);
+  } catch (_) {
+    return null;
+  }
+  const beatRaw = params.get('beat');
+  if (beatRaw == null || !/^\d+$/.test(beatRaw.trim())) return null;
+  const score = Number(beatRaw.trim());
+  if (!Number.isFinite(score) || score < 0 || score > MAX_BEAT) return null;
+  const day = cleanDay(params.get('d') || params.get('day') || '');
+  if (!day) return null;
+  const name = cleanName(params.get('n') || params.get('name') || '') || 'Someone';
+  return { name, score, day };
+}
+
+// Read a challenge from the page address (or a given query string).
+// Safe when there is no location (Node, tests). Returns null when absent.
+export function getChallenge(search) {
+  return parseChallenge(search);
+}
+
+// One line for the menu or end screen when a challenge link is open.
+// Example: "Austin scored 120 in this arena. Beat it." Empty when invalid.
+export function challengeLine(challenge) {
+  if (!challenge || typeof challenge !== 'object') return '';
+  const who = cleanName(challenge.name) || 'Someone';
+  const score = Math.max(0, Math.floor(num(challenge.score)));
+  return `${who} scored ${score.toLocaleString('en-US')} in this arena. Beat it.`;
+}
+
+// Short human share text: one line plus the challenge link (the plain SITE_URL
+// when the summary has no valid day). Uses the saved player name when `name`
+// is not given.
 export function buildShareText(summary, name) {
   const s = summary && typeof summary === 'object' ? summary : {};
   const who = cleanName(name != null && name !== '' ? name : getName()) || DEFAULT_NAME;
   const score = Math.max(0, Math.floor(num(s.score)));
-  const tier = Math.max(0, Math.floor(num(s.tier)));
-  const banks = Math.max(0, Math.floor(num(s.banks)));
-  const day = cleanDay(s.day);
-  const end = END_LINES[s.reason] || 'Run over.';
-  return [
-    day ? `GREED ${day}` : 'GREED',
-    `${who} scored ${score.toLocaleString('en-US')} - tier ${tier} - ${banks} ${banks === 1 ? 'bank' : 'banks'}`,
-    end,
-    SITE_URL,
-  ].join('\n');
+  const link = challengeUrl(s.day, score, who);
+  return `${who} scored ${score.toLocaleString('en-US')} in GREED. Beat it?\n${link}`;
 }
 
 // One-tap copy: Clipboard API first, hidden textarea fallback. Resolves true on success.
@@ -869,13 +920,22 @@ export async function submitScore(entry) {
   const e = entry && typeof entry === 'object' ? entry : {};
   const day = cleanDay(e.day);
   if (!day) return { offline: true };
+  // Round 6 proof: send the run summary fields the worker rechecks against the
+  // day seed (coins, banks, score, fuse time). `seed` must match the day.
+  const reason = e.reason === 'fuse' || e.reason === 'hit' || e.reason === 'bankquit' ? e.reason : 'bankquit';
   const body = {
     day,
+    seed: cleanDay(e.seed) || day,
     name: cleanName(e.name != null && e.name !== '' ? e.name : getName()) || DEFAULT_NAME,
     score: Math.max(0, Math.floor(num(e.score))),
     tier: Math.max(0, Math.floor(num(e.tier))),
     banks: Math.max(0, Math.floor(num(e.banks))),
+    coins: Math.max(0, Math.floor(num(e.coins))),
+    reason,
+    durationMs: Math.max(0, Math.round(num(e.durationMs))),
   };
+  if (e.bounces != null) body.bounces = Math.max(0, Math.floor(num(e.bounces)));
+  if (e.maxCoinStreak != null) body.maxCoinStreak = Math.max(0, Math.floor(num(e.maxCoinStreak)));
   try {
     const res = await fetchWithTimeout(base + '/score', {
       method: 'POST',
