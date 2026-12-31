@@ -1,4 +1,4 @@
-// GREED run screen flow (round 2): ready state, tap-to-roll input, HUD, bank, end of run.
+// GREED run flow: ready state, tap-to-roll input, HUD, bank, end of run.
 import { createRun, summarize, ARENA_R } from './core.js';
 import { makeArena } from './arena.js';
 import { createRenderer, createAudio } from './feel.js';
@@ -6,7 +6,7 @@ import {
   getName, getBest, setBest, buildShareText, submitScore, getWallet, settleRun,
 } from './boards.js';
 import {
-  el, showToast, screenName, showScreen, showWallet, fillEndScreen,
+  el, showToast, screenName, showScreen, showWallet, fillEndScreen, showEndWallet, flushPendingRewards,
 } from './ui.js';
 
 let renderer = null;
@@ -25,6 +25,8 @@ let lastFrame = 0;
 let hudCache = { score: null, pot: null, tier: null };
 let audioReady = false;
 let lastShareText = '';
+let lastBankAt = -1e9;
+let endSeq = 0;
 
 export function refreshWallet() {
   let n = 0;
@@ -51,7 +53,7 @@ export function applyEquipped(eq) {
 
 export function stopRun() { run = null; }
 
-/* Shell callback: leave a ready run back to the menu. */
+/* Leave a ready run back to the menu. */
 export const runHooks = { onLeave: null };
 
 function setReadyOverlay(on) {
@@ -73,6 +75,7 @@ export function startRun(runDay) {
   }
   ending = false;
   lastFrame = 0;
+  lastBankAt = -1e9;
   hudCache = { score: null, pot: null, tier: null };
   showScreen('play');
   resizeRenderer();
@@ -113,9 +116,12 @@ function playEvents(events) {
 export function doBank() {
   if (screenName() !== 'play' || !run) return;
   if (run.state.status !== 'playing') return;
+  // A quick double tap on BANK must not bank twice; the first tap wins.
+  if (performance.now() - lastBankAt < 400) return;
   let accepted = false;
   try { accepted = run.bank(); } catch (err) { console.error(err); return; }
   if (!accepted) return;
+  lastBankAt = performance.now();
   let events = [];
   try { events = run.takeEvents() || []; } catch (err) { events = []; }
   playEvents(events);
@@ -131,8 +137,7 @@ export function quitRun() {
   if (screenName() !== 'play' || !run) return;
   const st = run.state;
   if (st.status === 'ready') {
-    run = null;
-    if (runHooks.onLeave) runHooks.onLeave(); else showScreen('menu');
+    stopRunForLeave();
     return;
   }
   if (st.status !== 'playing') return;
@@ -147,6 +152,11 @@ export function quitRun() {
   }
   updateHud(run.state);
   endRun();
+}
+
+function stopRunForLeave() {
+  run = null;
+  if (runHooks.onLeave) runHooks.onLeave(); else showScreen('menu');
 }
 
 function frame(now) {
@@ -221,18 +231,27 @@ async function endRun() {
     isNewBest, earned, wallet, fresh, shareText: share,
   });
 
+  let submitted = null;
   try {
-    const p = submitScore({
+    submitted = submitScore({
       day: sumDay, seed: summary.seed || sumDay, name: shareName, score,
       tier: summary.tier || 0, banks: summary.banks || 0, coins: summary.coins || 0,
       reason, durationMs: summary.durationMs || 0,
     });
-    if (p && typeof p.catch === 'function') p.catch(() => {});
-  } catch (err) { /* offline is fine */ }
+  } catch (err) { submitted = null; }
 
   run = null;
   ending = false;
+  const mySeq = ++endSeq;
   showScreen('end');
+
+  /* The board reply can unlock Top 100 later. Show that reward in a toast, then clear it. */
+  if (submitted && submitted.then) {
+    submitted.then(() => {
+      if (screenName() !== 'end' || endSeq !== mySeq) return;
+      if (flushPendingRewards()) showEndWallet(refreshWallet());
+    }, () => {});
+  }
 }
 
 function toWorld(clientX, clientY) {
@@ -242,11 +261,9 @@ function toWorld(clientX, clientY) {
       if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) return { x: p.x, y: p.y };
     } catch (err) { /* fall through */ }
   }
-  const rect = el.canvas.getBoundingClientRect();
-  const w = rect.width || window.innerWidth || 1;
-  const h = rect.height || window.innerHeight || 1;
-  const scale = Math.min(w, h) / (2 * ARENA_R);
-  return { x: (clientX - (rect.left + w / 2)) / scale, y: (clientY - (rect.top + h / 2)) / scale };
+  const r = el.canvas.getBoundingClientRect();
+  const s = Math.min(r.width || innerWidth || 1, r.height || innerHeight || 1) / (2 * ARENA_R);
+  return { x: (clientX - r.left - r.width / 2) / s, y: (clientY - r.top - r.height / 2) / s };
 }
 
 function steer(x, y) {
