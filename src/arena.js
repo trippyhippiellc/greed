@@ -7,6 +7,20 @@
 // bar reaches inside min(gapStart) of the centre, so the centre is always safe
 // and every wedge between two bars is open to it.
 //
+// BAR LENGTH: the outer end shrinks as the active bar count grows, so a higher
+// tier is harder through speed, timing and pattern, not through crowding the
+// floor. All active bars of a tier share one nominal length barLengthForTier:
+// 100 at tier 0 (1 bar, capped at the rim), 72 at tiers 1-2 (3 bars), 54 at
+// tiers 3-4 (4 bars), 43.2 at tier 5 (5 bars), 36 at tier 6 (6 bars),
+// 30.8571 at tier 7 (7 bars) and 27 at tier 8 (8 bars). Total bar length stays
+// at BAR_LENGTH_BUDGET (216 = 3 bars x 72), so bar area times thickness is a
+// roughly constant share of the arena floor.
+// hazard.gapEnd is a getter that returns the outer end for the tier last asked
+// of this arena object through arena.hazardCountForTier(tier) or
+// arena.barLengthForTier(tier) (default tier 0). core.js calls
+// arena.hazardCountForTier(tier) before it reads hazards[].gapEnd, so the live
+// bars get the right length with no core change.
+//
 // hazardAngle(h, t) = wrap(h.angle + h.speed * t). h.angle is the bar angle at
 // t = 0. h.speed is the SIGNED EFFECTIVE angular speed in rad/s: at tier T use
 // h.speed * speedForTier(T).
@@ -27,6 +41,11 @@ const MAX_HAZARDS = 8;
 const TIER_HAZARDS = [1, 3, 3, 4, 4, 5, 6, 7, 8];
 const SPEED_TIER_STEP = 0.10;
 const SPEED_TIER_CAP = 1.8;
+// Total bar length shared by the active bars of any tier, in world units.
+// 216 = 3 bars x 72 at tier 3. With a bar thickness of 6.4 (2 * HAZARD_HIT_R)
+// the bars cover 216 * 6.4 / (PI * 100^2) = 4.4% of the arena floor at every
+// tier 1 to 8 (tier 0 is 1 rim-capped bar, about 70 units).
+const BAR_LENGTH_BUDGET = 216; // bar thickness 6.4 (2 * HAZARD_HIT_R) gives 4.4% coverage
 
 const COIN_CLEAR = 14; // preferred distance from every bar at spawn
 // Hard floor: hazard hit radius 3.2 + coin pickup radius 7.5 = 10.7 in core.js,
@@ -192,19 +211,36 @@ export function dayString(date) {
   return `${y}-${m}-${day}`;
 }
 
+function tierIndex(tier) {
+  const n = Number(tier);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+}
+
 // Multiplier for hazard angular speed at a tier: 1 at tier 0, +0.10 per tier,
 // cap 1.8. Effective speed of hazard h at tier t = h.speed * speedForTier(t).
 export function speedForTier(tier) {
-  const n = Number(tier);
-  const t = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
-  return round4(Math.min(SPEED_TIER_CAP, 1 + SPEED_TIER_STEP * t));
+  return round4(Math.min(SPEED_TIER_CAP, 1 + SPEED_TIER_STEP * tierIndex(tier)));
 }
 
 // Number of active hazards at a tier: 1 at tier 0, up to 8.
 export function hazardCountForTier(tier) {
-  const n = Number(tier);
-  const t = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  const t = tierIndex(tier);
   return t < TIER_HAZARDS.length ? TIER_HAZARDS[t] : MAX_HAZARDS;
+}
+
+// Nominal bar length at a tier: the total bar-length budget shared by the
+// active bars, capped at the arena radius. It shrinks as the bar count grows:
+// 100 (1 bar), 72 (3 bars), 54 (4 bars), 43.2 (5), 36 (6), 30.8571 (7), 27 (8).
+export function barLengthForTier(tier) {
+  const n = hazardCountForTier(tier);
+  return round4(Math.min(ARENA_R, BAR_LENGTH_BUDGET / n));
+}
+
+// Outer end of a bar whose inner end is gapStart, at a tier. The segment never
+// leaves the arena: gapEnd <= 100.
+function barGapEnd(gapStart, tier) {
+  const len = Math.min(barLengthForTier(tier), ARENA_R - gapStart);
+  return round4(gapStart + Math.max(0, len));
 }
 
 // Bar angle in radians [0, 2*PI) at timeSec. hazard.speed is the effective
@@ -227,6 +263,7 @@ export function makeArena(seedString) {
   const baseOffset = hRng() * TAU;
   const flip = hRng() < 0.5 ? 1 : -1;
   const hazards = [];
+  let activeTier = 0; // last tier asked of this arena; sets the bar length (gapEnd)
   for (let i = 0; i < MAX_HAZARDS; i++) {
     const gr = HAZARD_GAP_RANGES[i];
     const sr = HAZARD_SPEED_RANGES[i];
@@ -234,7 +271,17 @@ export function makeArena(seedString) {
     const gapStart = round4(gr[0] + hRng() * (gr[1] - gr[0]));
     const speed = round4((sr[0] + hRng() * (sr[1] - sr[0])) * dir);
     const angle = round4(norm(baseOffset + (i * TAU) / MAX_HAZARDS + (hRng() - 0.5) * 0.3));
-    hazards.push({ angle, speed, gapStart, gapEnd: ARENA_R });
+    // Same 4 contract fields. gapEnd is a getter so the bar length follows the
+    // tier of this arena without a change to core.js or feel.js.
+    const h = { angle, speed, gapStart };
+    Object.defineProperty(h, 'gapEnd', {
+      enumerable: true,
+      configurable: true,
+      get() {
+        return barGapEnd(gapStart, activeTier);
+      },
+    });
+    hazards.push(h);
   }
 
   // Coins: seeded ring order and ring radii; angles step by the golden angle.
@@ -251,8 +298,12 @@ export function makeArena(seedString) {
     ringRadius.push(round4(COIN_RING_BASE[i] + (cRng() - 0.5) * 3));
   }
   const coinAngle0 = cRng() * TAU;
-  // Tier 0 at time 0 has one bar: hazards[0].
-  const t0Bars = [{ angle: hazards[0].angle, gapStart: hazards[0].gapStart, gapEnd: hazards[0].gapEnd }];
+  // Tier 0 at time 0 has one bar: hazards[0] at its tier-0 (full) length.
+  const t0Bars = [{
+    angle: hazards[0].angle,
+    gapStart: hazards[0].gapStart,
+    gapEnd: barGapEnd(hazards[0].gapStart, 0),
+  }];
 
   const coinBase = []; // { r, a } canonical ring spot (seed + index only)
   const ringAngles = []; // angles already used on each ring
@@ -287,5 +338,25 @@ export function makeArena(seedString) {
     return { x: r * Math.cos(a), y: r * Math.sin(a) };
   }
 
-  return { seed, hazards, coinAt, speedForTier, hazardCountForTier };
+  // These two methods record the tier on this arena so hazards[].gapEnd returns
+  // the bar outer end for that tier. core.js calls hazardCountForTier(tier) in
+  // activeHazards() before it reads gapEnd, so the live bars stay in sync.
+  function arenaHazardCountForTier(tier) {
+    activeTier = tierIndex(tier);
+    return hazardCountForTier(activeTier);
+  }
+
+  function arenaBarLengthForTier(tier) {
+    activeTier = tierIndex(tier);
+    return barLengthForTier(activeTier);
+  }
+
+  return {
+    seed,
+    hazards,
+    coinAt,
+    speedForTier,
+    hazardCountForTier: arenaHazardCountForTier,
+    barLengthForTier: arenaBarLengthForTier,
+  };
 }
