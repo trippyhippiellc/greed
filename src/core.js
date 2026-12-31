@@ -1,6 +1,16 @@
 // GREED core: rules, run state and events.
 // Plain ES module. No DOM and no dependencies. All positions and distances use world units.
 //
+// Round 6 (difficulty):
+//   - Fuse: FUSE_START is 8.0 s (was 10.0) and FUSE_PER_COIN is 0.5 s (was 1.0). A coin gain
+//     stops at the full bar, so fuse never goes above FUSE_START. Bank still resets the fuse
+//     to FUSE_START.
+//   - Rim bounce penalty: each bounce off the outer rim takes BOUNCE_FUSE_COST (1.0 s) off
+//     the fuse at once and resets coinStreak to 0. The run continues and the dot reflects as
+//     before. The 'bounce' event is { x, y, fuse, cost: 1.0, penalty: true }: fuse is the
+//     new fuse value, penalty is the flag for look and audio. If the fuse reaches 0 from
+//     the bounce, the run ends at once as a fuse-out ('fuseout' event, pot lost).
+//
 // Round 3 (tuning):
 //   - Sizes for small phone screens: PLAYER_R 4.0, COIN_R 4.0, COIN_PICKUP_R 7.5,
 //     HAZARD_HIT_R 3.2. ARENA_R stays 100, so the rim for the player centre is
@@ -24,7 +34,7 @@
 //   - In 'playing' the dot rolls straight along player.dir at the tier speed. It never stops on
 //     its own, collects coins on touch (it keeps rolling through them) and bounces off the rim
 //     at ARENA_R - PLAYER_R: player.dir is reflected about the radial normal and the speed is
-//     kept. Each bounce emits a 'bounce' event {x, y} at the rim point.
+//     kept. Each bounce emits a 'bounce' event {x, y, fuse, cost, penalty} at the rim point.
 //   - run.update(dt, input) still works. input is { px, py } or { steer: { x, y } } on a tap
 //     frame (both carry the tapped point in world units), or null on other frames. On a tap
 //     frame update acts like run.steer(px, py) and then advances the step.
@@ -38,23 +48,24 @@
 // Hazard bars: hazards[i] = { angle, speed, gapStart, gapEnd }. At hazard time t the bar is the
 // segment from radius gapStart to radius gapEnd along hazardAngle(h, t). The inner gap is the
 // safe eye of radius gapStart around the centre. Touching the segment (distance under 3.2) ends
-// the run unless bank grace protects the dot.
+// the run unless bank grace protects the dot. Bank grace does not stop the bounce fuse cost.
 // Coins: arena.coinAt(index, bars) is called with the live active bars (same shape as
 // state.hazards) so a coin does not spawn inside a bar.
 import { makeArena, dayString, speedForTier, hazardAngle } from './arena.js';
 
 // Exported constants (spec interface).
-export const FUSE_START = 10.0;
-export const FUSE_PER_COIN = 1.0;
+export const FUSE_START = 8.0;
+export const FUSE_PER_COIN = 0.5;
 export const ARENA_R = 100;
 export const PLAYER_R = 4.0;
 export const COIN_R = 4.0;
 export const COIN_LIFETIME = 4.0;
 
-// Rule constants. Coin, fuse, hazard, bank and tier rules are unchanged from round 1.
-// Round 2 speed: 62 units/s at tier 0, +6 per tier, cap 100.
+// Rule constants. Coin, hazard, bank and tier rules are unchanged from round 1 except where
+// noted above. Round 2 speed: 62 units/s at tier 0, +6 per tier, cap 100.
 export const COIN_PICKUP_R = 7.5; // a coin is gathered when the distance from the player centre is under 7.5
 export const HAZARD_HIT_R = 3.2; // a bar is touched when the distance from the player centre to the bar segment is under 3.2
+export const BOUNCE_FUSE_COST = 1.0; // seconds taken off the fuse by each rim bounce
 export const BANK_GRACE = 0.8; // seconds without hazard hits after a successful bank
 export const BANK_GRACE_MS = 800; // BANK_GRACE in milliseconds, for the 'grace' event
 export const TURN_MAX_TIME = 0.1; // seconds for a full 180 degree turn while rolling (at most 0.12)
@@ -331,8 +342,15 @@ export function createRun({ arena, seed } = {}) {
 
       remaining -= s;
       bounces += 1;
-      emit('bounce', { x: player.x, y: player.y });
+      coinStreak = 0;
+      fuse = Math.max(0, fuse - BOUNCE_FUSE_COST);
+      emit('bounce', { x: player.x, y: player.y, fuse, cost: BOUNCE_FUSE_COST, penalty: true });
       guard += 1;
+      // The bounce cost can empty the fuse: the run ends at once as a fuse-out.
+      if (fuse <= 0) {
+        endRun('fuse');
+        return;
+      }
     }
   }
 
@@ -356,6 +374,7 @@ export function createRun({ arena, seed } = {}) {
     //    speed and bounce off the rim.
     turnTowardTarget(step);
     moveWithBounce(playerSpeedForTier(tier) * step);
+    if (status === 'over') return snapshot(); // bounce fuse-out or hit
 
     // 2. Spawn coins from the arena's deterministic sequence. The live bars are passed so
     //    the arena can keep a new coin clear of every bar.
@@ -382,7 +401,7 @@ export function createRun({ arena, seed } = {}) {
       for (const c of coins) {
         if (Math.hypot(c.x - player.x, c.y - player.y) < COIN_PICKUP_R) {
           pot += value;
-          fuse += FUSE_PER_COIN;
+          fuse = Math.min(FUSE_START, fuse + FUSE_PER_COIN); // gain stops at the full bar
           coinsCollected += 1;
           coinStreak += 1;
           if (coinStreak > maxCoinStreak) maxCoinStreak = coinStreak;
@@ -456,8 +475,9 @@ export function createRun({ arena, seed } = {}) {
 /**
  * End-of-run summary.
  * Events carry: coin {x, y, value}; bank {x, y, value = amount banked}; tierup {value = new tier};
- * grace {x, y, ms} (after a bank, dot position at bank time, ms = 800); bounce {x, y} (rim
- * point); hit {x, y, value = lost pot}; fuseout {x, y, value = lost pot}.
+ * grace {x, y, ms} (after a bank, dot position at bank time, ms = 800); bounce {x, y, fuse,
+ * cost, penalty} (rim point, new fuse value, fuse cost 1.0, penalty flag true); hit {x, y,
+ * value = lost pot}; fuseout {x, y, value = lost pot}.
  * The summary keeps every round 1 field and adds `bounces` (rim bounces in the run) and
  * `maxCoinStreak` (most coins collected without a bank in the run) for round 2 achievements.
  * A run that is still ready or playing summarizes as reason 'bankquit' (it has no endReason).
