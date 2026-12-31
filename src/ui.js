@@ -5,11 +5,14 @@ const ID = {
   app: 'app', stage: 'stage', canvas: 'game-canvas', readyOverlay: 'ready-overlay',
   hudScore: 'hud-score', hudPot: 'hud-pot', hudTier: 'hud-tier',
   bankBtn: 'bank-btn', bankPot: 'bank-pot', quitBtn: 'quit-btn',
-  screenMenu: 'screen-menu', screenShop: 'screen-shop', screenAchievements: 'screen-achievements', screenEnd: 'screen-end',
+  screenMenu: 'screen-menu', screenShop: 'screen-shop', screenCoinShop: 'screen-coin-shop', screenAchievements: 'screen-achievements', screenEnd: 'screen-end',
   walletAmount: 'wallet-amount', shopWalletAmount: 'shop-wallet-amount', achWalletAmount: 'ach-wallet-amount',
   nameInput: 'name-input', bestToday: 'best-today', boardNote: 'board-note', challengeLine: 'challenge-line',
   playBtn: 'play-btn', shopBtn: 'shop-btn', achievementsBtn: 'achievements-btn', soundBtn: 'sound-btn',
   shopBack: 'shop-back', shopTabs: 'shop-tabs', shopGrid: 'shop-grid', shopTitle: 'shop-title', shopSub: 'shop-sub',
+  coinShopBtn: 'coin-shop-btn', coinShopBack: 'coin-shop-back', coinShopGold: 'coin-shop-gold',
+  coinShopPacks: 'coin-shop-packs', coinShopNote: 'coin-shop-note', coinShopDev: 'coin-shop-dev',
+  coinShopTabs: 'coin-shop-tabs', coinShopGrid: 'coin-shop-grid', coinShopMsg: 'coin-shop-msg',
   achBack: 'achievements-back', achList: 'achievements-list', achCount: 'achievements-count',
   endTitle: 'end-title', endReason: 'end-reason', endScore: 'end-score', newBest: 'new-best',
   endTier: 'end-tier', endCoins: 'end-coins',
@@ -43,7 +46,7 @@ export function showToast(message, ms) {
 }
 
 /* Screens: menu, shop, achievements, end. The play stage is not a .screen. */
-const SCREENS = { menu: 'screenMenu', shop: 'screenShop', achievements: 'screenAchievements', end: 'screenEnd' };
+const SCREENS = { menu: 'screenMenu', shop: 'screenShop', coinshop: 'screenCoinShop', achievements: 'screenAchievements', end: 'screenEnd' };
 let current = 'menu';
 
 export function showScreen(name) {
