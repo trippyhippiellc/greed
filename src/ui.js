@@ -54,6 +54,7 @@ export function showScreen(name) {
     const on = key === name;
     node.classList.toggle('is-active', on);
     node.hidden = !on;
+    if (on) node.scrollTop = 0;
   }
 }
 
