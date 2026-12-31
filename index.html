@@ -140,20 +140,16 @@
         <p id="end-gummies" class="end-earned">You earned <strong id="end-gummies-n">0</strong> <span id="end-gummies-word">gummies</span></p>
         <p id="end-wallet" class="end-earned">Wallet: <strong id="end-wallet-n">0</strong> <span id="end-wallet-word">gummies</span></p>
 
-        <div class="end-stats">
-          <div class="end-stat"><span id="end-tier" class="end-stat-value">0</span><span class="end-stat-label">Tier</span></div>
-          <div class="end-stat"><span id="end-banks" class="end-stat-value">0</span><span class="end-stat-label">Banks</span></div>
-          <div class="end-stat"><span id="end-coins" class="end-stat-value">0</span><span class="end-stat-label">Coins</span></div>
-          <div class="end-stat"><span id="end-time" class="end-stat-value">0:00</span><span class="end-stat-label">Time</span></div>
-        </div>
-
         <div id="end-achievements-wrap" class="end-section" hidden>
           <h3 class="end-section-title">New achievements</h3>
           <ul id="end-achievements-list" class="end-reward-list"></ul>
         </div>
 
-        <div class="end-section">
-          <button id="end-shop-btn" class="btn btn--primary btn--block" type="button">Shop &amp; equip</button>
+        <div class="end-stats">
+          <div class="end-stat"><span id="end-tier" class="end-stat-value">0</span><span class="end-stat-label">Tier</span></div>
+          <div class="end-stat"><span id="end-banks" class="end-stat-value">0</span><span class="end-stat-label">Banks</span></div>
+          <div class="end-stat"><span id="end-coins" class="end-stat-value">0</span><span class="end-stat-label">Coins</span></div>
+          <div class="end-stat"><span id="end-time" class="end-stat-value">0:00</span><span class="end-stat-label">Time</span></div>
         </div>
 
         <!-- Money hook spot (not built yet): rewarded "save my pot" offer card goes here. -->
@@ -167,7 +163,10 @@
 
         <div class="end-actions">
           <button id="again-btn" class="btn btn--primary btn--lg btn--block" type="button">Play again</button>
-          <button id="menu-btn" class="btn btn--ghost btn--block" type="button">Menu</button>
+          <div class="end-links">
+            <button id="end-shop-btn" class="btn btn--ghost btn--block" type="button">Shop &amp; equip</button>
+            <button id="menu-btn" class="btn btn--ghost btn--block" type="button">Menu</button>
+          </div>
         </div>
       </div>
     </section>
