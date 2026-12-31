@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#06080e">
+  <meta name="theme-color" content="#170a14">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="GREED: grab coins, dodge the bars, bank the pot before the fuse runs out. A new daily arena every day.">
+  <meta name="description" content="GREED: tap to roll, grab coins, dodge the bars, bank the pot before the fuse runs out. Earn gummies and spend them on gummy looks. A new daily arena every day.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,50 +17,11 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
   <style>
-    /* Paint the dark background before styles.css arrives: no white flash. */
-    html, body { margin: 0; background: #06080e; color: #f5f7fb; }
+    /* Paint the warm dark background before styles.css arrives: no white flash. */
+    html, body { margin: 0; background: #170a14; color: #fff3e6; }
   </style>
   <link rel="stylesheet" href="styles.css">
-  <style>
-    /* Shell-only pieces that styles.css (agent 3) does not cover. */
-    .quit-btn {
-      position: fixed;
-      z-index: 20;
-      left: calc(18px + var(--safe-left));
-      bottom: calc(26px + var(--safe-bottom));
-      min-height: 44px;
-      padding: 0 16px;
-      font-size: 12px;
-      letter-spacing: .08em;
-      opacity: .92;
-    }
-    .new-best-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 4px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--accent-ink);
-      background: linear-gradient(180deg, rgb(var(--accent-rgb)), rgba(var(--accent-rgb), .8));
-      box-shadow: 0 0 20px rgba(var(--accent-rgb), .4);
-    }
-    .ach-text {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      min-width: 0;
-      text-align: left;
-    }
-    .achievement { align-items: center; }
-    .achievement.is-locked .achievement-tag { color: var(--text-faint); }
-    .board-empty { padding: 4px 2px; line-height: 1.4; }
-    .menu .board { text-align: left; }
-  </style>
+  <link rel="stylesheet" href="shell.css">
   <script>
     /* Optional daily board. Deploy worker/ (see worker/README.md), then put its URL here
        before app.js runs. Leave it unset to play with the local board only. */
@@ -70,9 +31,9 @@
 </head>
 <body>
   <div id="app" class="app">
-    <!-- ===== PLAY STAGE (full-screen canvas + HUD + controls) ===== -->
+    <!-- ===== PLAY STAGE: full-screen canvas + HUD + BANK + ready overlay ===== -->
     <div id="stage" class="stage" hidden>
-      <canvas id="game-canvas" class="game-canvas" aria-label="Arena. Drag or move to steer the dot."></canvas>
+      <canvas id="game-canvas" class="game-canvas" aria-label="Arena. Tap to roll and steer the dot."></canvas>
       <div class="hud" aria-hidden="true">
         <div class="hud-top">
           <div class="hud-cell hud-cell--left"><span class="hud-label">Score</span><span id="hud-score" class="hud-value hud-score">0</span></div>
@@ -85,17 +46,28 @@
         <span class="bank-btn-label">BANK</span>
         <span id="bank-pot" class="bank-btn-pot">0</span>
       </button>
+      <div id="ready-overlay" class="ready-overlay" hidden>
+        <p class="ready-title">Tap anywhere to roll</p>
+        <p class="ready-hint">Tap inside the arena to start. Tap again to steer.</p>
+      </div>
     </div>
 
     <!-- ===== MENU ===== -->
-    <section id="screen-menu" class="screen screen--menu is-active" aria-label="GREED menu">
+    <section id="screen-menu" class="screen screen--menu" aria-label="GREED menu">
       <div class="menu">
         <h1 class="menu-title">GREED</h1>
-        <p class="menu-tagline">Grab coins. Dodge bars. Bank before the fuse runs out.</p>
+        <p class="menu-tagline">Tap to roll. Grab coins. Dodge bars. Bank before the fuse runs out.</p>
+
+        <div class="menu-wallet">
+          <div id="wallet-pill" class="gummies gummies--big" aria-label="Gummies wallet">
+            <span id="wallet-amount" class="gummies-value">0</span>
+            <span class="gummies-label">gummies</span>
+          </div>
+        </div>
 
         <div class="menu-meta">
           <span class="menu-best">Best today <strong id="best-today">0</strong></span>
-          <span id="menu-day">Daily arena</span>
+          <span id="menu-day" class="menu-day">Daily arena</span>
         </div>
 
         <input id="name-input" class="input menu-name" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Your name" aria-label="Your name">
@@ -109,54 +81,93 @@
         </section>
 
         <button id="play-btn" class="btn btn--primary btn--lg btn--block menu-play" type="button">Play</button>
-        <p class="menu-hint">Touch: drag anywhere to steer. Desktop: mouse to steer, Space or BANK to bank.</p>
+        <p class="menu-hint">Tap inside the arena to roll, then tap again to steer. Space or BANK banks.</p>
 
-        <section class="board" aria-label="Achievements">
-          <h2 class="board-title">Achievements</h2>
-          <ul id="achievements-list" class="end-achievements"></ul>
-        </section>
+        <div class="menu-links">
+          <button id="shop-btn" class="btn btn--ghost menu-shop-btn" type="button">Shop</button>
+          <button id="achievements-btn" class="btn btn--ghost menu-achievements-btn" type="button">Achievements</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SHOP ===== -->
+    <section id="screen-shop" class="screen screen--shop" aria-label="Gummy shop" hidden>
+      <div class="shop">
+        <header class="shop-head">
+          <button id="shop-back" class="btn btn--ghost btn--sm shop-close" type="button" aria-label="Back">Back</button>
+          <h2 id="shop-title" class="shop-title">Shop</h2>
+          <div class="gummies" aria-label="Gummies wallet">
+            <span id="shop-wallet-amount" class="gummies-value">0</span>
+            <span class="gummies-label">gummies</span>
+          </div>
+        </header>
+        <div id="shop-tabs" class="shop-tabs" role="tablist" aria-label="Shop categories"></div>
+        <div id="shop-grid" class="shop-grid" aria-live="polite"></div>
+        <p id="shop-sub" class="shop-sub">Spend gummies on gummy looks. Cosmetics change looks only.</p>
+      </div>
+    </section>
+
+    <!-- ===== ACHIEVEMENTS ===== -->
+    <section id="screen-achievements" class="screen screen--achievements" aria-label="Achievements" hidden>
+      <div class="achievements">
+        <header class="achievements-head">
+          <button id="achievements-back" class="btn btn--ghost btn--sm achievements-close" type="button" aria-label="Back">Back</button>
+          <div class="gummies" aria-label="Gummies wallet">
+            <span id="ach-wallet-amount" class="gummies-value">0</span>
+            <span class="gummies-label">gummies</span>
+          </div>
+        </header>
+        <h2 class="achievements-title">Achievements</h2>
+        <p id="achievements-count" class="achievements-count">0 of 0 unlocked</p>
+        <p class="achievements-sub">Every badge pays gummies once.</p>
+        <ul id="achievements-list" class="achievements-list"></ul>
       </div>
     </section>
 
     <!-- ===== END SCREEN ===== -->
     <section id="screen-end" class="screen screen--end" aria-label="Run summary" hidden>
-      <div class="end">
-        <div class="end-panel">
-          <p id="end-day" class="end-kicker">Daily arena</p>
-          <h2 id="end-title" class="end-title">Run over</h2>
-          <p id="end-reason" class="end-reason">Run over.</p>
+      <div class="end-panel">
+        <p id="end-day" class="end-kicker">Daily arena</p>
+        <h2 id="end-title" class="end-title">Run over</h2>
+        <p id="end-reason" class="end-reason">Run over.</p>
 
-          <div class="end-score">
-            <span class="end-score-label">Score</span>
-            <span id="end-score" class="end-score-value">0</span>
-            <span id="new-best" class="new-best-tag" hidden>★ New best today</span>
-          </div>
+        <div class="end-score">
+          <span class="end-score-label">Score</span>
+          <span id="end-score" class="end-score-value">0</span>
+          <span id="new-best" class="new-best-tag" hidden>★ New best today</span>
+        </div>
 
-          <div class="end-stats">
-            <div class="end-stat"><span id="end-tier" class="end-stat-value">0</span><span class="end-stat-label">Tier</span></div>
-            <div class="end-stat"><span id="end-banks" class="end-stat-value">0</span><span class="end-stat-label">Banks</span></div>
-            <div class="end-stat"><span id="end-coins" class="end-stat-value">0</span><span class="end-stat-label">Coins</span></div>
-            <div class="end-stat"><span id="end-time" class="end-stat-value">0:00</span><span class="end-stat-label">Time</span></div>
-          </div>
+        <p id="end-gummies" class="end-earned">You earned <strong id="end-gummies-n">0</strong> <span id="end-gummies-word">gummies</span></p>
+        <p id="end-wallet" class="end-earned">Wallet: <strong id="end-wallet-n">0</strong> <span id="end-wallet-word">gummies</span></p>
 
-          <div id="end-achievements-wrap" class="end-section" hidden>
-            <h3 class="end-section-title">Unlocked</h3>
-            <ul id="end-achievements-list" class="end-achievements"></ul>
-          </div>
+        <div class="end-stats">
+          <div class="end-stat"><span id="end-tier" class="end-stat-value">0</span><span class="end-stat-label">Tier</span></div>
+          <div class="end-stat"><span id="end-banks" class="end-stat-value">0</span><span class="end-stat-label">Banks</span></div>
+          <div class="end-stat"><span id="end-coins" class="end-stat-value">0</span><span class="end-stat-label">Coins</span></div>
+          <div class="end-stat"><span id="end-time" class="end-stat-value">0:00</span><span class="end-stat-label">Time</span></div>
+        </div>
 
-          <!-- Money hook spot (not built yet): rewarded "save my pot" offer card goes here. -->
-          <div id="end-offer" hidden></div>
+        <div id="end-achievements-wrap" class="end-section" hidden>
+          <h3 class="end-section-title">New achievements</h3>
+          <ul id="end-achievements-list" class="end-reward-list"></ul>
+        </div>
 
-          <div class="end-section">
-            <h3 class="end-section-title">Share</h3>
-            <div class="share-card"><p id="share-text" class="share-text"></p></div>
-            <button id="share-btn" class="btn btn--ghost btn--block" type="button">Share run</button>
-          </div>
+        <div class="end-section">
+          <button id="end-shop-btn" class="btn btn--primary btn--block" type="button">Shop &amp; equip</button>
+        </div>
 
-          <div class="btn-row end-actions">
-            <button id="again-btn" class="btn btn--primary btn--lg btn--block" type="button">Play again</button>
-            <button id="menu-btn" class="btn btn--ghost btn--block" type="button">Menu</button>
-          </div>
+        <!-- Money hook spot (not built yet): rewarded "save my pot" offer card goes here. -->
+        <div id="end-offer" hidden></div>
+
+        <div class="end-section">
+          <h3 class="end-section-title">Share</h3>
+          <div class="share-card"><p id="share-text" class="share-text"></p></div>
+          <button id="share-btn" class="btn btn--ghost btn--block" type="button">Share run</button>
+        </div>
+
+        <div class="end-actions">
+          <button id="again-btn" class="btn btn--primary btn--lg btn--block" type="button">Play again</button>
+          <button id="menu-btn" class="btn btn--ghost btn--block" type="button">Menu</button>
         </div>
       </div>
     </section>
