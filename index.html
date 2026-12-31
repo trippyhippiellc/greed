@@ -26,11 +26,11 @@
     /* Optional daily board. Deploy worker/ (see worker/README.md), then put its URL here
        before app.js runs. Leave it unset to play with the local board only. */
     // window.GREED_BOARD_URL = 'https://greed-leaderboard.YOUR-NAME.workers.dev';
-    /* Optional coin shop payments. Deploy a payment worker with POST /redeem
-       (checks a store receipt and answers { ok: true }), then set the URL here.
-       Real payments also need a checkout function: window.GREED_SHOP_CHECKOUT(pack)
-       returns a receipt string. Until both are set, the packs show "Payments open soon". */
-    // window.GREED_SHOP_URL = 'https://greed-payments.YOUR-NAME.workers.dev';
+    /* Coin Shop payments use the same worker: /gold/packs, /gold/checkout and
+       /gold/redeem (see src/boards.js and worker/README.md). Set the board
+       worker URL above to open payments. The worker returns the player with
+       ?gold=success&session_id=cs_... so the receipt can be checked.
+       While the URL is unset, the packs show "Payments open soon". */
   </script>
   <script type="module" src="app.js"></script>
   <script type="module" src="src/coin_shop.js"></script>

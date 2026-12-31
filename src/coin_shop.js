@@ -9,7 +9,7 @@
 // the normal greed.equipped slots. The earned gummy wallet is never read or written
 // for a gold purchase, and gold is never turned into earned gummies.
 import { getItem } from './cosmetics.js';
-import { getEquipped } from './boards.js';
+import { getEquipped, goldRedeem, goldCheckout, goldPacks } from './boards.js';
 import { el, fmt, showToast, showScreen, screenName } from './ui.js';
 import { drawPreview } from './preview.js';
 import { applyEquipped } from './run.js';
@@ -17,6 +17,7 @@ import { renderShop } from './shop.js';
 
 const KEY_GOLD = 'greed.gold';
 const KEY_GOLD_OWNED = 'greed.goldOwned';
+const KEY_GOLD_PENDING = 'greed.goldPending';
 const KEY_EQUIPPED = 'greed.equipped';
 const GOLD_MAX = 9999999;
 
@@ -97,37 +98,63 @@ export function getGoldItem(id) {
 
 /* ------------------------------------------------------------------ gold packs */
 
-// Gold Gummies packs. price is a display price; no payment is taken until a checkout
-// and the payment worker are connected (see window.GREED_SHOP_URL below).
+// Gold Gummies packs shown while no payment worker is deployed. Once the worker
+// (window.GREED_BOARD_URL) answers /gold/packs, its packs replace these.
 export const GOLD_PACKS = [
-  { id: 'gold-pack-100', name: 'Pouch', gold: 100, bonus: 0, price: '$0.99' },
-  { id: 'gold-pack-300', name: 'Bucket', gold: 300, bonus: 30, price: '$2.99' },
-  { id: 'gold-pack-800', name: 'Chest', gold: 800, bonus: 120, price: '$6.99' },
+  { id: 'gold-pack-100', name: 'Pouch', gold: 100, bonus: 0, bonusText: '', price: '$0.99' },
+  { id: 'gold-pack-300', name: 'Bucket', gold: 300, bonus: 0, bonusText: '', price: '$2.99' },
+  { id: 'gold-pack-800', name: 'Chest', gold: 800, bonus: 0, bonusText: '', price: '$7.99' },
 ];
+
+let packs = GOLD_PACKS.slice();
 
 export function packTotal(pack) {
   if (!pack) return 0;
   return Math.max(0, Math.floor(Number(pack.gold) || 0)) + Math.max(0, Math.floor(Number(pack.bonus) || 0));
 }
 
-function shopUrl() {
+// The leaderboard/payment worker URL, the same one boards.js uses for /gold/*.
+function workerUrl() {
   try {
-    const raw = window.GREED_SHOP_URL;
+    const raw = window.GREED_BOARD_URL;
     return typeof raw === 'string' ? raw.trim().replace(/\/+$/, '') : '';
   } catch (err) {
     return '';
   }
 }
 
-// Real payments are open only when the payment worker URL is set AND a checkout
-// gives a receipt. Without both, the packs stay visible and the Buy button is
-// disabled ("Payments open soon"). Nothing is faked.
+// Real payments are open only when the payment worker is deployed. Without it,
+// the packs stay visible and the Buy button says "Payments open soon" and is
+// disabled. Nothing is faked.
 function paymentsReady() {
+  return !!workerUrl();
+}
+
+function priceText(priceCents, currency) {
+  const cents = Math.max(0, Math.floor(Number(priceCents) || 0));
+  const cur = String(currency || 'USD').toUpperCase();
+  const sym = cur === 'USD' ? '$' : cur === 'EUR' ? '\u20ac' : cur === 'GBP' ? '\u00a3' : cur + ' ';
+  return sym + (cents / 100).toFixed(2);
+}
+
+// Pull the pack list from the worker when it is deployed. Failures keep the
+// display packs above so the screen never looks broken.
+async function refreshPacksFromWorker() {
+  if (!paymentsReady()) return;
   try {
-    return !!(shopUrl() && typeof window.GREED_SHOP_CHECKOUT === 'function');
-  } catch (err) {
-    return false;
-  }
+    const res = await goldPacks();
+    if (res && res.ok === true && Array.isArray(res.packs) && res.packs.length) {
+      packs = res.packs.map((p) => ({
+        id: p.packId,
+        name: p.label && !/gold|gumm/i.test(p.label) ? p.label : 'Gold Pack',
+        gold: Math.max(0, Math.floor(Number(p.gold) || 0)),
+        bonus: 0,
+        bonusText: '',
+        price: priceText(p.priceCents, p.currency),
+      }));
+      renderPacks();
+    }
+  } catch (err) { /* keep display packs */ }
 }
 
 /* ------------------------------------------------------------------ storage */
@@ -227,32 +254,28 @@ export function buyGoldItem(id) {
 /* ------------------------------------------------------------------ payment worker */
 
 // Ask the payment worker to check a store receipt, then add the pack's gold.
-// packId: one of GOLD_PACKS ids. receipt: the store receipt string (from checkout).
-// Returns { ok: true, gold, balance } when the worker verified the receipt, or
+// packId: a pack id from the worker (or GOLD_PACKS). receipt: the Checkout
+// Session id (cs_...) from the success URL. The worker is the authority: gold is
+// added only when it answers ok. Returns { ok: true, gold, balance } or
 // { ok: false, reason, gold: 0 } with reason 'unknown-pack' | 'not_open' |
-// 'no-receipt' | 'rejected' | 'offline'. No gold is added unless the worker says ok.
+// 'no-receipt' | 'used' | 'rejected' | 'offline'.
 export async function redeemGoldPurchase(packId, receipt) {
-  const pack = GOLD_PACKS.find((p) => p.id === packId);
+  const id = String(packId == null ? '' : packId).trim();
+  const pack = packs.find((p) => p.id === id) || GOLD_PACKS.find((p) => p.id === id);
   if (!pack) return { ok: false, reason: 'unknown-pack', gold: 0 };
-  const base = shopUrl();
-  if (!base) return { ok: false, reason: 'not_open', gold: 0 };
+  if (!workerUrl()) return { ok: false, reason: 'not_open', gold: 0 };
   const rec = String(receipt == null ? '' : receipt).trim();
   if (!rec) return { ok: false, reason: 'no-receipt', gold: 0 };
-  try {
-    const res = await fetch(base + '/redeem', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ packId: pack.id, receipt: rec }),
-    });
-    if (!res || !res.ok) return { ok: false, reason: 'rejected', gold: 0 };
-    const data = await res.json();
-    if (!data || data.ok !== true) return { ok: false, reason: 'rejected', gold: 0 };
-    const credit = packTotal(pack);
-    addGold(credit);
-    return { ok: true, gold: credit, balance: getGold() };
-  } catch (err) {
-    return { ok: false, reason: 'offline', gold: 0 };
-  }
+  let res = null;
+  try { res = await goldRedeem(pack.id, rec); } catch (err) { res = null; }
+  if (!res || res.offline) return { ok: false, reason: 'offline', gold: 0 };
+  if (res.ok !== true) return { ok: false, reason: 'rejected', gold: 0 };
+  // A replay of an already used receipt credits nothing new.
+  if (res.duplicate === true) return { ok: false, reason: 'used', gold: 0 };
+  const paid = Math.max(0, Math.floor(Number(res.gold) || 0));
+  const credit = paid > 0 ? paid : packTotal(pack);
+  addGold(credit);
+  return { ok: true, gold: credit, balance: getGold() };
 }
 
 /* ------------------------------------------------------------------ dev switch */
@@ -473,9 +496,9 @@ function buildPack(pack) {
   amount.append(goldIcon(), document.createTextNode(fmt(total) + ' Gold Gummies'));
   const bonus = document.createElement('span');
   bonus.className = 'coin-pack-bonus' + (pack.bonus > 0 ? ' coin-pack-bonus--hot' : '');
-  bonus.textContent = pack.bonus > 0
-    ? fmt(pack.gold) + ' + ' + fmt(pack.bonus) + ' bonus'
-    : 'Starter pack, no bonus';
+  if (pack.bonus > 0) bonus.textContent = fmt(pack.gold) + ' + ' + fmt(pack.bonus) + ' bonus';
+  else bonus.textContent = pack.bonusText != null ? pack.bonusText : '';
+  bonus.hidden = bonus.textContent === '';
   info.append(name, amount, bonus);
 
   const side = document.createElement('div');
@@ -491,6 +514,7 @@ function buildPack(pack) {
     btn.textContent = 'Buy';
     btn.setAttribute('aria-label', 'Buy ' + pack.name + ' for ' + pack.price);
     btn.addEventListener('click', () => { startPackPurchase(pack); });
+    btn.disabled = false;
   } else {
     btn.disabled = true;
     btn.textContent = 'Payments open soon';
@@ -506,31 +530,66 @@ async function startPackPurchase(pack) {
     setMsg('Payments open soon. No gold can be bought yet.', 'error');
     return;
   }
-  let receipt = '';
+  let res = null;
+  try { res = await goldCheckout(pack.id); } catch (err) { res = null; }
+  if (res && res.ok === true && typeof res.url === 'string' && res.url) {
+    // Remember the pack: the worker returns with ?gold=success&session_id=cs_...
+    writeRaw(KEY_GOLD_PENDING, pack.id);
+    setMsg('Opening checkout...', 'ok');
+    try { window.location.href = res.url; return; } catch (err) { /* fall through */ }
+  }
+  setMsg('Payments open soon. No gold was bought yet.', 'error');
+}
+
+// Return from the payment page. The worker sends the player back as
+// ?gold=success&session_id=cs_... (pack id is optional). Also accept
+// ?pack=<packId>&receipt=<cs_...>.
+function receiptFromAddress() {
   try {
-    receipt = await window.GREED_SHOP_CHECKOUT(pack);
+    const q = new URLSearchParams(location.search);
+    const receipt = (q.get('receipt') || q.get('session_id') || q.get('sessionId') || '').trim();
+    if (!receipt.startsWith('cs_')) return null;
+    const pack = (q.get('pack') || q.get('packId') || readRaw(KEY_GOLD_PENDING) || '').trim();
+    const keys = ['gold', 'pack', 'packId', 'receipt', 'session_id', 'sessionId'];
+    const url = new URL(location.href);
+    for (const key of keys) url.searchParams.delete(key);
+    history.replaceState(null, '', url.pathname + (url.search || '') + url.hash);
+    return { pack, receipt };
   } catch (err) {
-    receipt = '';
+    return null;
   }
-  if (!receipt) {
-    setMsg('Payment was not completed. No gold was added.', 'error');
-    return;
+}
+
+async function redeemFromAddress() {
+  const hit = receiptFromAddress();
+  if (!hit) return;
+  // Try the pack from the address or the pending pack first. If neither is known,
+  // ask the worker for each pack until one matches (it rejects the wrong pack).
+  const tries = [];
+  for (const id of [hit.pack, ...packs.map((p) => p.id)]) {
+    if (id && !tries.includes(id)) tries.push(id);
   }
-  const res = await redeemGoldPurchase(pack.id, receipt);
+  let res = null;
+  for (const id of tries) {
+    res = await redeemGoldPurchase(id, hit.receipt);
+    if (res && (res.ok || res.reason === 'used')) break;
+    if (res && (res.reason === 'offline' || res.reason === 'not_open')) break;
+  }
   if (res && res.ok) {
+    writeRaw(KEY_GOLD_PENDING, '');
     setMsg('Added ' + fmt(res.gold) + ' Gold Gummies.', 'ok');
-    renderCoinShop();
+    showToast('Added ' + fmt(res.gold) + ' Gold Gummies.', 3200);
   } else {
-    setMsg('Could not check that payment. No gold was added.', 'error');
-    renderCoinShop();
+    showToast(res && res.reason === 'used' ? 'That payment was already added.' : 'Could not check that payment. No gold was added.', 3200);
   }
+  renderCoinShop();
 }
 
 function renderPacks() {
   const host = el.coinShopPacks;
   if (!host) return;
   host.textContent = '';
-  for (const pack of GOLD_PACKS) host.append(buildPack(pack));
+  for (const pack of packs) host.append(buildPack(pack));
   const note = el.coinShopNote;
   if (note) {
     note.textContent = paymentsReady()
@@ -776,6 +835,8 @@ if (el.shopGrid) {
 installGoldLookup();
 syncGoldSnapshot();
 applyLook();
+refreshPacksFromWorker();
+redeemFromAddress();
 
 try {
   window.GREED_COIN_SHOP = {
