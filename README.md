@@ -15,6 +15,13 @@ python3 -m http.server 8080
 
 Then open http://localhost:8080/ in a browser. To check the phone layout, open the developer tools and pick a 390 x 844 viewport.
 
+## Menu, challenge links and share
+
+- Menu: the title sits over the glass jar, one line of play text, then one row of flat warm buttons: Play, Shop, Achievements. The name field, gummies pill and sound switch sit in one small row under the controls. The daily board is one small line: it shows the top three names or "Daily board: off. Your best stays on this phone." when no board is set.
+- Challenge link: `?beat=<score>&d=<YYYY-MM-DD>&n=<name>` shows one line on the menu, for example "Austin scored 120 in this arena. Beat it." Play starts that day. After one run the menu and Play go back to today's arena, and the share text is the normal one from `buildShareText`.
+- Share: Share on the end screen uses the phone share sheet when the browser has one, with the share line and the link. Otherwise it copies the same text and link.
+- End screen: score, coins, tier, gummies earned, then the Share button (the biggest button), Play again, and small Shop and Menu links.
+
 ## Controls
 
 - Play: press Play to show the circle. The clock is stopped and the fuse is full. One line under the circle tells you what to do: tap the circle to roll, bank before the timer ends. Every later tap steers the dot toward the tap point. A tap outside the circle starts nothing and shows a hint.
