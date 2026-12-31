@@ -464,9 +464,11 @@ export function equip(id) {
 // ---------------------------------------------------------------------------
 
 // Summary fields for the two round 2 achievements (Agent 1 / Agent 4):
-// - bounces: rim bounces in one run (aliases read: rimBounces, bounceCount, wallBounces).
-// - maxCoinsWithoutBank: most coins collected between two banks (aliases read:
-//   coinsWithoutBank, bestCoinStreak, coinStreak, coinsSinceBank).
+// - bounces: rim bounces in one run (core key: bounces; aliases read: rimBounces,
+//   bounceCount, wallBounces).
+// - maxCoinStreak: most coins collected between two banks (core key: maxCoinStreak;
+//   aliases read: maxCoinsWithoutBank, coinsWithoutBank, bestCoinStreak, coinStreak,
+//   coinsSinceBank).
 // If no streak field is present, 5 coins with banks = 0 counts.
 function summaryBounces(summary) {
   if (!summary) return 0;
@@ -478,7 +480,7 @@ function summaryBounces(summary) {
 
 function summaryCoinsWithoutBank(summary) {
   if (!summary) return 0;
-  for (const key of ['maxCoinsWithoutBank', 'coinsWithoutBank', 'bestCoinStreak', 'coinStreak', 'coinsSinceBank']) {
+  for (const key of ['maxCoinStreak', 'maxCoinsWithoutBank', 'coinsWithoutBank', 'bestCoinStreak', 'coinStreak', 'coinsSinceBank']) {
     if (summary[key] != null) return Math.max(0, Math.floor(num(summary[key])));
   }
   if (Math.floor(num(summary.banks)) === 0) return Math.max(0, Math.floor(num(summary.coins)));
