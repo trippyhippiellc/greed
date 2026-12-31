@@ -55,37 +55,37 @@
     <section id="screen-menu" class="screen screen--menu" aria-label="GREED menu">
       <div class="menu">
         <h1 class="menu-title">GREED</h1>
-        <p class="menu-tagline">Tap to roll. Grab coins. Dodge bars. Bank before the fuse runs out.</p>
 
-        <div class="menu-wallet">
-          <div id="wallet-pill" class="gummies gummies--big" aria-label="Gummies wallet">
+        <div class="menu-jar" aria-hidden="true">
+          <span class="jar-lid"></span>
+          <span class="jar-body">
+            <span class="jar-coin jar-coin--b"></span>
+            <span class="jar-gummy"></span>
+            <span class="jar-coin jar-coin--a"></span>
+            <span class="jar-dot"></span>
+          </span>
+          <span class="jar-shadow"></span>
+        </div>
+
+        <p class="menu-tagline">Tap to roll. Bank before the fuse runs out.</p>
+        <p id="challenge-line" class="menu-challenge" hidden></p>
+
+        <div class="menu-controls" role="group" aria-label="Menu">
+          <button id="play-btn" class="menu-btn menu-btn--play" type="button">Play</button>
+          <button id="shop-btn" class="menu-btn" type="button">Shop</button>
+          <button id="achievements-btn" class="menu-btn" type="button">Achievements</button>
+        </div>
+
+        <p class="menu-best-line">Best today <strong id="best-today">0</strong></p>
+        <p id="board-note" class="menu-board-note" aria-live="polite">Daily board: off. Your best stays on this phone.</p>
+
+        <div class="menu-people">
+          <input id="name-input" class="input menu-name" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Your name" aria-label="Your name">
+          <div id="wallet-pill" class="gummies menu-gummies" aria-label="Gummies wallet">
             <span id="wallet-amount" class="gummies-value">0</span>
             <span class="gummies-label">gummies</span>
           </div>
-          <button id="sound-btn" class="btn btn--ghost btn--sm sound-btn" type="button" aria-label="Turn sound off" aria-pressed="false" hidden>Sound: on</button>
-        </div>
-
-        <div class="menu-meta">
-          <span class="menu-best">Best today <strong id="best-today">0</strong></span>
-          <span id="menu-day" class="menu-day">Daily arena</span>
-        </div>
-
-        <input id="name-input" class="input menu-name" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Your name" aria-label="Your name">
-
-        <section id="daily-board" class="board" aria-label="Daily board" aria-live="polite">
-          <h2 class="board-title">Daily board</h2>
-          <ol id="board-list" class="board-list">
-            <li class="board-empty">Loading...</li>
-          </ol>
-          <p id="board-note" class="board-note"></p>
-        </section>
-
-        <button id="play-btn" class="btn btn--primary btn--lg btn--block menu-play" type="button">Play</button>
-        <p class="menu-hint">Tap the circle to roll. Tap again to steer.</p>
-
-        <div class="menu-links">
-          <button id="shop-btn" class="btn btn--ghost menu-shop-btn" type="button">Shop</button>
-          <button id="achievements-btn" class="btn btn--ghost menu-achievements-btn" type="button">Achievements</button>
+          <button id="sound-btn" class="sound-btn" type="button" aria-label="Turn sound off" aria-pressed="false" hidden>Sound: on</button>
         </div>
       </div>
     </section>
@@ -127,7 +127,6 @@
     <!-- ===== END SCREEN ===== -->
     <section id="screen-end" class="screen screen--end" aria-label="Run summary" hidden>
       <div class="end-panel">
-        <p id="end-day" class="end-kicker">Daily arena</p>
         <h2 id="end-title" class="end-title">Run over</h2>
         <p id="end-reason" class="end-reason">Run over.</p>
 
@@ -137,36 +136,26 @@
           <span id="new-best" class="new-best-tag" hidden>★ New best today</span>
         </div>
 
-        <p id="end-gummies" class="end-earned">You earned <strong id="end-gummies-n">0</strong> <span id="end-gummies-word">gummies</span></p>
-        <p id="end-wallet" class="end-earned">Wallet: <strong id="end-wallet-n">0</strong> <span id="end-wallet-word">gummies</span></p>
+        <p class="end-facts">
+          <span class="end-fact"><strong id="end-coins">0</strong> coins</span>
+          <span class="end-fact"><strong id="end-tier">0</strong> tier</span>
+        </p>
+
+        <p id="end-gummies" class="end-gummies-line">+<strong id="end-gummies-n">0</strong> <span id="end-gummies-word">gummies</span></p>
 
         <div id="end-achievements-wrap" class="end-section" hidden>
           <h3 class="end-section-title">New</h3>
           <ul id="end-achievements-list" class="end-reward-list" aria-label="New achievements"></ul>
         </div>
 
-        <div class="end-stats">
-          <div class="end-stat"><span id="end-tier" class="end-stat-value">0</span><span class="end-stat-label">Tier</span></div>
-          <div class="end-stat"><span id="end-banks" class="end-stat-value">0</span><span class="end-stat-label">Banks</span></div>
-          <div class="end-stat"><span id="end-coins" class="end-stat-value">0</span><span class="end-stat-label">Coins</span></div>
-          <div class="end-stat"><span id="end-time" class="end-stat-value">0:00</span><span class="end-stat-label">Time</span></div>
-        </div>
-
         <!-- Money hook spot (not built yet): rewarded "save my pot" offer card goes here. -->
         <div id="end-offer" hidden></div>
 
-        <div class="end-section">
-          <h3 class="end-section-title">Share</h3>
-          <div class="share-card"><p id="share-text" class="share-text"></p></div>
-          <button id="share-btn" class="btn btn--ghost btn--block" type="button">Share run</button>
-        </div>
-
-        <div class="end-actions">
-          <button id="again-btn" class="btn btn--primary btn--lg btn--block" type="button">Play again</button>
-          <div class="end-links">
-            <button id="end-shop-btn" class="btn btn--ghost btn--block" type="button">Shop &amp; equip</button>
-            <button id="menu-btn" class="btn btn--ghost btn--block" type="button">Menu</button>
-          </div>
+        <button id="share-btn" class="btn btn--primary end-share" type="button">Share</button>
+        <button id="again-btn" class="btn end-again" type="button">Play again</button>
+        <div class="end-links">
+          <button id="end-shop-btn" class="end-link" type="button">Shop</button>
+          <button id="menu-btn" class="end-link" type="button">Menu</button>
         </div>
       </div>
     </section>
