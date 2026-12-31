@@ -233,3 +233,186 @@
   .menu-jar .jar-coin--b { right: 38px; bottom: 22px; }
   .menu { gap: 8px; }
 }
+
+/* ===== Round 8: Coin Shop ===== */
+
+/* Menu: Play and Coin Shop get their own full row; Coin Shop reads as a gold button. */
+.menu-controls { grid-template-columns: 1fr 1fr; }
+.menu-controls .menu-btn--play { grid-column: 1 / -1; }
+.menu-btn--gold {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #3a1c06;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, #ffe89e 0%, #f3bc52 52%, #d0902c 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), inset 0 -3px 0 rgba(110, 60, 14, 0.32), 0 3px 0 rgba(90, 52, 18, 0.4);
+}
+
+/* Gold Gummy icon: a gold coin with a diamond facet. Different from the earned gummy icon. */
+.gold-icon {
+  display: inline-block;
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fffbe0 0%, #ffe680 30%, #f0b02e 62%, #a86a12 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 246, 190, 0.8), inset 0 0 0 3px rgba(140, 86, 18, 0.42), 0 1px 0 rgba(80, 46, 8, 0.5);
+}
+.gold-icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38%;
+  height: 38%;
+  border-radius: 2px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: linear-gradient(135deg, #fffdf0, #ffcf5c);
+  box-shadow: 0 0 0 1px rgba(140, 86, 18, 0.55);
+}
+
+/* Coin Shop screen: same warm wood and cream panel art as the other screens. */
+.screen--coin-shop {
+  background: transparent;
+  background-size: auto;
+  padding-left: calc(var(--safe-left) + 14px);
+  padding-right: calc(var(--safe-right) + 14px);
+}
+.coin-shop { gap: 12px; }
+.coin-shop .shop-head { gap: 8px; }
+.coin-shop-title { font-size: clamp(18px, 5.6vw, 28px); white-space: nowrap; }
+.gold-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 9px;
+  border-radius: 999px;
+  background: #fff7e4;
+  box-shadow: inset 0 0 0 1.5px rgba(196, 134, 34, 0.9), 0 2px 0 rgba(90, 52, 18, 0.3);
+  white-space: nowrap;
+}
+.gold-pill-label { font-size: 11px; font-weight: 800; color: var(--ink-soft); }
+.gold-pill-value { font-size: 17px; font-weight: 900; color: #8f5a12; font-variant-numeric: tabular-nums; }
+.coin-sub { margin: 0 4px; font-size: 12.5px; font-weight: 700; line-height: 1.35; color: var(--ink-soft); text-align: center; }
+
+/* Gold packs. */
+.coin-packs-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 10px 12px;
+  border-radius: 20px;
+  background: #fdf1da;
+  box-shadow: inset 0 0 0 1.5px rgba(140, 90, 36, 0.28), inset 0 2px 6px rgba(120, 70, 30, 0.12);
+}
+.coin-packs-title { margin: 0 2px; font-size: 12px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+.coin-packs { display: flex; flex-direction: column; gap: 7px; }
+.coin-pack { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 16px; background: #fff8ea; box-shadow: inset 0 0 0 1.5px rgba(190, 140, 70, 0.4); }
+.coin-pack--bonus { box-shadow: inset 0 0 0 1.5px rgba(196, 134, 34, 0.7), inset 0 2px 0 rgba(255, 255, 255, 0.7); }
+.coin-pack-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.coin-pack-name { font-size: 14px; font-weight: 900; color: var(--ink); }
+.coin-pack-amount { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 800; color: #8f5a12; }
+.coin-pack-amount .gold-icon { width: 14px; height: 14px; }
+.coin-pack-bonus { font-size: 11.5px; font-weight: 800; color: var(--ink-soft); }
+.coin-pack-bonus--hot { color: #b7651a; }
+.coin-pack-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.coin-pack-price { font-size: 13px; font-weight: 900; color: var(--ink); }
+.coin-buy-pack {
+  min-height: 34px;
+  max-width: 132px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 12px;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--ink-soft);
+  background: rgba(255, 248, 236, 0.9);
+  box-shadow: inset 0 0 0 1.5px rgba(140, 100, 60, 0.25);
+}
+.coin-buy-pack:disabled { opacity: 0.85; cursor: default; }
+.coin-shop-note { margin: 0; font-size: 11.5px; font-weight: 700; line-height: 1.35; color: var(--ink-soft); text-align: center; }
+
+/* Dev-only gold bar (only when the URL has ?dev=gold). */
+.coin-dev {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background: #2a1a0c;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 200, 110, 0.4);
+}
+.coin-dev-label { width: 100%; text-align: center; font-size: 11px; font-weight: 900; letter-spacing: 0.02em; color: #ffcf7a; }
+.coin-dev-btn {
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 900;
+  color: #3a1c06;
+  background: #ffd76a;
+  box-shadow: inset 0 -2px 0 rgba(120, 70, 14, 0.35);
+}
+
+/* Premium item cards. */
+.coin-card { background: linear-gradient(180deg, #fffaf0, #f8e9cf); }
+.coin-card .shop-preview {
+  background: radial-gradient(70% 70% at 50% 40%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(120% 120% at 50% 112%, rgba(255, 214, 110, 0.5), rgba(255, 236, 208, 0.25) 70%), #fdf0d8;
+}
+.coin-card.is-equipped {
+  background: linear-gradient(180deg, rgba(255, 214, 110, 0.5), #fff8ea);
+  box-shadow: inset 0 0 0 2px rgba(190, 130, 36, 0.95), 0 5px 0 rgba(120, 70, 24, 0.28), 0 10px 22px rgba(190, 130, 36, 0.22);
+}
+.coin-price { box-shadow: inset 0 0 0 1.5px rgba(196, 134, 34, 0.85); color: #8f5a12; }
+.coin-price::before { display: none; }
+.coin-price--owned { box-shadow: inset 0 0 0 1.5px rgba(120, 74, 26, 0.2); color: var(--ink-soft); }
+.coin-buy-btn {
+  color: #3a1c06;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, #ffe08a 0%, #f0b23e 55%, #cf8c26 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), inset 0 4px 0 rgba(110, 64, 18, 0.0), 0 4px 0 rgba(110, 64, 18, 0.45);
+}
+.coin-equip-btn { box-shadow: inset 0 0 0 2px rgba(190, 130, 36, 0.85), 0 4px 0 rgba(120, 74, 26, 0.28); }
+.coin-shop .shop-msg { margin-top: 2px; }
+.coin-shop .shop-msg.is-error { color: #b3182c; box-shadow: inset 0 0 0 1.5px rgba(var(--danger-rgb), 0.55); }
+.coin-shop .shop-msg.is-ok { color: #8f5a12; box-shadow: inset 0 0 0 1.5px rgba(196, 134, 34, 0.85); }
+
+/* Premium themes (Coin Shop). feel.js only knows the standard theme ids, so the
+   equipped premium theme sets its own arena colour and gold accent here. */
+/* feel.js writes --accent inline from its standard theme table, so premium themes
+   use !important here to win over that inline value. */
+html[data-gold-theme="royal"] { --accent: #ffd76a !important; --accent-rgb: 255, 215, 106 !important; --accent-strong: #a86200 !important; }
+html[data-gold-theme="royal"] #game-canvas { filter: sepia(0.3) saturate(1.6) brightness(1.06) contrast(1.04); }
+html[data-gold-theme="ruby"] { --accent: #ff8aa6 !important; --accent-rgb: 255, 138, 166 !important; --accent-strong: #a83050 !important; }
+html[data-gold-theme="ruby"] #game-canvas { filter: hue-rotate(-34deg) saturate(1.55) brightness(1.05) contrast(1.06); }
+html[data-gold-theme="emerald"] { --accent: #7ff0b4 !important; --accent-rgb: 127, 240, 180 !important; --accent-strong: #0f7a5a !important; }
+html[data-gold-theme="emerald"] #game-canvas { filter: hue-rotate(86deg) saturate(1.4) brightness(1.05) contrast(1.05); }
+
+/* Premium jar finishes (Coin Shop): repaint the menu jar. */
+html[data-gold-jar="gilded"] .screen--menu .jar-body {
+  background: linear-gradient(160deg, rgba(255, 252, 236, 0.92) 0%, rgba(255, 226, 150, 0.6) 30%, rgba(240, 178, 62, 0.45) 62%, rgba(255, 240, 200, 0.5) 100%);
+  box-shadow: inset 0 0 0 3px rgba(255, 246, 214, 0.9), inset 0 0 0 4.5px rgba(150, 92, 20, 0.36), inset -10px -14px 20px rgba(190, 130, 36, 0.28),
+    inset 10px 12px 18px rgba(255, 255, 255, 0.6), 0 10px 18px rgba(120, 70, 20, 0.22), 0 0 22px rgba(255, 210, 110, 0.45);
+}
+html[data-gold-jar="gilded"] .screen--menu .jar-lid {
+  background: linear-gradient(180deg, #fffbe0 0%, #ffe07a 34%, #e2a52e 70%, #9a6212 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), inset 0 -4px 0 rgba(110, 60, 10, 0.45), 0 4px 8px rgba(40, 20, 6, 0.35), 0 0 14px rgba(255, 214, 110, 0.6);
+}
+html[data-gold-jar="obsidian"] .screen--menu .jar-body {
+  background: linear-gradient(160deg, rgba(150, 132, 170, 0.6) 0%, rgba(66, 52, 78, 0.78) 32%, rgba(26, 18, 34, 0.88) 66%, rgba(70, 52, 84, 0.6) 100%);
+  box-shadow: inset 0 0 0 3px rgba(255, 226, 150, 0.55), inset 0 0 0 4.5px rgba(10, 6, 14, 0.7), inset -10px -14px 20px rgba(0, 0, 0, 0.4),
+    inset 10px 12px 18px rgba(210, 190, 230, 0.28), 0 10px 18px rgba(10, 6, 2, 0.4), 0 0 20px rgba(150, 110, 200, 0.35);
+}
+html[data-gold-jar="obsidian"] .screen--menu .jar-lid {
+  background: linear-gradient(180deg, #fff3c0 0%, #e8c25a 34%, #b98a2e 72%, #6b4a16 100%);
+}
