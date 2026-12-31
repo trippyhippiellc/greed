@@ -178,6 +178,7 @@ export function fillEndScreen(v) {
   if (el.shareBtn) {
     el.shareBtn.hidden = !v.shareText;
     el.shareBtn.textContent = 'Share run';
+    el.shareBtn.dataset.share = v.shareText || '';
   }
 }
 
