@@ -23,50 +23,6 @@
   pointer-events: none;
 }
 
-/* End screen: Play again is the one main button; Shop & equip and Menu sit together as a quiet pair. */
-.end-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
-
-/* Round 4: compact end panel so the whole summary fits a 390x844 phone and a 720-high window. */
-.end-panel { gap: 8px; padding: 14px 14px 12px; border-radius: 26px; }
-.end-panel .end-kicker { font-size: 11px; }
-.end-panel .end-title { font-size: clamp(28px, 8.5vw, 38px); }
-.end-panel .end-reason { font-size: 13px; }
-.end-panel .end-score { gap: 1px; }
-.end-panel .end-score-label { font-size: 11px; }
-.end-panel .end-score-value { font-size: clamp(40px, 12.5vw, 56px); }
-.end-panel .new-best-tag { padding: 3px 11px; font-size: 10.5px; }
-.end-panel .end-earned { padding: 7px 12px; border-radius: 14px; gap: 6px; font-size: 13.5px; }
-.end-panel .end-earned strong { font-size: 17px; }
-.end-panel .end-stats { gap: 6px; }
-.end-panel .end-stat { padding: 5px 4px; border-radius: 12px; gap: 1px; }
-.end-panel .end-stat-value { font-size: 15px; }
-.end-panel .end-stat-label { font-size: 9.5px; }
-.end-panel .end-section { gap: 5px; }
-.end-panel .end-section-title { margin: 0 2px; font-size: 11px; }
-.end-panel .share-card { padding: 7px 10px; border-radius: 12px; }
-.end-panel .share-text {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  font-size: 12px;
-  line-height: 1.35;
-}
-.end-panel #share-btn { min-height: 42px; padding: 8px 16px; font-size: 15px; }
-.end-panel .end-actions { gap: 8px; margin-top: 0; }
-.end-panel #again-btn.btn--lg { min-height: 48px; padding: 10px 22px; font-size: 19px; }
-.end-panel .end-links { gap: 8px; }
-.end-panel .end-links .btn { min-height: 40px; padding: 7px 10px; font-size: 14px; }
-
-/* New achievements: one compact row of chips next to a short "New" label. */
-#end-achievements-wrap { flex-direction: row; align-items: center; gap: 6px; text-align: left; }
-#end-achievements-wrap .end-section-title { margin: 0; flex: none; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
-#end-achievements-wrap .end-reward-list { flex: 1 1 auto; min-width: 0; flex-direction: row; flex-wrap: nowrap; gap: 5px; overflow: hidden; }
-#end-achievements-wrap .end-reward { flex: 1 1 0; min-width: 0; padding: 4px 6px; gap: 4px; border-radius: 10px; font-size: 11.5px; white-space: nowrap; }
-#end-achievements-wrap .end-reward-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-#end-achievements-wrap .end-reward-value { margin-left: auto; flex: none; font-size: 10.5px; }
-
 /* Round 6: simpler HUD while playing. Labels are gone; the numbers are bigger and rounder. */
 .hud-top { align-items: center; }
 .hud-score { font-size: clamp(40px, 12vw, 58px); }
@@ -92,6 +48,156 @@
   #ready-overlay { padding-bottom: calc(var(--safe-bottom) + 6px); }
 }
 
-/* Round 6: small sound switch next to the wallet pill. Hidden until the audio module has a mute function. */
-.menu-wallet { align-items: center; gap: 10px; }
-.sound-btn { min-height: 36px; padding: 7px 13px; font-size: 13px; white-space: nowrap; }
+/* ===== Round 7: menu around the glass jar ===== */
+
+.screen--menu { padding-left: calc(var(--safe-left) + 14px); padding-right: calc(var(--safe-right) + 14px); }
+.menu { max-width: 460px; padding: 8px 4px 6px; gap: 10px; border-radius: 0; background: none; box-shadow: none; }
+.menu-title { margin: 0; }
+.menu-tagline { margin: 0; max-width: none; font-size: 13.5px; font-weight: 800; line-height: 1.3; color: var(--ink-soft); white-space: nowrap; }
+@media (max-width: 350px) { .menu-tagline { white-space: normal; } }
+
+/* Glass jar drawn in CSS. If styles.css draws the jar, these rules can be removed. */
+.menu-jar { position: relative; width: 176px; height: 156px; margin: 2px auto 0; flex: none; }
+.jar-shadow {
+  position: absolute; left: 20px; right: 20px; bottom: 0; height: 14px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(150, 80, 50, 0.3), rgba(150, 80, 50, 0));
+}
+.jar-body {
+  position: absolute; left: 20px; top: 32px; width: 136px; height: 122px; overflow: hidden;
+  border-radius: 24px 24px 40px 40px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.9) 0%, rgba(226, 244, 247, 0.55) 28%, rgba(176, 222, 232, 0.3) 56%, rgba(255, 230, 200, 0.36) 100%);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.82), inset 0 0 0 4.5px rgba(120, 80, 70, 0.16),
+    inset -10px -14px 20px rgba(120, 170, 190, 0.2), inset 10px 12px 18px rgba(255, 255, 255, 0.55),
+    0 10px 18px rgba(120, 70, 45, 0.16);
+}
+.jar-body::before {
+  content: ""; position: absolute; left: 14px; top: 16px; width: 15px; height: 66px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+  transform: rotate(4deg);
+}
+.jar-lid {
+  position: absolute; left: 34px; top: 12px; z-index: 2; width: 108px; height: 26px; border-radius: 11px 11px 7px 7px;
+  background: linear-gradient(180deg, #ffd68e 0%, #f0a24e 62%, #d0783a 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 0 rgba(120, 50, 20, 0.24), 0 4px 6px rgba(130, 70, 40, 0.2);
+}
+.jar-lid::after {
+  content: ""; position: absolute; left: 8px; right: 8px; top: 9px; height: 3px; border-radius: 3px; background: rgba(140, 70, 30, 0.22);
+}
+.jar-gummy {
+  position: absolute; left: 16px; bottom: 8px; z-index: 1; width: 36px; height: 30px; transform: rotate(-8deg);
+  border-radius: 46% 54% 50% 50% / 55% 52% 48% 45%;
+  background: radial-gradient(55% 50% at 34% 28%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(160deg, #ff8fa8, #e8476a 70%, #b52b56);
+  box-shadow: 0 3px 0 rgba(140, 30, 60, 0.25);
+}
+.jar-coin {
+  position: absolute; z-index: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff5b8 0%, #ffd166 48%, #e09a1e 100%);
+  box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, 0.45), inset 0 -3px 0 rgba(160, 90, 10, 0.35), 0 3px 0 rgba(140, 80, 20, 0.22);
+}
+.jar-coin--a { right: 20px; bottom: 9px; width: 26px; height: 26px; }
+.jar-coin--b { right: 44px; bottom: 24px; width: 20px; height: 20px; }
+.jar-dot {
+  position: absolute; left: 60px; bottom: 36px; z-index: 2; width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #ffd166 48%, #ff8c4a 100%);
+  box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.28), 0 0 14px rgba(255, 150, 80, 0.6);
+}
+
+/* Challenge line from a ?beat= link. */
+.menu-challenge {
+  margin: 0; padding: 7px 14px; max-width: 100%; border-radius: 12px;
+  background: #ffe9c9; box-shadow: inset 0 0 0 1.5px rgba(190, 110, 60, 0.28);
+  font-size: 14px; font-weight: 900; line-height: 1.25; color: var(--ink);
+}
+
+/* One row of flat warm buttons. */
+.menu-controls { display: grid; grid-template-columns: 1.05fr 0.8fr 1.3fr; gap: 8px; width: 100%; }
+.menu-btn {
+  min-height: 50px; padding: 10px 6px; border: 0; border-radius: 14px;
+  font-family: var(--font); font-size: 15px; font-weight: 900; line-height: 1.1; color: #6b2f16;
+  background: #ffe1bd; box-shadow: inset 0 -3px 0 rgba(170, 95, 50, 0.28);
+  transition: transform 0.12s ease, background 0.12s ease; touch-action: manipulation;
+}
+.menu-btn:active { transform: translateY(2px); box-shadow: none; }
+.menu-btn--play { font-size: 18px; color: var(--accent-ink); background: rgb(var(--accent-rgb)); box-shadow: inset 0 -3px 0 rgba(150, 84, 30, 0.38); }
+
+.menu-best-line { margin: 0; font-size: 12px; font-weight: 800; color: var(--ink-soft); }
+.menu-best-line strong { color: var(--accent-strong); font-size: 14px; }
+.menu-board-note { margin: 0; font-size: 11.5px; font-weight: 700; line-height: 1.35; color: var(--ink-faint); }
+
+.menu-people { display: flex; align-items: center; gap: 6px; width: 100%; }
+.menu-people .menu-name {
+  flex: 1 1 0; min-width: 0; width: auto; max-width: none; min-height: 38px; padding: 7px 12px;
+  border-radius: 12px; font-size: 14px; text-align: left; box-shadow: inset 0 2px 4px rgba(122, 66, 42, 0.14);
+}
+.menu-people .menu-gummies {
+  flex: none; gap: 4px; padding: 5px 11px 5px 8px; border-radius: 12px; font-size: 12px;
+  box-shadow: inset 0 0 0 1.5px rgba(var(--accent-rgb), 0.8);
+}
+.menu-people .menu-gummies::before { width: 15px; height: 15px; }
+.menu-people .menu-gummies .gummies-value { font-size: 15px; }
+.menu-people .menu-gummies .gummies-label { font-size: 11px; }
+.sound-btn {
+  flex: none; min-height: 38px; padding: 6px 10px; border: 0; border-radius: 12px;
+  font-family: var(--font); font-size: 12px; font-weight: 800; color: var(--ink-soft);
+  background: rgba(255, 250, 240, 0.8); box-shadow: inset 0 0 0 1.5px rgba(122, 66, 42, 0.16); white-space: nowrap;
+}
+
+/* ===== Round 7: end screen — big score, coins, tier, one big Share button ===== */
+
+.end-panel { gap: 8px; max-width: 420px; padding: 16px 16px 14px; border-radius: 26px; }
+.end-panel .end-title { margin: 0; font-size: clamp(26px, 8vw, 36px); }
+.end-panel .end-reason { margin: 0; font-size: 13.5px; }
+.end-panel .end-score { gap: 0; }
+.end-panel .end-score-label { font-size: 11px; letter-spacing: 0.1em; }
+.end-panel .end-score-value { font-size: clamp(60px, 19vw, 84px); line-height: 0.95; }
+.end-panel .new-best-tag { margin-top: 3px; padding: 3px 11px; font-size: 10.5px; }
+
+.end-facts { display: flex; justify-content: center; gap: 8px; margin: 2px 0 0; width: 100%; }
+.end-fact {
+  display: inline-flex; align-items: baseline; gap: 5px; padding: 5px 14px; border-radius: 12px;
+  background: #fff4e8; box-shadow: inset 0 0 0 1.5px rgba(122, 66, 42, 0.12);
+  font-size: 11px; font-weight: 800; color: var(--ink-soft);
+}
+.end-fact strong { font-size: 18px; font-weight: 900; color: var(--ink); }
+.end-panel .end-gummies-line { margin: 0; font-size: 13px; font-weight: 800; color: var(--ink-soft); }
+.end-panel .end-gummies-line strong { font-size: 18px; font-weight: 900; color: var(--accent-strong); }
+.end-panel .end-section { gap: 4px; margin-top: 2px; }
+.end-panel .end-section-title { margin: 0 2px; font-size: 10px; }
+
+.end-panel .end-share {
+  width: 100%; min-height: 66px; margin-top: 4px; padding: 12px 20px; border-radius: 22px;
+  font-size: 24px; font-weight: 900; letter-spacing: 0.03em; color: #fffaf6;
+  background: radial-gradient(110% 80% at 30% 0%, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, #ff8b86, #e84a5c);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -3px 0 rgba(140, 30, 45, 0.3), 0 6px 0 rgba(150, 36, 52, 0.5), 0 12px 22px rgba(232, 71, 90, 0.24);
+}
+.end-panel .end-again {
+  width: 100%; min-height: 46px; padding: 8px 18px; border-radius: 16px;
+  font-size: 17px; font-weight: 900; color: var(--ink); background: #fff8ee;
+  box-shadow: inset 0 0 0 2px rgba(122, 66, 42, 0.16), 0 3px 0 rgba(140, 80, 50, 0.2);
+}
+.end-links { display: flex; justify-content: center; gap: 26px; width: 100%; }
+.end-link {
+  min-height: 34px; padding: 5px 8px; border: 0; background: none;
+  font-family: var(--font); font-size: 13px; font-weight: 800; color: var(--ink-soft);
+  text-decoration: underline; text-underline-offset: 3px; touch-action: manipulation;
+}
+
+/* New achievements: one compact row of chips next to a short "New" label. */
+#end-achievements-wrap { flex-direction: row; align-items: center; gap: 6px; text-align: left; }
+#end-achievements-wrap .end-section-title { margin: 0; flex: none; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
+#end-achievements-wrap .end-reward-list { flex: 1 1 auto; min-width: 0; flex-direction: row; flex-wrap: nowrap; gap: 5px; overflow: hidden; }
+#end-achievements-wrap .end-reward { flex: 1 1 0; min-width: 0; padding: 4px 6px; gap: 4px; border-radius: 10px; font-size: 11.5px; white-space: nowrap; }
+#end-achievements-wrap .end-reward-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#end-achievements-wrap .end-reward-value { margin-left: auto; flex: none; font-size: 10.5px; }
+
+/* Short phones: keep the jar but give the menu room. */
+@media (max-height: 700px) {
+  .menu-jar { width: 152px; height: 134px; transform-origin: 50% 50%; }
+  .menu-jar .jar-body { left: 14px; top: 28px; width: 124px; height: 106px; }
+  .menu-jar .jar-lid { left: 28px; top: 9px; width: 96px; height: 23px; }
+  .menu-jar .jar-dot { left: 53px; bottom: 30px; }
+  .menu-jar .jar-coin--a { right: 16px; bottom: 8px; }
+  .menu-jar .jar-coin--b { right: 38px; bottom: 22px; }
+  .menu { gap: 8px; }
+}
