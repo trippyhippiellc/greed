@@ -66,3 +66,32 @@
 #end-achievements-wrap .end-reward { flex: 1 1 0; min-width: 0; padding: 4px 6px; gap: 4px; border-radius: 10px; font-size: 11.5px; white-space: nowrap; }
 #end-achievements-wrap .end-reward-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 #end-achievements-wrap .end-reward-value { margin-left: auto; flex: none; font-size: 10.5px; }
+
+/* Round 6: simpler HUD while playing. Labels are gone; the numbers are bigger and rounder. */
+.hud-top { align-items: center; }
+.hud-score { font-size: clamp(40px, 12vw, 58px); }
+.hud-pot { padding: 5px 20px 8px; font-size: clamp(28px, 8.4vw, 42px); }
+.hud-tier { padding: 4px 18px 6px; font-size: clamp(24px, 7.2vw, 36px); }
+
+/* Round 6: one plain start line under the arena before the first tap. */
+#ready-overlay { justify-content: flex-end; padding-left: 10px; padding-right: 10px; padding-bottom: calc(var(--safe-bottom) + 150px); }
+.ready-line {
+  margin: 0;
+  padding: 7px 14px;
+  max-width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(56, 22, 48, 0.92), rgba(32, 11, 28, 0.92));
+  box-shadow: var(--shadow), inset 0 0 0 1.5px rgba(255, 236, 226, 0.2);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--cream);
+  text-align: center;
+}
+@media (orientation: landscape) {
+  #ready-overlay { padding-bottom: calc(var(--safe-bottom) + 6px); }
+}
+
+/* Round 6: small sound switch next to the wallet pill. Hidden until the audio module has a mute function. */
+.menu-wallet { align-items: center; gap: 10px; }
+.sound-btn { min-height: 36px; padding: 7px 13px; font-size: 13px; white-space: nowrap; }
