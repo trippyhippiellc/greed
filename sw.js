@@ -1,5 +1,5 @@
 /* GREED service worker: caches the app shell and every local file for offline play. */
-const CACHE = 'greed-shell-v1';
+const CACHE = 'greed-shell-v2';
 
 const SHELL = [
   './',
