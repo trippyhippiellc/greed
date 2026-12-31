@@ -1,0 +1,3 @@
+/* GREED shell-only layout guards. The gummy look lives in styles.css (Agent 3). */
+.achievement-body .achievement-reward { align-self: flex-start; margin-top: 4px; }
+.screen--achievements .achievements-title { margin-top: 0; }
