@@ -85,7 +85,8 @@ self.addEventListener('fetch', (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match(req, { ignoreSearch: true });
-      const network = fetch(req)
+      // Revalidate with the server so a cached file picks up updates on the next load.
+      const network = fetch(req, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok && res.type === 'basic') cache.put(req, res.clone());
           return res;
