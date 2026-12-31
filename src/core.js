@@ -1,6 +1,20 @@
 // GREED core: rules, run state and events.
 // Plain ES module. No DOM and no dependencies. All positions and distances use world units.
 //
+// Round 3 (tuning):
+//   - Sizes for small phone screens: PLAYER_R 4.0, COIN_R 4.0, COIN_PICKUP_R 7.5,
+//     HAZARD_HIT_R 3.2. ARENA_R stays 100, so the rim for the player centre is
+//     ARENA_R - PLAYER_R = 96.
+//   - Bank grace: a successful bank() sets state.graceUntil = timeSec + BANK_GRACE (0.8 s)
+//     and emits a 'grace' event { x, y, ms: 800 }. The hazard hit check is skipped while
+//     timeSec < graceUntil. The fuse still runs and a fuse-out still ends the run. There is
+//     no grace at run start: graceUntil starts at 0.
+//   - Turn smoothing: while 'playing', a tap sets a target direction and player.dir turns
+//     toward it at TURN_RATE = PI / TURN_MAX_TIME (0.10 s for a full 180 degree turn). The
+//     launch steer from 'ready' still aims the launch at once. The dot keeps the tier speed
+//     and rolls straight once the turn is done. A rim bounce cancels a pending turn: the dot
+//     reflects and rolls straight until the next tap.
+//
 // Round 2 (SPEC2 section 1): tap-to-roll control and a 'ready' state.
 //   - A new run waits in status 'ready': the clock is stopped, hazards are still, the fuse is
 //     full and no coins spawn. state.player.dir is the unit travel vector ({x:1,y:0} at start).
@@ -23,8 +37,8 @@
 //
 // Hazard bars: hazards[i] = { angle, speed, gapStart, gapEnd }. At hazard time t the bar is the
 // segment from radius gapStart to radius gapEnd along hazardAngle(h, t). The inner gap is the
-// safe eye of radius gapStart around the centre. Touching the segment (distance under 3.0) ends
-// the run.
+// safe eye of radius gapStart around the centre. Touching the segment (distance under 3.2) ends
+// the run unless bank grace protects the dot.
 // Coins: arena.coinAt(index, bars) is called with the live active bars (same shape as
 // state.hazards) so a coin does not spawn inside a bar.
 import { makeArena, dayString, speedForTier, hazardAngle } from './arena.js';
@@ -33,14 +47,17 @@ import { makeArena, dayString, speedForTier, hazardAngle } from './arena.js';
 export const FUSE_START = 10.0;
 export const FUSE_PER_COIN = 1.0;
 export const ARENA_R = 100;
-export const PLAYER_R = 2.5;
-export const COIN_R = 3.0;
+export const PLAYER_R = 4.0;
+export const COIN_R = 4.0;
 export const COIN_LIFETIME = 4.0;
 
 // Rule constants. Coin, fuse, hazard, bank and tier rules are unchanged from round 1.
 // Round 2 speed: 62 units/s at tier 0, +6 per tier, cap 100.
-export const COIN_PICKUP_R = 6.0; // a coin is gathered when the distance from the player centre is under 6.0
-export const HAZARD_HIT_R = 3.0; // a bar is touched when the distance from the player centre to the bar segment is under 3.0
+export const COIN_PICKUP_R = 7.5; // a coin is gathered when the distance from the player centre is under 7.5
+export const HAZARD_HIT_R = 3.2; // a bar is touched when the distance from the player centre to the bar segment is under 3.2
+export const BANK_GRACE = 0.8; // seconds without hazard hits after a successful bank
+export const BANK_GRACE_MS = 800; // BANK_GRACE in milliseconds, for the 'grace' event
+export const TURN_MAX_TIME = 0.1; // seconds for a full 180 degree turn while rolling (at most 0.12)
 export const PLAYER_SPEED_BASE = 62;
 export const PLAYER_SPEED_PER_TIER = 6;
 export const PLAYER_SPEED_CAP = 100;
@@ -52,6 +69,7 @@ export const MAX_DT = 0.05;
 
 const TAU = Math.PI * 2;
 const EDGE_R = ARENA_R - PLAYER_R; // rim for the player centre: the dot stays fully inside the arena
+const TURN_RATE = Math.PI / TURN_MAX_TIME; // rad/s: a full 180 degree turn takes TURN_MAX_TIME
 
 function mod(a, n) {
   const r = a % n;
@@ -115,10 +133,12 @@ export function createRun({ arena, seed } = {}) {
   let bounces = 0; // rim bounces this run
   let coinStreak = 0; // coins collected since the last bank
   let maxCoinStreak = 0; // longest coin streak reached this run
+  let graceUntil = 0; // no hazard hit while timeSec < graceUntil (0 at run start)
 
   let hazardTime = 0; // seconds of hazard motion, scaled by speedForTier(tier)
   const player = { x: 0, y: 0, angle: 0 };
   const dir = { x: 1, y: 0 }; // unit travel vector
+  let turnTarget = null; // pending unit direction while a smooth roll turn is in progress
   let coins = []; // { id, x, y, born }
   let nextCoinIndex = 0;
   let spawnTimer = 0; // the first coin spawns on the first playing step
@@ -189,6 +209,7 @@ export function createRun({ arena, seed } = {}) {
       tier,
       fuse,
       fuseMax: FUSE_START,
+      graceUntil,
       player: { x: player.x, y: player.y, angle: player.angle, dir: { x: dir.x, y: dir.y } },
       coins: coinList,
       hazards: activeHazards(),
@@ -202,6 +223,9 @@ export function createRun({ arena, seed } = {}) {
   }
 
   // Turn the dot toward the tapped point (x, y) in world units. Starts a ready run.
+  // From 'ready' the launch direction is set at once. While 'playing' the tap sets a target
+  // direction and the dot turns toward it at TURN_RATE during update. A tap on the dot
+  // itself keeps the current direction (and cancels a pending turn).
   function steer(x, y) {
     if (status === 'over') return false;
     if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
@@ -210,9 +234,19 @@ export function createRun({ arena, seed } = {}) {
     const dy = y - player.y;
     const d = Math.hypot(dx, dy);
     if (d > 1e-9) {
-      dir.x = dx / d;
-      dir.y = dy / d;
-      player.angle = Math.atan2(dir.y, dir.x);
+      const ux = dx / d;
+      const uy = dy / d;
+      if (status === 'ready') {
+        // The dot has not started rolling yet: aim the launch at once.
+        dir.x = ux;
+        dir.y = uy;
+        player.angle = Math.atan2(uy, ux);
+        turnTarget = null;
+      } else {
+        turnTarget = { x: ux, y: uy };
+      }
+    } else if (status === 'playing') {
+      turnTarget = null; // tap on the dot: keep the current direction
     }
     if (status === 'ready') status = 'playing';
     return true;
@@ -229,6 +263,29 @@ export function createRun({ arena, seed } = {}) {
       return { x: input.px, y: input.py };
     }
     return null;
+  }
+
+  // Turn the dot toward the pending steer target. A full 180 degree turn takes TURN_MAX_TIME
+  // seconds and smaller turns take less, so every turn finishes in at most 0.10 s. dir stays a
+  // unit vector; the tier speed is not changed here.
+  function turnTowardTarget(step) {
+    if (!turnTarget) return;
+    const cur = Math.atan2(dir.y, dir.x);
+    const want = Math.atan2(turnTarget.y, turnTarget.x);
+    let diff = want - cur;
+    while (diff > Math.PI) diff -= TAU;
+    while (diff < -Math.PI) diff += TAU;
+    const maxStep = TURN_RATE * step;
+    if (Math.abs(diff) <= maxStep) {
+      dir.x = turnTarget.x;
+      dir.y = turnTarget.y;
+      turnTarget = null;
+    } else {
+      const a = cur + (diff > 0 ? 1 : -1) * maxStep;
+      dir.x = Math.cos(a);
+      dir.y = Math.sin(a);
+    }
+    player.angle = Math.atan2(dir.y, dir.x);
   }
 
   // Roll the dot straight along dir for `dist` units. On the rim (centre radius ARENA_R - PLAYER_R)
@@ -269,6 +326,7 @@ export function createRun({ arena, seed } = {}) {
         dir.x /= dl;
         dir.y /= dl;
         player.angle = Math.atan2(dir.y, dir.x);
+        turnTarget = null; // the bounce owns the new direction: roll straight until the next tap
       }
 
       remaining -= s;
@@ -294,7 +352,9 @@ export function createRun({ arena, seed } = {}) {
     fuse -= step;
     hazardTime += step * tierSpeed();
 
-    // 1. Roll the dot straight along dir at the tier speed; bounce off the rim.
+    // 1. Smooth the roll turn toward a pending steer target, then roll along dir at the tier
+    //    speed and bounce off the rim.
+    turnTowardTarget(step);
     moveWithBounce(playerSpeedForTier(tier) * step);
 
     // 2. Spawn coins from the arena's deterministic sequence. The live bars are passed so
@@ -334,17 +394,21 @@ export function createRun({ arena, seed } = {}) {
       coins = kept;
     }
 
-    // 5. Hazards: touching an active bar segment ends the run.
-    const bars = activeHazards();
-    for (let i = 0; i < bars.length; i++) {
-      const b = bars[i];
-      const ca = Math.cos(b.angle);
-      const sa = Math.sin(b.angle);
-      const g0 = Number.isFinite(b.gapStart) ? b.gapStart : 0;
-      const g1 = Number.isFinite(b.gapEnd) ? b.gapEnd : ARENA_R;
-      if (distPointToSegment(player.x, player.y, g0 * ca, g0 * sa, g1 * ca, g1 * sa) < HAZARD_HIT_R) {
-        endRun('hit');
-        return snapshot();
+    // 5. Hazards: touching an active bar segment ends the run. A successful bank grants
+    //    BANK_GRACE seconds of protection: the hit check is skipped while timeSec < graceUntil.
+    //    The fuse still runs and a fuse-out below still ends the run during grace.
+    if (timeSec >= graceUntil) {
+      const bars = activeHazards();
+      for (let i = 0; i < bars.length; i++) {
+        const b = bars[i];
+        const ca = Math.cos(b.angle);
+        const sa = Math.sin(b.angle);
+        const g0 = Number.isFinite(b.gapStart) ? b.gapStart : 0;
+        const g1 = Number.isFinite(b.gapEnd) ? b.gapEnd : ARENA_R;
+        if (distPointToSegment(player.x, player.y, g0 * ca, g0 * sa, g1 * ca, g1 * sa) < HAZARD_HIT_R) {
+          endRun('hit');
+          return snapshot();
+        }
       }
     }
 
@@ -363,8 +427,10 @@ export function createRun({ arena, seed } = {}) {
     tier += 1;
     fuse = FUSE_START;
     coinStreak = 0;
+    graceUntil = timeSec + BANK_GRACE;
     emit('bank', { x: player.x, y: player.y, value: amount });
     emit('tierup', { value: tier });
+    emit('grace', { x: player.x, y: player.y, ms: BANK_GRACE_MS });
     return true;
   }
 
@@ -390,7 +456,8 @@ export function createRun({ arena, seed } = {}) {
 /**
  * End-of-run summary.
  * Events carry: coin {x, y, value}; bank {x, y, value = amount banked}; tierup {value = new tier};
- * bounce {x, y} (rim point); hit {x, y, value = lost pot}; fuseout {x, y, value = lost pot}.
+ * grace {x, y, ms} (after a bank, dot position at bank time, ms = 800); bounce {x, y} (rim
+ * point); hit {x, y, value = lost pot}; fuseout {x, y, value = lost pot}.
  * The summary keeps every round 1 field and adds `bounces` (rim bounces in the run) and
  * `maxCoinStreak` (most coins collected without a bank in the run) for round 2 achievements.
  * A run that is still ready or playing summarizes as reason 'bankquit' (it has no endReason).
