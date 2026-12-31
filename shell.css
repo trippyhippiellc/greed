@@ -25,3 +25,44 @@
 
 /* End screen: Play again is the one main button; Shop & equip and Menu sit together as a quiet pair. */
 .end-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+
+/* Round 4: compact end panel so the whole summary fits a 390x844 phone and a 720-high window. */
+.end-panel { gap: 8px; padding: 14px 14px 12px; border-radius: 26px; }
+.end-panel .end-kicker { font-size: 11px; }
+.end-panel .end-title { font-size: clamp(28px, 8.5vw, 38px); }
+.end-panel .end-reason { font-size: 13px; }
+.end-panel .end-score { gap: 1px; }
+.end-panel .end-score-label { font-size: 11px; }
+.end-panel .end-score-value { font-size: clamp(40px, 12.5vw, 56px); }
+.end-panel .new-best-tag { padding: 3px 11px; font-size: 10.5px; }
+.end-panel .end-earned { padding: 7px 12px; border-radius: 14px; gap: 6px; font-size: 13.5px; }
+.end-panel .end-earned strong { font-size: 17px; }
+.end-panel .end-stats { gap: 6px; }
+.end-panel .end-stat { padding: 5px 4px; border-radius: 12px; gap: 1px; }
+.end-panel .end-stat-value { font-size: 15px; }
+.end-panel .end-stat-label { font-size: 9.5px; }
+.end-panel .end-section { gap: 5px; }
+.end-panel .end-section-title { margin: 0 2px; font-size: 11px; }
+.end-panel .share-card { padding: 7px 10px; border-radius: 12px; }
+.end-panel .share-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.end-panel #share-btn { min-height: 42px; padding: 8px 16px; font-size: 15px; }
+.end-panel .end-actions { gap: 8px; margin-top: 0; }
+.end-panel #again-btn.btn--lg { min-height: 48px; padding: 10px 22px; font-size: 19px; }
+.end-panel .end-links { gap: 8px; }
+.end-panel .end-links .btn { min-height: 40px; padding: 7px 10px; font-size: 14px; }
+
+/* New achievements: one compact row of chips next to a short "New" label. */
+#end-achievements-wrap { flex-direction: row; align-items: center; gap: 6px; text-align: left; }
+#end-achievements-wrap .end-section-title { margin: 0; flex: none; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
+#end-achievements-wrap .end-reward-list { flex: 1 1 auto; min-width: 0; flex-direction: row; flex-wrap: nowrap; gap: 5px; overflow: hidden; }
+#end-achievements-wrap .end-reward { flex: 1 1 0; min-width: 0; padding: 4px 6px; gap: 4px; border-radius: 10px; font-size: 11.5px; white-space: nowrap; }
+#end-achievements-wrap .end-reward-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#end-achievements-wrap .end-reward-value { margin-left: auto; flex: none; font-size: 10.5px; }
