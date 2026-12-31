@@ -120,7 +120,7 @@ if (el.achievementsBtn) el.achievementsBtn.addEventListener('click', () => {
   showScreen('achievements');
 });
 if (el.achBack) el.achBack.addEventListener('click', () => { showMenu(); });
-if (el.shareBtn) el.shareBtn.addEventListener('click', () => { shareTextNow(shareText(), el.shareBtn); });
+if (el.shareBtn) el.shareBtn.addEventListener('click', () => { shareTextNow(shareText() || el.shareBtn.dataset.share || '', el.shareBtn); });
 
 runHooks.onLeave = showMenu;
 
