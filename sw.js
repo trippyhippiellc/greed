@@ -1,16 +1,23 @@
 /* GREED service worker: caches the app shell and every local file for offline play. */
-const CACHE = 'greed-shell-v2';
+const CACHE = 'greed-shell-v3';
 
 const SHELL = [
   './',
   './index.html',
   './styles.css',
+  './shell.css',
   './app.js',
   './manifest.webmanifest',
   './src/core.js',
   './src/arena.js',
   './src/feel.js',
   './src/boards.js',
+  './src/cosmetics.js',
+  './src/ui.js',
+  './src/preview.js',
+  './src/shop.js',
+  './src/run.js',
+  './src/shell.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png'
