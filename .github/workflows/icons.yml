@@ -1,0 +1,30 @@
+name: Generate icons
+
+on:
+  push:
+    paths:
+      - 'icons/make_icons.py'
+      - '.github/workflows/icons.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate PNG icons
+        run: python3 icons/make_icons.py
+      - name: Commit icons if they changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add icons/icon-192.png icons/icon-512.png icons/apple-touch-icon.png
+          if git diff --cached --quiet; then
+            echo "Icons already up to date."
+          else
+            git commit -m "Generate GREED app icons from icons/make_icons.py [skip ci]"
+            git push
+          fi
