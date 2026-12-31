@@ -2,10 +2,17 @@
 // Plain ES module. No DOM and no dependencies. All positions and distances use world units.
 //
 // Imports from ./arena.js (owned by agent 2):
-//   makeArena(seed)            deterministic arena factory
-//   dayString(date)            local YYYY-MM-DD
-//   speedForTier(tier)         hazard time multiplier for a tier. Must be 1 at tier 0.
-//   hazardAngle(hazard, t)     bar angle at hazard-time t (seconds, already scaled by speedForTier)
+//   makeArena(seed)          deterministic arena factory
+//   dayString(date)          local YYYY-MM-DD
+//   speedForTier(tier)       hazard time multiplier for a tier (1 at tier 0); fallback for arena.speedForTier
+//   hazardAngle(hazard, t)   bar angle at hazard time t (seconds already scaled by speedForTier)
+//
+// Hazard bars: hazards[i] = { angle, speed, gapStart, gapEnd }. At hazard time t the bar is the
+// segment from radius gapStart to radius gapEnd along hazardAngle(h, t). The inner gap is the
+// safe eye of radius gapStart around the centre. Touching the segment (distance under 3.0) ends
+// the run.
+// Coins: arena.coinAt(index, bars) is called with the live active bars (same shape as
+// state.hazards) so a coin does not spawn inside a bar.
 import { makeArena, dayString, speedForTier, hazardAngle } from './arena.js';
 
 // Exported constants (spec interface).
@@ -13,7 +20,7 @@ export const FUSE_START = 10.0;
 export const FUSE_PER_COIN = 1.0;
 export const ARENA_R = 100;
 export const PLAYER_R = 2.5;
-export const COIN_R = 2.0;
+export const COIN_R = 3.0;
 export const COIN_LIFETIME = 4.0;
 
 // Rule constants (fixed by SPEC.md).
@@ -55,26 +62,15 @@ export function coinValueForTier(tier) {
   return POT_PER_COIN * (tier + 1);
 }
 
-// A hazard bar is the ray from the centre to the arena edge at its angle.
-// Its gap is the angular sector from angle + gapStart to angle + gapEnd (radians, CCW).
-// delta is the player angle measured counter-clockwise from the bar angle, in [0, 2π).
-// A gap with gapStart === gapEnd (mod 2π) is empty. A gap may wrap past 2π.
-function inGap(delta, gapStart, gapEnd) {
-  if (!Number.isFinite(gapStart) || !Number.isFinite(gapEnd)) return false;
-  const s = mod(gapStart, TAU);
-  const e = mod(gapEnd, TAU);
-  if (s === e) return false;
-  if (s < e) return delta > s && delta < e;
-  return delta > s || delta < e;
-}
-
-// Distance from point (px, py) to the segment (0, 0) -> (ex, ey).
-function distPointToSegment(px, py, ex, ey) {
-  const len2 = ex * ex + ey * ey;
-  let t = len2 > 0 ? (px * ex + py * ey) / len2 : 0;
+// Distance from point (px, py) to the segment (ax, ay) -> (bx, by).
+function distPointToSegment(px, py, ax, ay, bx, by) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const len2 = dx * dx + dy * dy;
+  let t = len2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
   if (t < 0) t = 0;
   else if (t > 1) t = 1;
-  return Math.hypot(px - ex * t, py - ey * t);
+  return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
 }
 
 /**
@@ -124,6 +120,22 @@ export function createRun({ arena, seed } = {}) {
     return speedForTier(tier);
   }
 
+  // The live bars at the current hazard time, in the state.hazards shape.
+  function activeHazards() {
+    const count = activeHazardCount();
+    const list = new Array(count);
+    for (let i = 0; i < count; i++) {
+      const h = hazards[i];
+      list[i] = {
+        index: i,
+        angle: normalizeAngle(hazardAngle(h, hazardTime)),
+        gapStart: h.gapStart,
+        gapEnd: h.gapEnd,
+      };
+    }
+    return list;
+  }
+
   function emit(type, extra) {
     events.push({ type, ...extra });
   }
@@ -150,18 +162,6 @@ export function createRun({ arena, seed } = {}) {
       coinList[i] = { id: c.id, x: c.x, y: c.y, born: c.born, value };
     }
 
-    const count = activeHazardCount();
-    const hazardList = new Array(count);
-    for (let i = 0; i < count; i++) {
-      const h = hazards[i];
-      hazardList[i] = {
-        index: i,
-        angle: normalizeAngle(hazardAngle(h, hazardTime)),
-        gapStart: h.gapStart,
-        gapEnd: h.gapEnd,
-      };
-    }
-
     return {
       status,
       timeSec,
@@ -172,7 +172,7 @@ export function createRun({ arena, seed } = {}) {
       fuseMax: FUSE_START,
       player: { x: player.x, y: player.y, angle: player.angle },
       coins: coinList,
-      hazards: hazardList,
+      hazards: activeHazards(),
       coinsCollected,
       banks,
       endReason,
@@ -208,11 +208,12 @@ export function createRun({ arena, seed } = {}) {
       }
     }
 
-    // 2. Spawn coins from the arena's deterministic sequence.
+    // 2. Spawn coins from the arena's deterministic sequence. The live bars are passed so
+    //    the arena can keep a new coin clear of every bar.
     spawnTimer -= step;
     let spawned = 0;
     while (spawnTimer <= 0 && spawned < 8) {
-      const pos = arena.coinAt(nextCoinIndex);
+      const pos = arena.coinAt(nextCoinIndex, activeHazards());
       coins.push({ id: nextCoinIndex, x: pos.x, y: pos.y, born: timeSec });
       nextCoinIndex += 1;
       spawnTimer += coinSpawnInterval(tier);
@@ -241,18 +242,15 @@ export function createRun({ arena, seed } = {}) {
       coins = kept;
     }
 
-    // 5. Hazards: touching an active bar segment (outside its gap) ends the run.
-    const count = activeHazardCount();
-    const playerR = Math.hypot(player.x, player.y);
-    const playerAngle = playerR > 1e-9 ? Math.atan2(player.y, player.x) : 0;
-    for (let i = 0; i < count; i++) {
-      const h = hazards[i];
-      const angle = normalizeAngle(hazardAngle(h, hazardTime));
-      const delta = mod(playerAngle - angle, TAU);
-      if (inGap(delta, h.gapStart, h.gapEnd)) continue;
-      const ex = Math.cos(angle) * ARENA_R;
-      const ey = Math.sin(angle) * ARENA_R;
-      if (distPointToSegment(player.x, player.y, ex, ey) < HAZARD_HIT_R) {
+    // 5. Hazards: touching an active bar segment ends the run.
+    const bars = activeHazards();
+    for (let i = 0; i < bars.length; i++) {
+      const b = bars[i];
+      const ca = Math.cos(b.angle);
+      const sa = Math.sin(b.angle);
+      const g0 = Number.isFinite(b.gapStart) ? b.gapStart : 0;
+      const g1 = Number.isFinite(b.gapEnd) ? b.gapEnd : ARENA_R;
+      if (distPointToSegment(player.x, player.y, g0 * ca, g0 * sa, g1 * ca, g1 * sa) < HAZARD_HIT_R) {
         endRun('hit');
         return snapshot();
       }
