@@ -1,0 +1,37 @@
+name: Build feel and styles
+
+on:
+  push:
+    paths:
+      - _build/ready
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Assemble src/feel.js and styles.css
+        run: |
+          set -e
+          cat _build/feel.part1 _build/feel.part2 > src/feel.js
+          cat _build/styles.part1 _build/styles.part2 > styles.css
+          node --check src/feel.js
+          wc -c src/feel.js styles.css
+      - name: Commit and push
+        run: |
+          set -e
+          git config user.name "GREED build (Agent 3)"
+          git config user.email "agent3@greed.local"
+          git add src/feel.js styles.css
+          git commit -m "Gummy restyle: catalog-driven renderer + candy CSS (Agent 3)"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 3
+          done
+          exit 1
