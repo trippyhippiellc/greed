@@ -8,6 +8,7 @@ import {
 } from './ui.js';
 import {
   startRun, stopRun, doBank, quitRun, refreshWallet, applyEquipped, shareText, startLoop, unlockAudio, resizeRenderer, runHooks,
+  hasSoundMute, isSoundMuted, setSoundMuted,
 } from './run.js';
 import { initShop, openShop, pushEquipped } from './shop.js';
 
@@ -108,6 +109,26 @@ if (el.nameInput) {
   });
 }
 
+/* Sound switch: hidden until agent 3's audio module has a mute function. */
+function refreshSoundBtn() {
+  const btn = el.soundBtn;
+  if (!btn) return;
+  const ok = hasSoundMute();
+  btn.hidden = !ok;
+  if (!ok) return;
+  const off = isSoundMuted();
+  btn.textContent = off ? 'Sound: off' : 'Sound: on';
+  btn.setAttribute('aria-pressed', String(off));
+  btn.setAttribute('aria-label', off ? 'Turn sound on' : 'Turn sound off');
+}
+
+if (el.soundBtn) {
+  el.soundBtn.addEventListener('click', () => {
+    setSoundMuted(!isSoundMuted());
+    refreshSoundBtn();
+  });
+}
+
 el.playBtn.addEventListener('click', () => { unlockAudio(); startRun(dayString(new Date())); });
 el.againBtn.addEventListener('click', () => { unlockAudio(); startRun(dayString(new Date())); });
 el.menuBtn.addEventListener('click', () => { showMenu(); });
@@ -150,6 +171,7 @@ function registerServiceWorker() {
 
 refreshMenu();
 showScreen('menu');
+if (hasSoundMute()) { setSoundMuted(isSoundMuted()); refreshSoundBtn(); }
 try { if (flushPendingRewards() > 0) refreshWallet(); } catch (err) { /* ignore */ }
 try { pushEquipped(); } catch (err) { /* no cosmetics yet is fine */ }
 startLoop();

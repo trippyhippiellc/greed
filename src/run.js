@@ -299,7 +299,7 @@ function onTap(e) {
   const p = toWorld(e.clientX, e.clientY);
   if (!p) return;
   if (st.status === 'ready') {
-    if (Math.hypot(p.x, p.y) > ARENA_R) { showToast('Tap inside the arena to roll.'); return; }
+    if (Math.hypot(p.x, p.y) > ARENA_R) { showToast('Tap inside the circle to roll.'); return; }
     steer(p.x, p.y);
     setReadyOverlay(false);
   } else {
@@ -321,10 +321,57 @@ window.addEventListener('keydown', (e) => {
   }
 }, { passive: false });
 
+/* ------------------------------------------------------------------ sound switch */
+
+/* Agent 3's audio module can expose a mute function. The menu button stays
+   hidden until one exists. Common names are accepted so the shell does not
+   need a change when feel.js adds it. */
+const SOUND_KEY = 'greed-sound-muted';
+const SOUND_SET = ['setMuted', 'setMute', 'setSoundMuted', 'mute'];
+const SOUND_FLIP = ['toggleMute', 'toggleMuted', 'toggleSound'];
+let soundMuted = false;
+let soundSent = false;
+try { soundMuted = window.localStorage.getItem(SOUND_KEY) === '1'; } catch (err) { soundMuted = false; }
+
+function soundApi() {
+  if (!audio) return null;
+  for (const key of SOUND_SET) {
+    const fn = audio[key];
+    if (typeof fn === 'function' && fn.length > 0) return { set: true, fn };
+  }
+  for (const key of SOUND_FLIP) {
+    const fn = audio[key];
+    if (typeof fn === 'function') return { set: false, fn };
+  }
+  return null;
+}
+
+function sendSound(muted) {
+  const api = soundApi();
+  if (!api) return false;
+  if (!api.set && muted === soundSent) return true;
+  try {
+    if (api.set) api.fn.call(audio, muted);
+    else api.fn.call(audio);
+    soundSent = muted;
+    return true;
+  } catch (err) { return false; }
+}
+
+export function hasSoundMute() { return !!soundApi(); }
+export function isSoundMuted() { return soundMuted; }
+
+export function setSoundMuted(muted) {
+  soundMuted = !!muted;
+  try { window.localStorage.setItem(SOUND_KEY, soundMuted ? '1' : '0'); } catch (err) { /* ignore */ }
+  return sendSound(soundMuted);
+}
+
 export function unlockAudio() {
   if (audioReady || !audio) return;
   audioReady = true;
   try { audio.unlock(); } catch (err) { /* ignore */ }
+  if (soundMuted) sendSound(true);
 }
 window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
 window.addEventListener('keydown', unlockAudio, { capture: true });
