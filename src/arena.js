@@ -23,9 +23,9 @@
 const TAU = Math.PI * 2;
 const ARENA_R = 100;
 const MAX_HAZARDS = 8;
-// Active hazard count per tier (index = tier). Tier 9 and up use MAX_HAZARDS.
-const TIER_HAZARDS = [1, 2, 2, 3, 3, 4, 5, 6, 7];
-const SPEED_TIER_STEP = 0.08;
+// Active hazard count per tier (index = tier). Tier 8 and up use MAX_HAZARDS.
+const TIER_HAZARDS = [1, 3, 3, 4, 4, 5, 6, 7, 8];
+const SPEED_TIER_STEP = 0.10;
 const SPEED_TIER_CAP = 1.8;
 
 const COIN_CLEAR = 14; // preferred distance from every bar at spawn
@@ -192,7 +192,7 @@ export function dayString(date) {
   return `${y}-${m}-${day}`;
 }
 
-// Multiplier for hazard angular speed at a tier: 1 at tier 0, +0.08 per tier,
+// Multiplier for hazard angular speed at a tier: 1 at tier 0, +0.10 per tier,
 // cap 1.8. Effective speed of hazard h at tier t = h.speed * speedForTier(t).
 export function speedForTier(tier) {
   const n = Number(tier);
