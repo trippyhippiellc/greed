@@ -261,6 +261,7 @@ async function endRun() {
   ending = false;
   const mySeq = ++endSeq;
   showScreen('end');
+  if (runHooks.onEnd) { try { runHooks.onEnd({ day: sumDay }); } catch (err) { /* ignore */ } }
 
   /* Board reply can unlock Top 100 later: toast it, then clear it. */
   if (submitted && submitted.then) {
@@ -287,6 +288,7 @@ function steer(x, y) {
   if (!run) return;
   try {
     if (typeof run.steer === 'function') run.steer(x, y);
+    else if (typeof run.setPointer === 'function') run.setPointer(x, y);
   } catch (err) { console.error('GREED: steer failed', err); }
 }
 
