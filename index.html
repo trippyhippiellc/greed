@@ -26,8 +26,14 @@
     /* Optional daily board. Deploy worker/ (see worker/README.md), then put its URL here
        before app.js runs. Leave it unset to play with the local board only. */
     // window.GREED_BOARD_URL = 'https://greed-leaderboard.YOUR-NAME.workers.dev';
+    /* Optional coin shop payments. Deploy a payment worker with POST /redeem
+       (checks a store receipt and answers { ok: true }), then set the URL here.
+       Real payments also need a checkout function: window.GREED_SHOP_CHECKOUT(pack)
+       returns a receipt string. Until both are set, the packs show "Payments open soon". */
+    // window.GREED_SHOP_URL = 'https://greed-payments.YOUR-NAME.workers.dev';
   </script>
   <script type="module" src="app.js"></script>
+  <script type="module" src="src/coin_shop.js"></script>
 </head>
 <body>
   <div id="app" class="app">
@@ -74,6 +80,7 @@
           <button id="play-btn" class="menu-btn menu-btn--play" type="button">Play</button>
           <button id="shop-btn" class="menu-btn" type="button">Shop</button>
           <button id="achievements-btn" class="menu-btn" type="button">Achievements</button>
+          <button id="coin-shop-btn" class="menu-btn menu-btn--gold" type="button"><span class="gold-icon" aria-hidden="true"></span>Coin Shop</button>
         </div>
 
         <p class="menu-best-line">Best today <strong id="best-today">0</strong></p>
@@ -104,6 +111,34 @@
         <div id="shop-tabs" class="shop-tabs" role="tablist" aria-label="Shop categories"></div>
         <div id="shop-grid" class="shop-grid" aria-live="polite"></div>
         <p id="shop-sub" class="shop-sub">Spend gummies on gummy looks. Cosmetics change looks only.</p>
+      </div>
+    </section>
+
+    <!-- ===== COIN SHOP (Gold Gummies, premium items only) ===== -->
+    <section id="screen-coin-shop" class="screen screen--coin-shop" aria-label="Coin Shop" hidden>
+      <div class="shop coin-shop">
+        <header class="shop-head">
+          <button id="coin-shop-back" class="btn btn--ghost btn--sm shop-close" type="button" aria-label="Back">Back</button>
+          <h2 class="shop-title coin-shop-title">Coin Shop</h2>
+          <div class="gold-pill" aria-label="Your gold">
+            <span class="gold-icon" aria-hidden="true"></span>
+            <span class="gold-pill-label">Your gold</span>
+            <span id="coin-shop-gold" class="gold-pill-value">0</span>
+          </div>
+        </header>
+        <p class="coin-sub">Gold Gummies buy premium looks only. They never mix with earned gummies.</p>
+
+        <div class="coin-packs-panel">
+          <h3 class="coin-packs-title">Get Gold Gummies</h3>
+          <div id="coin-shop-packs" class="coin-packs"></div>
+          <p id="coin-shop-note" class="coin-shop-note"></p>
+        </div>
+
+        <div id="coin-shop-dev" class="coin-dev" hidden></div>
+
+        <div id="coin-shop-tabs" class="shop-tabs coin-shop-tabs" role="tablist" aria-label="Premium categories"></div>
+        <div id="coin-shop-grid" class="shop-grid coin-grid" aria-live="polite"></div>
+        <p id="coin-shop-msg" class="shop-msg coin-msg" role="status" aria-live="polite">Gold Gummies buy premium looks only. Earned gummies stay separate.</p>
       </div>
     </section>
 

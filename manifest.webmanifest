@@ -1,7 +1,7 @@
 {
   "name": "GREED",
   "short_name": "GREED",
-  "description": "Grab coins, dodge the bars, bank the pot before the fuse runs out.",
+  "description": "Grab coins, dodge the bars, bank the pot before the fuse runs out. Earn gummies and visit the Coin Shop.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
