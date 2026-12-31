@@ -17,7 +17,8 @@ Then open http://localhost:8080/ in a browser. To check the phone layout, open t
 
 ## Controls
 
-- Play: press Play to show the arena. The clock is stopped and the fuse is full. Tap anywhere inside the arena to roll. Every later tap steers the dot toward the tap point. A tap outside the arena starts nothing and shows a hint.
+- Play: press Play to show the circle. The clock is stopped and the fuse is full. One line under the circle tells you what to do: tap the circle to roll, bank before the timer ends. Every later tap steers the dot toward the tap point. A tap outside the circle starts nothing and shows a hint.
+- Sound: the menu has a small sound button next to the gummies pill. It turns all sounds on or off and saves the choice on this device. The button stays hidden until the audio module in `src/feel.js` has a mute function (`setMuted(muted)`, `setMute(muted)` or `toggleMute()`).
 - Bank: press BANK (bottom right) or Space to bank the pot. Bank & quit (bottom left) banks the pot and ends the run.
 - Desktop: a mouse click steers the dot. Enter in the name field starts a run.
 

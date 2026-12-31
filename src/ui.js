@@ -8,7 +8,7 @@ const ID = {
   screenMenu: 'screen-menu', screenShop: 'screen-shop', screenAchievements: 'screen-achievements', screenEnd: 'screen-end',
   walletAmount: 'wallet-amount', shopWalletAmount: 'shop-wallet-amount', achWalletAmount: 'ach-wallet-amount',
   nameInput: 'name-input', bestToday: 'best-today', menuDay: 'menu-day', boardList: 'board-list', boardNote: 'board-note',
-  playBtn: 'play-btn', shopBtn: 'shop-btn', achievementsBtn: 'achievements-btn',
+  playBtn: 'play-btn', shopBtn: 'shop-btn', achievementsBtn: 'achievements-btn', soundBtn: 'sound-btn',
   shopBack: 'shop-back', shopTabs: 'shop-tabs', shopGrid: 'shop-grid', shopTitle: 'shop-title', shopSub: 'shop-sub',
   achBack: 'achievements-back', achList: 'achievements-list', achCount: 'achievements-count',
   endDay: 'end-day', endTitle: 'end-title', endReason: 'end-reason', endScore: 'end-score', newBest: 'new-best',
