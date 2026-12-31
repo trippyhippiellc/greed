@@ -1,4 +1,4 @@
-// GREED run flow: ready state, tap-to-roll input, HUD, bank, end of run.
+// GREED run flow: ready, tap-to-roll, HUD, bank, end of run.
 import { createRun, summarize, ARENA_R } from './core.js';
 import { makeArena } from './arena.js';
 import { createRenderer, createAudio } from './feel.js';
@@ -27,6 +27,8 @@ let audioReady = false;
 let lastShareText = '';
 let lastBankAt = -1e9;
 let endSeq = 0;
+const END_PAUSE_MS = 250;
+let endTimer = 0;
 
 export function refreshWallet() {
   let n = 0;
@@ -42,7 +44,6 @@ export function resizeRenderer() {
   try { renderer.resize(); } catch (err) { console.error('GREED: resize failed', err); }
 }
 
-/* Push equipped cosmetics into the renderer. */
 export function applyEquipped(eq) {
   if (!renderer) return;
   const fn = renderer.setCosmetics || renderer.skins || null;
@@ -51,7 +52,7 @@ export function applyEquipped(eq) {
   }
 }
 
-export function stopRun() { run = null; }
+export function stopRun() { cancelEndHold(); run = null; }
 
 /* Leave a ready run back to the menu. */
 export const runHooks = { onLeave: null };
@@ -74,6 +75,7 @@ export function startRun(runDay) {
     return;
   }
   ending = false;
+  cancelEndHold();
   lastFrame = 0;
   lastBankAt = -1e9;
   hudCache = { score: null, pot: null, tier: null };
@@ -116,7 +118,7 @@ function playEvents(events) {
 export function doBank() {
   if (screenName() !== 'play' || !run) return;
   if (run.state.status !== 'playing') return;
-  // A quick double tap on BANK must not bank twice; the first tap wins.
+  // Fast double tap on BANK counts once.
   if (performance.now() - lastBankAt < 400) return;
   let accepted = false;
   try { accepted = run.bank(); } catch (err) { console.error(err); return; }
@@ -132,7 +134,7 @@ export function doBank() {
   if (run.state.status === 'over') endRun();
 }
 
-/* Bank & quit: ready leaves; playing banks a non-empty pot and ends. */
+/* Bank & quit: ready leaves; playing banks and ends. */
 export function quitRun() {
   if (screenName() !== 'play' || !run) return;
   const st = run.state;
@@ -159,6 +161,20 @@ function stopRunForLeave() {
   if (runHooks.onLeave) runHooks.onLeave(); else showScreen('menu');
 }
 
+function cancelEndHold() {
+  if (endTimer) { clearTimeout(endTimer); endTimer = 0; }
+}
+
+/* Hit/fuse-out: hold the arena 250 ms so shake and flash land. */
+function holdEnd() {
+  if (ending || endTimer) return;
+  const finished = run;
+  endTimer = setTimeout(() => {
+    endTimer = 0;
+    if (run === finished && screenName() === 'play') endRun();
+  }, END_PAUSE_MS);
+}
+
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = lastFrame ? Math.min(Math.max((now - lastFrame) / 1000, 0), 0.05) : 0;
@@ -179,7 +195,7 @@ function frame(now) {
   const after = run.state;
   updateHud(after);
   setReadyOverlay(after.status === 'ready');
-  if (after.status === 'over') endRun();
+  if (after.status === 'over') holdEnd();
 }
 
 async function endRun() {
@@ -195,7 +211,8 @@ async function endRun() {
     console.error('GREED: summarize failed', err);
     const st = finished.state || {};
     summary = { day: runDay, seed: runDay, score: st.score || 0, tier: st.tier || 0, banks: st.banks || 0,
-      coins: st.coinsCollected || 0, reason: st.endReason || 'bankquit', durationMs: Math.round((st.timeSec || 0) * 1000) };
+      coins: st.coinsCollected || 0, bounces: st.bounces || 0, maxCoinStreak: st.maxCoinStreak || 0,
+      reason: st.endReason || 'bankquit', durationMs: Math.round((st.timeSec || 0) * 1000) };
   }
   const sumDay = summary.day || runDay;
   const score = Number(summary.score) || 0;
@@ -245,7 +262,7 @@ async function endRun() {
   const mySeq = ++endSeq;
   showScreen('end');
 
-  /* The board reply can unlock Top 100 later. Show that reward in a toast, then clear it. */
+  /* Board reply can unlock Top 100 later: toast it, then clear it. */
   if (submitted && submitted.then) {
     submitted.then(() => {
       if (screenName() !== 'end' || endSeq !== mySeq) return;
@@ -273,7 +290,7 @@ function steer(x, y) {
   } catch (err) { console.error('GREED: steer failed', err); }
 }
 
-/* Tap or click sets the roll direction. First tap starts the run. */
+/* Tap sets the roll direction. First tap starts the run. */
 function onTap(e) {
   if (screenName() !== 'play' || !run) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
