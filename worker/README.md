@@ -17,27 +17,31 @@ Do these in order. Steps 1 to 5 set up the leaderboard and the gold storage. Ste
    This creates `scores`, `name_rate`, `gold_receipts` and `gold_rate`. Run this again after any schema change; every statement uses `IF NOT EXISTS`, so it is safe to repeat.
 5. **Deploy the worker:** run `npx wrangler deploy`. The output shows the URL, for example `https://greed-leaderboard.your-name.workers.dev`.
 6. **Make your own Stripe account** at https://stripe.com (free to create). Start in **test mode**: the dashboard has a "Test mode" switch, and test payments use card `4242 4242 4242 4242` with any future date and any CVC. No real money moves in test mode. Stripe has no monthly fee, but it takes a small fee from each real card payment (see Stripe's current pricing for your country). To receive real payouts you must finish Stripe's account activation with your own details.
-7. **Create three one-time prices in Stripe** (Dashboard → Product catalog → Add product). Each one is a one-time payment in USD. The amount in cents must match the pack in `leaderboard.js` (`priceCents`), or redeem rejects the payment with `amount_mismatch`:
+7. **Create five one-time prices in Stripe** (Dashboard → Product catalog → Add product). Each one is a one-time payment in USD. The amount in cents must match the pack in `leaderboard.js` (`priceCents`), or redeem rejects the payment with `amount_mismatch`:
 
-   | Pack | Gold | Price | Stripe Price id goes into secret |
-   |---|---|---|---|
-   | `gold-pack-100` | 100 | $0.99 | `STRIPE_PRICE_GOLD_100` |
-   | `gold-pack-300` | 300 | $2.99 | `STRIPE_PRICE_GOLD_300` |
-   | `gold-pack-800` | 800 | $7.99 | `STRIPE_PRICE_GOLD_800` |
+   | Pack | Gold | Bonus | Price | Stripe Price id goes into secret |
+   |---|---|---|---|---|
+   | `gold-pack-pouch` | 80 | 0 | $1.99 | `STRIPE_PRICE_GOLD_POUCH` |
+   | `gold-pack-bucket` | 300 | +40 | $4.99 | `STRIPE_PRICE_GOLD_BUCKET` |
+   | `gold-pack-chest` | 800 | +160 | $9.99 | `STRIPE_PRICE_GOLD_CHEST` |
+   | `gold-pack-trunk` | 2,000 | +500 | $24.99 | `STRIPE_PRICE_GOLD_TRUNK` |
+   | `gold-pack-vault` | 6,000 | +1,800 | $49.99 | `STRIPE_PRICE_GOLD_VAULT` |
 
-   Copy each Price id (starts with `price_`). To change a price or add a pack later, edit `GOLD_PACKS` at the top of `leaderboard.js` and the matching Stripe Price together.
-8. **Put the 4 Stripe values and 1 signing key into worker secrets.** Run each command and paste the value when wrangler asks. Never put a key in a file or commit it.
+   Copy each Price id (starts with `price_`). To change a price or add a pack later, edit `GOLD_PACKS` at the top of `leaderboard.js` and the matching Stripe Price together. The same pack ids and gold amounts are mapped to store product ids in `src/products.js` for the App Store and Google Play.
+8. **Put the 6 Stripe values and 1 signing key into worker secrets.** Run each command and paste the value when wrangler asks. Never put a key in a file or commit it.
    - `npx wrangler secret put STRIPE_SECRET_KEY` → your Stripe **Secret key** (Dashboard → Developers → API keys). It starts with `sk_test_` in test mode or `sk_live_` in live mode.
-   - `npx wrangler secret put STRIPE_PRICE_GOLD_100` → the `price_...` id for the 100 gold pack.
-   - `npx wrangler secret put STRIPE_PRICE_GOLD_300` → the `price_...` id for the 300 gold pack.
-   - `npx wrangler secret put STRIPE_PRICE_GOLD_800` → the `price_...` id for the 800 gold pack.
+   - `npx wrangler secret put STRIPE_PRICE_GOLD_POUCH` → the `price_...` id for the Pouch pack.
+   - `npx wrangler secret put STRIPE_PRICE_GOLD_BUCKET` → the `price_...` id for the Bucket pack.
+   - `npx wrangler secret put STRIPE_PRICE_GOLD_CHEST` → the `price_...` id for the Chest pack.
+   - `npx wrangler secret put STRIPE_PRICE_GOLD_TRUNK` → the `price_...` id for the Trunk pack.
+   - `npx wrangler secret put STRIPE_PRICE_GOLD_VAULT` → the `price_...` id for the Vault pack.
    - `npx wrangler secret put GOLD_SIGN_KEY` → any long random text (for example the output of `openssl rand -hex 32`). This signs the gold restore record. If you skip this secret, the worker signs with `STRIPE_SECRET_KEY` instead.
    Secrets apply to the deployed worker at once. If you are not sure, run `npx wrangler deploy` again.
 9. **Set the success URL (you normally do nothing here).** The worker builds `success_url` for each Checkout Session itself: `https://trippyhippiellc.github.io/greed/?gold=success&session_id={CHECKOUT_SESSION_ID}`. You do not need to set a success URL in the Stripe dashboard. Only if the game URL changes, run `npx wrangler secret put GOLD_SUCCESS_URL` and paste the full URL with `{CHECKOUT_SESSION_ID}` in it, for example `https://your-domain.example/?gold=success&session_id={CHECKOUT_SESSION_ID}`. Also set the cancel URL if needed in `GOLD_PAGE_URL` in `leaderboard.js`.
 10. **Give the worker URL to Agent 4** (owner of `index.html`, `src/coin_shop.js` and the shell). Agent 4 must set it before any board or gold call:
     `window.GREED_BOARD_URL = 'https://greed-leaderboard.your-name.workers.dev';`
 11. **Check it:**
-    - Open `https://<your-worker-url>/gold/packs` in a browser. It must return `{"ok":true,"packs":[...]}` with the three packs and USD cents prices.
+    - Open `https://<your-worker-url>/gold/packs` in a browser. It must return `{"ok":true,"packs":[...]}` with the five packs, their bonuses and USD cents prices.
     - Open `https://<your-worker-url>/top?day=2026-12-31&limit=10`. It must return `{"ok":true,...,"rows":[]}`.
     - In test mode, start a checkout from the game, pay with `4242 4242 4242 4242`, return to the game with `?gold=success&session_id=cs_test_...`, and confirm the gold appears. Reload the success URL (a replay) and confirm the gold does not double.
 
@@ -72,23 +76,24 @@ Nothing is billed for Cloudflare. To stop the worker, run `npx wrangler delete` 
 - Error codes: `bad_json`, `bad_body`, `too_large`, `bad_day`, `day_out_of_range`, `bad_seed`, `bad_score`, `bad_tier`, `bad_banks`, `bad_coins`, `bad_reason`, `bad_duration`, `run_too_long`, `too_many_coins`, `score_too_high`, `fuse_mismatch`, `bad_proof`, `rate_limited`, `not_found`, `server_error`.
 - CORS is open (`*`) so GitHub Pages can call it from the browser.
 
-### Gold gummies (round 8)
+### Gold gummies (round 14)
 
 All gold responses are JSON. Error shape is `{ "ok": false, "error": "<code>" }`.
 
-- `GET /gold/packs` — the shop catalogue, one source of truth. Returns `{ "ok": true, "packs": [{ "packId": "gold-pack-100", "gold": 100, "priceCents": 99, "currency": "USD", "label": "100 gold gummies" }, ...] }`. Gold is a whole number, price is in USD cents. Packs live in `GOLD_PACKS` at the top of `leaderboard.js`:
-  - `gold-pack-100`: 100 gold, 99 cents
-  - `gold-pack-300`: 300 gold, 299 cents
-  - `gold-pack-800`: 800 gold, 799 cents
-  The bonus is already in the gold amount (300 gold costs less than three 100 packs; 800 gold costs less than eight 100 packs).
-- `POST /gold/checkout` with `{ "packId": "gold-pack-300", "playerId": "<16 to 64 letters, digits, - or _>" }`.
-  The worker creates one Stripe Checkout Session for the pack's Price id and returns `{ "ok": true, "packId": "gold-pack-300", "gold": 300, "priceCents": 299, "currency": "USD", "url": "https://checkout.stripe.com/...", "sessionId": "cs_..." }`.
-  Open `url` to pay on Stripe. The success URL returns to the game as `https://trippyhippiellc.github.io/greed/?gold=success&session_id=cs_...`. Any `gold`, `amount` or `priceCents` field sent by the client is ignored.
-- `POST /gold/redeem` with `{ "packId": "gold-pack-300", "receipt": "cs_...", "playerId": "<optional>" }`.
-  `receipt` is the Checkout Session id from the success URL. The worker asks Stripe directly for that session with the secret key and checks: `status` is `complete`, `payment_status` is `paid`, the session metadata `packId` matches the pack, and `amount_total` and `currency` match the pack in `GOLD_PACKS`. Gold is always the pack's gold; a client-sent gold value or amount is ignored. The payer's player id comes from the session metadata (set at checkout), then `client_reference_id`.
-  Success: `{ "ok": true, "packId": "gold-pack-300", "gold": 300, "playerId": "...", "totalGold": 300, "duplicate": false, "record": "v1.<payload>.<signature>" }`.
+- `GET /gold/packs` — the shop catalogue, one source of truth. Returns `{ "ok": true, "packs": [{ "packId": "gold-pack-bucket", "gold": 300, "bonus": 40, "priceCents": 499, "currency": "USD", "label": "300 gold gummies + 40 bonus" }, ...] }`. `gold` is the base amount, `bonus` is extra gold granted with the same pack (credited gold = gold + bonus). Price is in USD cents. Packs live in `GOLD_PACKS` at the top of `leaderboard.js`:
+  - `gold-pack-pouch`: 80 gold, 199 cents ($1.99)
+  - `gold-pack-bucket`: 300 gold + 40 bonus (340 total), 499 cents ($4.99)
+  - `gold-pack-chest`: 800 gold + 160 bonus (960 total), 999 cents ($9.99)
+  - `gold-pack-trunk`: 2,000 gold + 500 bonus (2,500 total), 2,499 cents ($24.99)
+  - `gold-pack-vault`: 6,000 gold + 1,800 bonus (7,800 total), 4,999 cents ($49.99)
+- `POST /gold/checkout` with `{ "packId": "gold-pack-bucket", "playerId": "<16 to 64 letters, digits, - or _>" }`.
+  The worker creates one Stripe Checkout Session for the pack's Price id and returns `{ "ok": true, "packId": "gold-pack-bucket", "gold": 300, "bonus": 40, "totalGold": 340, "priceCents": 499, "currency": "USD", "url": "https://checkout.stripe.com/...", "sessionId": "cs_..." }`.
+  Open `url` to pay on Stripe. The success URL returns to the game as `https://trippyhippiellc.github.io/greed/?gold=success&session_id=cs_...`, and a cancelled checkout returns with `?gold=cancel`. Any `gold`, `amount` or `priceCents` field sent by the client is ignored.
+- `POST /gold/redeem` with `{ "packId": "gold-pack-bucket", "receipt": "cs_...", "playerId": "<optional>" }`.
+  `receipt` is the Checkout Session id from the success URL. The worker asks Stripe directly for that session with the secret key and checks: `status` is `complete`, `payment_status` is `paid`, the session metadata `packId` matches the pack, and `amount_total` and `currency` match the pack in `GOLD_PACKS`. Gold is always the pack's gold plus bonus; a client-sent gold value or amount is ignored. The payer's player id comes from the session metadata (set at checkout), then `client_reference_id`.
+  Success: `{ "ok": true, "packId": "gold-pack-bucket", "gold": 340, "playerId": "...", "totalGold": 340, "duplicate": false, "record": "v1.<payload>.<signature>" }`.
   Replay: the same session id returns the same result with `"duplicate": true` and the current `totalGold`; it never adds gold twice. The worker does not call Stripe again on a replay.
-- `GET /gold/balance?playerId=...` — paid gold total and purchases for that player id, read from D1: `{ "ok": true, "playerId": "...", "gold": 300, "purchases": [{ "sessionId": "cs_...", "packId": "gold-pack-300", "gold": 300, "at": 1767225600000 }], "record": "v1...." }`.
+- `GET /gold/balance?playerId=...` — paid gold total and purchases for that player id, read from D1: `{ "ok": true, "playerId": "...", "gold": 340, "purchases": [{ "sessionId": "cs_...", "packId": "gold-pack-bucket", "gold": 340, "at": 1767225600000 }], "record": "v1...." }`.
 - `POST /gold/restore` with `{ "playerId": "..." }` or `{ "record": "v1...." }` — restore on a new device. The signed record is checked with `GOLD_SIGN_KEY`; a bad record returns HTTP 400 `bad_record`. The answer is read fresh from D1 with the same shape as `/gold/balance`.
 - Gold error codes: `bad_json`, `bad_body`, `too_large`, `unknown_pack`, `bad_player`, `bad_receipt`, `not_paid` (HTTP 402), `pack_mismatch`, `amount_mismatch`, `bad_record`, `gold_not_configured` (HTTP 503, no `STRIPE_SECRET_KEY`), `price_not_set` (HTTP 503, pack's Price secret is empty), `stripe_unreachable`, `stripe_error`, `session_not_found`, `rate_limited`, `no_database`, `server_error`.
 
@@ -96,7 +101,7 @@ All gold responses are JSON. Error shape is `{ "ok": false, "error": "<code>" }`
 
 Everything uses the same D1 database (`greed-board`). No KV namespace is needed.
 
-- `gold_receipts` has one row per paid Stripe Checkout Session (`session_id` is the primary key). The row keeps the player id, pack id, gold, amount in cents and currency. Paid gold for a player is `SUM(gold)` for that `player_id`.
+- `gold_receipts` has one row per paid Stripe Checkout Session (`session_id` is the primary key). The row keeps the player id, pack id, credited gold (base gold plus bonus), amount in cents and currency. Paid gold for a player is `SUM(gold)` for that `player_id`.
 - Redeem writes with `INSERT OR IGNORE`. If two requests arrive at the same time, only one row is written and both return the same result. A replay finds the stored row first and returns it with `duplicate: true`.
 - `gold_rate` is the rate limit table for gold endpoints.
 
@@ -151,7 +156,7 @@ Optional next steps if the shop grows: add a login (for example email magic link
 - `top(day, limit)` reads `/top` and returns `{ rows: [{ name, score }] }`.
 - `buildShareText(summary, name)` returns one line plus a challenge link. `challengeUrl`, `parseChallenge`, `getChallenge` and `challengeLine` handle round 6 challenge links.
 - Round 8 gold helpers: `getPlayerId()` (anonymous id in `greed.pid`), `goldPacks()`, `goldCheckout(packId)`, `goldRedeem(packId, receipt)`, `goldBalance(playerId?)`, `goldRestore(playerId | { playerId } | { record })`. They call the worker routes above and return the worker JSON; on a network error, timeout or unset URL they resolve `{ offline: true }`. They never throw.
-- Agent 4's `src/coin_shop.js` owns `greed.gold`, `greed.goldOwned` and the premium `gold-` items. After `goldRedeem` or `goldRestore` returns `gold` / `totalGold`, Agent 4 writes the balance to `greed.gold`. The pack ids are `gold-pack-100`, `gold-pack-300` and `gold-pack-800` (same ids as the Coin Shop UI). The worker is the price authority: 100 gold is 99 cents, 300 is 299 cents and 800 is 799 cents ($7.99). The Coin Shop must show prices from `GET /gold/packs`, not from a local price list.
+- Agent 4's `src/coin_shop.js` owns `greed.gold`, `greed.goldOwned` and the premium `gold-` items. After `goldRedeem` or `goldRestore` returns `gold` / `totalGold`, Agent 4 writes the balance to `greed.gold`. The pack ids are `gold-pack-pouch`, `gold-pack-bucket`, `gold-pack-chest`, `gold-pack-trunk` and `gold-pack-vault` (same ids as the Coin Shop UI and `src/products.js`). The payment layer is `src/payments.js`: the web provider uses the worker + Stripe Checkout and shows prices from `GET /gold/packs` when the worker is online (and the catalogue USD prices in `src/products.js` when it is not). The apple and google providers are stubs for StoreKit and Play Billing. The Coin Shop never formats a price itself; it shows the price string the active provider returns.
 - Both board calls and gold calls resolve `{ offline: true }` on a network error, timeout or unset URL, and never throw.
 
 ## Tests
@@ -162,4 +167,4 @@ Run the worker tests from this folder:
 node gold_test.mjs
 ```
 
-They use Node's built-in SQLite (Node 22.5 or newer) for D1 and a fake Stripe fetch. No network and no Cloudflare account are needed. They cover the pack list shape, checkout fields, unknown pack, unpaid session, amount and pack mismatch, idempotent replay, signed record and restore, validation and the rate limit.
+They use Node's built-in SQLite (Node 22.5 or newer) for D1 and a fake Stripe fetch. No network and no Cloudflare account are needed. They cover the pack list shape and bonuses, checkout fields, unknown pack (including a legacy pack id), unpaid session, amount and pack mismatch, idempotent replay, base gold plus bonus credit, signed record and restore, validation and the rate limit.
