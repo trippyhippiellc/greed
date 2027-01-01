@@ -1,19 +1,17 @@
 /* GREED service worker: caches the app shell and every local file for offline play. */
-const CACHE = 'greed-shell-v15';
+const CACHE = 'greed-shell-v14';
 
 const SHELL = [
   './',
   './index.html',
   './styles.css',
   './shell.css',
-  './shell-shop.css',
-  './shell-end.css',
   './app.js',
   './manifest.webmanifest',
   './src/core.js',
-  './src/menu_tray.js',
   './src/arena.js',
   './src/feel.js',
+  './src/audio.js',
   './src/boards.js',
   './src/cosmetics.js',
   './src/ui.js',
