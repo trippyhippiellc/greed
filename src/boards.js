@@ -349,6 +349,8 @@ export const ITEM_UNLOCKS = Object.freeze({
 const FREE_ITEMS = new Set(Object.values(DEFAULTS));
 
 function categoryOf(id) {
+  // Premium themes use their own ids (gold-theme-royal, gold-theme-ruby, gold-theme-emerald).
+  if (id === 'gold-theme-royal' || id === 'gold-theme-ruby' || id === 'gold-theme-emerald') return 'theme';
   for (const cat of CATEGORIES) {
     if (id.length > cat.length + 1 && id.startsWith(cat + '-')) return cat;
   }
@@ -457,6 +459,7 @@ export function equip(id) {
   if (!isOwned(itemId)) return { ok: false, reason: 'not-owned' };
   const eq = getEquipped();
   eq[cat] = itemId;
+
   writeRaw(KEY_EQUIPPED, JSON.stringify(eq));
   return { ok: true, equipped: eq };
 }
@@ -863,6 +866,7 @@ export async function copyText(text) {
     try {
       area.focus();
       area.select();
+
       area.setSelectionRange(0, value.length);
     } catch (_) {
       // Selection helpers are best effort.
@@ -1137,3 +1141,6 @@ export async function goldRestore(options) {
   const pid = cleanPlayerId(data.playerId) || playerId;
   return { ok: true, playerId: pid, gold, purchases, record: typeof data.record === 'string' ? data.record : null };
 }
+
+var R10BD03 = 0;
+R10BD03

@@ -126,6 +126,15 @@ export const ITEMS = [
   { id: 'theme-midnight', category: 'theme', name: 'Midnight Berry', desc: 'Deep blackcurrant night with sparkling cyan stars.', price: 80, shape: null,
     colors: { main: '#1b2452', light: '#8f7bff', dark: '#070a1c', glow: '#7df9ff' }, flavor: 'blackcurrant',
     texture: { finish: 'starry', gloss: 0.45, chew: 0, grain: 0.8 } },
+  { id: 'gold-theme-royal', category: 'theme', name: 'Royal Gold', desc: 'Gilded wood, polished gold rim and a warm honey candle.', price: 260, shape: null,
+    colors: { main: '#7d5018', light: '#ffd45c', dark: '#2a1806', glow: '#ffe3a0' }, flavor: 'honeyed gold',
+    texture: { finish: 'gilded', gloss: 0.85, chew: 0, grain: 0.3 } },
+  { id: 'gold-theme-ruby', category: 'theme', name: 'Ruby Velvet', desc: 'Deep ruby velvet wood, rose brass rim and a rose candle.', price: 180, shape: null,
+    colors: { main: '#6e1422', light: '#ff8f9c', dark: '#1e0509', glow: '#ff8f9c' }, flavor: 'red currant',
+    texture: { finish: 'velvet', gloss: 0.55, chew: 0, grain: 0.35 } },
+  { id: 'gold-theme-emerald', category: 'theme', name: 'Emerald Jade', desc: 'Jade lacquer wood, dark bronze rim and a mint candle.', price: 180, shape: null,
+    colors: { main: '#156048', light: '#92f6cc', dark: '#051e17', glow: '#92f6cc' }, flavor: 'jade mint',
+    texture: { finish: 'lacquered', gloss: 0.9, chew: 0, grain: 0.15 } },
 
   // ---------------------------------------------------------------- trails
   { id: 'trail-none', category: 'trail', name: 'No Trail', desc: 'No trail. Just the gummy.', price: 0, shape: 'none',
