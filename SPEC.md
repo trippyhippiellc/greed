@@ -19,7 +19,7 @@ Folder layout:
 One owner per file. Do not edit files owned by another agent. Put requests in your reply.
 Every agent works in the same project folder. Commit and push only your own files to `main` in `trippyhippiellc/greed` (agent 1 creates the repo first; if it is missing, wait and retry). Small commits. Pull before push.
 
-## Game rules (current numbers, round 6)
+## Game rules (current numbers, round 9)
 
 Top-down circular arena, radius 100 units. Arena is rendered to fit the screen; core and arena use world units.
 
@@ -27,7 +27,7 @@ A run starts in status `ready` at tier 0 with fuse = 8.0 s, pot = 0, score = 0.
 - Player: a glowing dot with radius 4.0. Tap or click inside the arena to roll toward the tapped point. From `ready`, the first tap aims the launch at once and starts the run. While rolling, the dot turns to the tapped direction in at most 0.10 s (0.10 s for a full 180 degree turn) and then rolls straight. Speed: 62 units/s at tier 0, +6 per tier, cap 100. A tap outside the arena (distance over 100 from the centre) does not count.
 - Rim: the rim for the dot centre is radius 96 (`ARENA_R - PLAYER_R`). The dot reflects off the rim and keeps its speed. Each bounce takes 1.0 s off the fuse at once and resets the coin streak to 0. The run continues. If the fuse reaches 0 from the bounce, the run ends as a fuse-out. The `bounce` event carries the new fuse value and `penalty: true`.
 - Coins: gathered automatically by touching them (distance under 7.5). A coin adds `10 * (tier + 1)` to the pot and adds `+0.5` s to the fuse. A coin gain stops at the full fuse bar (8.0 s); the fuse never goes above `fuseMax`. Coins expire after 4 s. Spawn rate: one every 0.55 s at tier 0, faster as tier rises, cap one every 0.28 s. A new coin stays clear of the live bars (arena rule, distance only).
-- Hazards: rotating sweeper bars from the arena edge to the centre, each with its own angle, angular speed and a gap near the centre or a sector cut out. Touching a bar (distance from player to the bar segment under 3.2) ends the run, except during bank grace.
+- Hazards: rotating sweeper bars from the arena edge to the centre, each with its own angle, angular speed and a gap near the centre or a sector cut out. Touching a bar (distance from player to the bar segment under 2.0; bar thickness 2 * 2.0 = 4.0) ends the run, except during bank grace.
 - BANK: any time while playing. Pot moves to score, tier +1, coin streak resets to 0, fuse resets to 8.0, hazards speed up by `speedForTier(tier)`, coins on the field stay. A successful bank grants 0.8 s of grace (no hazard hits; the fuse still runs and a fuse-out still ends the run). With `ready` there is no grace.
 - Fuse reaches 0: run ends, current pot is lost, banked score stays.
 - Hit a bar: run ends, current pot is lost, banked score stays.
@@ -50,7 +50,7 @@ Daily seed: seed string is the local date `YYYY-MM-DD`. Same seed gives the same
 - `run.state` -> `{ status: 'ready'|'playing'|'over', timeSec, score, pot, tier, fuse, fuseMax, graceUntil, player: {x,y,angle,dir}, coins: [{id,x,y,born,value}], hazards: [{index, angle, gapStart, gapEnd}], coinsCollected, banks, bounces, coinStreak, maxCoinStreak, endReason }`.
 - `run.takeEvents()` -> array of `{ type: 'coin'|'bank'|'hit'|'fuseout'|'tierup'|'grace'|'bounce', x?, y?, value?, fuse?, cost?, penalty?, ms? }` since last call. Feel and audio read this and nothing else.
 - `summarize(run, day)` -> the end summary object above.
-- Exported constants: `FUSE_START` (8.0), `FUSE_PER_COIN` (0.5), `ARENA_R`, `PLAYER_R`, `COIN_R`, `COIN_LIFETIME`, `COIN_PICKUP_R`, `HAZARD_HIT_R`, `BOUNCE_FUSE_COST`, `BANK_GRACE`, `BANK_GRACE_MS`, `TURN_MAX_TIME`.
+- Exported constants: `FUSE_START` (8.0), `FUSE_PER_COIN` (0.5), `ARENA_R`, `PLAYER_R`, `COIN_R`, `COIN_LIFETIME`, `COIN_PICKUP_R`, `HAZARD_HIT_R` (2.0), `BOUNCE_FUSE_COST`, `BANK_GRACE`, `BANK_GRACE_MS`, `TURN_MAX_TIME`.
 
 `src/feel.js` exports:
 - `createRenderer(canvas)` -> `{ resize(), draw(state, dt, events) }`. Draws arena, hazards with their gaps, coins, player, pot and fuse bar. Handles glow, particles, screen shake on hit and bank, and tier colour shift. Must run at 60 FPS on a mid phone. Cap devicePixelRatio at 2.
@@ -78,6 +78,7 @@ Daily seed: seed string is the local date `YYYY-MM-DD`. Same seed gives the same
 ## Core round notes (all owned by agent 1)
 - Round 2: `ready` state and tap-to-roll control. `run.steer(x, y)`; speed 62 + 6 per tier, cap 100; summary adds `bounces` and `maxCoinStreak`.
 - Round 3: sizes PLAYER_R 4.0, COIN_R 4.0, COIN_PICKUP_R 7.5, HAZARD_HIT_R 3.2; rim for the dot centre is 96. Bank grace 0.8 s (`graceUntil`, `'grace'` event `{ x, y, ms: 800 }`). Roll turn smooths over at most 0.10 s; the launch from `ready` aims at once; a bounce cancels a pending turn.
+- Round 9: HAZARD_HIT_R 2.0 (was 3.2 in round 3). Sweeper bar thickness is 2 * HAZARD_HIT_R = 4.0 units, thinner than the 8-unit dot. One constant drives the bar hit test, bank grace and consumers (arena.js and feel.js import it); coin clearance for a spawn is now HAZARD_HIT_R 2.0 + COIN_PICKUP_R 7.5 = 9.5 (arena's COIN_CLEAR_MIN 11 still satisfies it).
 - Round 6: FUSE_START 8.0 s, FUSE_PER_COIN 0.5 s, coin gain stops at the full bar. A rim bounce takes 1.0 s off the fuse at once, resets the coin streak to 0 and emits `'bounce'` `{ x, y, fuse, cost: 1.0, penalty: true }`; a bounce that empties the fuse ends the run as a fuse-out. Bank resets fuse to 8.0 s. Coin value, bank scoring, pickup radius, dot radius and hit radius are unchanged. A bounce still costs fuse during bank grace; grace only skips the hazard hit check.
 
 ## Money hooks (do not build now)

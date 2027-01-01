@@ -1,6 +1,12 @@
 // GREED core: rules, run state and events.
 // Plain ES module. No DOM and no dependencies. All positions and distances use world units.
 //
+// Round 9 (sweeper thickness):
+//   - HAZARD_HIT_R is 2.0 (was 3.2). A bar is now 4.0 units thick (2 * HAZARD_HIT_R), so it
+//     is clearly thinner than the 8-unit coaster dot. The bar hit test, bank grace, the
+//     exported constant and every consumer use the one constant. A rim bounce still reflects
+//     at ARENA_R - PLAYER_R; fuse 8.0, bank grace 0.8 s and bounce cost 1.0 s are unchanged.
+//
 // Round 6 (difficulty):
 //   - Fuse: FUSE_START is 8.0 s (was 10.0) and FUSE_PER_COIN is 0.5 s (was 1.0). A coin gain
 //     stops at the full bar, so fuse never goes above FUSE_START. Bank still resets the fuse
@@ -13,7 +19,7 @@
 //
 // Round 3 (tuning):
 //   - Sizes for small phone screens: PLAYER_R 4.0, COIN_R 4.0, COIN_PICKUP_R 7.5,
-//     HAZARD_HIT_R 3.2. ARENA_R stays 100, so the rim for the player centre is
+//     HAZARD_HIT_R 3.2 (now 2.0 since round 9). ARENA_R stays 100, so the rim for the player centre is
 //     ARENA_R - PLAYER_R = 96.
 //   - Bank grace: a successful bank() sets state.graceUntil = timeSec + BANK_GRACE (0.8 s)
 //     and emits a 'grace' event { x, y, ms: 800 }. The hazard hit check is skipped while
@@ -47,7 +53,7 @@
 //
 // Hazard bars: hazards[i] = { angle, speed, gapStart, gapEnd }. At hazard time t the bar is the
 // segment from radius gapStart to radius gapEnd along hazardAngle(h, t). The inner gap is the
-// safe eye of radius gapStart around the centre. Touching the segment (distance under 3.2) ends
+// safe eye of radius gapStart around the centre. Touching the segment (distance under 2.0) ends
 // the run unless bank grace protects the dot. Bank grace does not stop the bounce fuse cost.
 // Coins: arena.coinAt(index, bars) is called with the live active bars (same shape as
 // state.hazards) so a coin does not spawn inside a bar.
@@ -64,7 +70,7 @@ export const COIN_LIFETIME = 4.0;
 // Rule constants. Coin, hazard, bank and tier rules are unchanged from round 1 except where
 // noted above. Round 2 speed: 62 units/s at tier 0, +6 per tier, cap 100.
 export const COIN_PICKUP_R = 7.5; // a coin is gathered when the distance from the player centre is under 7.5
-export const HAZARD_HIT_R = 3.2; // a bar is touched when the distance from the player centre to the bar segment is under 3.2
+export const HAZARD_HIT_R = 2.0; // a bar is touched when the distance from the player centre to the bar segment is under 2.0 (bar thickness 2 * 2.0 = 4.0)
 export const BOUNCE_FUSE_COST = 1.0; // seconds taken off the fuse by each rim bounce
 export const BANK_GRACE = 0.8; // seconds without hazard hits after a successful bank
 export const BANK_GRACE_MS = 800; // BANK_GRACE in milliseconds, for the 'grace' event
@@ -424,7 +430,7 @@ export function createRun({ arena, seed } = {}) {
         const sa = Math.sin(b.angle);
         const g0 = Number.isFinite(b.gapStart) ? b.gapStart : 0;
         const g1 = Number.isFinite(b.gapEnd) ? b.gapEnd : ARENA_R;
-        if (distPointToSegment(player.x, player.y, g0 * ca, g0 * sa, g1 * ca, g1 * sa) < HAZARD_HIT_R) {
+        if (distPointToSegment(player.x, player.y, g0 * ca, g0 * sa, g1 * ca, g1 * sa) < HAZARD_HIT_R) { // bar thickness 2 * HAZARD_HIT_R = 4.0
           endRun('hit');
           return snapshot();
         }
