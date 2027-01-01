@@ -89,7 +89,8 @@
 @media (max-width: 350px) { .menu-tagline { white-space: normal; } }
 
 /* Menu jar: a small canvas drawn like the in-game jar. Open glass mouth, thin
-   grey-green lip, no lid. src/coin_shop.js paints it (menu jar art section). */
+   grey-green lip, no lid. index.html paints it (inline script); src/coin_shop.js
+   calls GREED_PAINT_MENU_JAR when the jar finish changes. */
 .menu-jar { position: relative; width: 176px; height: 156px; margin: 2px auto 0; flex: none; }
 .menu-jar-canvas { display: block; width: 100%; height: 100%; }
 
@@ -236,6 +237,8 @@
   padding-right: calc(var(--safe-right) + 14px);
 }
 .coin-shop { gap: 12px; }
+/* Room under the status line so the fixed toast at the screen bottom never covers it. */
+.coin-shop { padding-bottom: calc(var(--safe-bottom) + 88px); }
 .coin-shop .shop-head { gap: 8px; }
 .coin-shop-title { font-size: clamp(18px, 5.6vw, 28px); white-space: nowrap; }
 .gold-pill {
