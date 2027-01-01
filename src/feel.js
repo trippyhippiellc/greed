@@ -1,103 +1,6 @@
 /*R14F00*/
 
-    woodTop: '#6b3f1d', woodMid: '#55301a', woodBot: '#2f180b', grainDark: '#1f0d05', grainLight: '#b98046',
-    lamp: '#ffd28a', lampA: 0.42, innerTop: '#4e2c15', innerBot: '#28140a', accent: '#ffd166', accentStrong: '#a86200',
-    glow: '#ffd08c', rim: 'brass', wax: ['#fff0e2', '#f0b8b4', '#a85e6a'],
-    flame: ['#ffe2a6', '#d97c2e', '#ffb660', '#c45c1e', '#f08a3a', '#a84014', '#fff5d2', '#ffc274']
-  },
-  'theme-bubblegum': {
-    woodTop: '#66321f', woodMid: '#512619', woodBot: '#2c130c', grainDark: '#1d0a07', grainLight: '#c28070',
-    lamp: '#ffb3c2', lampA: 0.36, innerTop: '#4a2418', innerBot: '#27100c', accent: '#ff8fbf', accentStrong: '#b51f68',
-    glow: '#ffa6c2', rim: 'roseBrass', wax: ['#ffe6f2', '#ee9cc8', '#a04078'],
-    flame: ['#ffd6e2', '#d8607e', '#ffa2be', '#c44668', '#f07c9e', '#a62e52', '#fff0f6', '#ffb8cc']
-  },
-  'theme-mint': {
-    woodTop: '#5c4326', woodMid: '#49341d', woodBot: '#281a0c', grainDark: '#1a1107', grainLight: '#c2a878',
-    lamp: '#b8f0dc', lampA: 0.34, innerTop: '#3d3320', innerBot: '#1f170c', accent: '#52d6b4', accentStrong: '#0b7a63',
-    glow: '#a8f2d6', rim: 'gold', wax: ['#e6fff4', '#98dcc4', '#3f8672'],
-    flame: ['#dcfff2', '#4fcaa8', '#a8f2d8', '#2fa888', '#6ee0be', '#187a62', '#f2fff8', '#c2ffe8']
-  },
-  'theme-sunset': {
-    woodTop: '#70401c', woodMid: '#5c2f14', woodBot: '#331608', grainDark: '#200c04', grainLight: '#d99a58',
-    lamp: '#ffa860', lampA: 0.44, innerTop: '#52301a', innerBot: '#2a1408', accent: '#ff9d5c', accentStrong: '#b8430c',
-    glow: '#ffb26c', rim: 'copper', wax: ['#fff0d6', '#f2b47e', '#a85e30'],
-    flame: ['#ffd896', '#d97a30', '#ffac64', '#c45a20', '#f48c42', '#a84416', '#fff4d4', '#ffc27c']
-  },
-  'theme-midnight': {
-    woodTop: '#3a2a2a', woodMid: '#2c1e20', woodBot: '#150e10', grainDark: '#0c0708', grainLight: '#8c7c8c',
-    lamp: '#a8b2ff', lampA: 0.34, innerTop: '#2c2026', innerBot: '#150e13', accent: '#a58bff', accentStrong: '#5536c9',
-    glow: '#b4b8ff', rim: 'darkBronze', wax: ['#eae8ff', '#a29adc', '#514c8c'],
-    flame: ['#dde2ff', '#7076da', '#aeb6ff', '#545abf', '#868eee', '#3c4094', '#f1f3ff', '#c4caff']
-  },
-  'gold-theme-royal': {
-    woodTop: '#7d5018', woodMid: '#5c3810', woodBot: '#2a1806', grainDark: '#190c03', grainLight: '#ffd98a',
-    lamp: '#ffe08a', lampA: 0.44, innerTop: '#6e4514', innerBot: '#2c1806', accent: '#ffd45c', accentStrong: '#a86a00',
-    glow: '#ffe3a0', surface: 'gilded', rim: 'royalGold', wax: ['#ffeeb0', '#e7b64a', '#9a6516'],
-    flame: ['#ffd066', '#d6802a', '#ffaa3c', '#c45a1c', '#f67a22', '#a63a12', '#fff4b6', '#ffba5a']
-  },
-  'gold-theme-ruby': {
-    woodTop: '#6e1422', woodMid: '#490c17', woodBot: '#1e0509', grainDark: '#100204', grainLight: '#e0707e',
-    lamp: '#ff7a86', lampA: 0.4, innerTop: '#5c1424', innerBot: '#22060b', accent: '#ff4d6a', accentStrong: '#a31030',
-    glow: '#ff8f9c', surface: 'ruby', rim: 'roseBrass', wax: ['#ffdde4', '#e87a8c', '#972a3e'],
-    flame: ['#ff9a92', '#d23a48', '#ff6676', '#b62438', '#e83c58', '#96102a', '#ffe6de', '#ff9a9a']
-  },
-  'gold-theme-emerald': {
-    woodTop: '#156048', woodMid: '#0d4233', woodBot: '#051e17', grainDark: '#020f0b', grainLight: '#84e6c0',
-    lamp: '#92f2c8', lampA: 0.4, innerTop: '#13523f', innerBot: '#06201a', accent: '#52e0aa', accentStrong: '#0b7a55',
-    glow: '#92f6cc', surface: 'jade', rim: 'darkBronze', wax: ['#e2ffec', '#8ee2b4', '#2f7d5c'],
-    flame: ['#a8ffd0', '#26b882', '#66f0b4', '#149468', '#3cd69a', '#0a7052', '#e6fff0', '#9cffc4']
-  }
-};
-
-const METALS = {
-  brass: { hi: '#fff4c4', l: '#f0c862', m: '#bb8434', d: '#6b4316', e: '#382006' },
-  copper: { hi: '#ffe0c2', l: '#ee9a5e', m: '#bc6129', d: '#74300f', e: '#371606' },
-  iron: { hi: '#c8cdd2', l: '#8b949c', m: '#565e66', d: '#2a3036', e: '#111417' },
-  steel: { hi: '#ffffff', l: '#cfdbe2', m: '#8a9da9', d: '#46545f', e: '#1f2930' },
-  gold: { hi: '#fff8cf', l: '#ffdc6a', m: '#e8a622', d: '#8f530b', e: '#4c2a04' },
-  licorice: { hi: '#9674aa', l: '#5c3c6c', m: '#33203c', d: '#1b0f22', e: '#0c0611' },
-  royalGold: { hi: '#fffbe2', l: '#ffe27a', m: '#eeb32a', d: '#9a5d0a', e: '#4f2c03' },
-  roseBrass: { hi: '#ffe6d8', l: '#f2ab90', m: '#c06f58', d: '#74382a', e: '#3a1912' },
-  darkBronze: { hi: '#f8d69c', l: '#c08b4c', m: '#7a5128', d: '#3d2610', e: '#1a0e05' }
-};
-
-const METALS_RGB = {};
-(function () {
-  for (const name in METALS) {
-    const m = METALS[name], out = {};
-    for (const k in m) out[k] = hex(m[k]) || [128, 128, 128];
-    METALS_RGB[name] = out;
-  }
-})();
-
-const DEFAULTS = { dot: 'dot-lime', sweeper: 'sweeper-licorice', coin: 'coin-drop', theme: 'theme-candy', trail: 'trail-none' };
-const SWEEPER_KIND = { rope: 0, cane: 1, worm: 2, mint: 3, swirl: 4, taffy: 5, gold: 6 };
-const COIN_KIND = { drop: 0, lemon: 1, wrapped: 2, sprinkles: 3, cherry: 4 };
-const TRAIL_MODE = { none: 0, sparkle: 1, goo: 2, bubbles: 3, fizz: 4 };
-const DOT_DEFAULT = { m: [141, 255, 58], l: [230, 255, 194], d: [60, 154, 18], g: [196, 255, 107], chew: 1, gloss: 0.95, grain: 0.08 };
-const COIN_DEFAULT = { m: [255, 224, 102], l: [255, 255, 255], d: [255, 159, 28], g: [255, 246, 176] };
-const TRAIL_DEFAULT = { m: [255, 224, 102], l: [255, 255, 255], d: [255, 159, 28], g: [255, 246, 176] };
-const COIN_FALLBACK = [
-  ['#ff9f1c', '#fff0a8', '#c25e00'], ['#ffe14a', '#fffbd1', '#c79a00'], ['#b06bff', '#f1dcff', '#5f2bb8'],
-  ['#ff6fb5', '#fff6fb', '#a82a6b'], ['#e01b3f', '#ff9bb0', '#7d0a24']
-];
-const TRAIL_FALLBACK = [
-  ['#e8d9b0', '#ffffff', '#7a6a4a'], ['#ffe066', '#ffffff', '#ff9f1c'], ['#9cff4f', '#e9ffc4', '#3d8a1e'],
-  ['#7fe9ff', '#e8fbff', '#2a8fc0'], ['#ff7ad9', '#fff0fa', '#a02b8a']
-];
-
-function themeKnown(id) { return typeof id === 'string' && !!THEMES[id]; }
-
-function themePalette(id) {
-  const e = THEMES[id] || THEMES['theme-candy'];
-  const col = (v, fb) => hex(v) || fb;
-  const fl = Array.isArray(e.flame) ? e.flame.map((c) => hex(c) || [255, 255, 255]) : null;
-  const wx = Array.isArray(e.wax) ? e.wax.map((c) => hex(c) || [255, 255, 255]) : null;
-  return {
-    key: THEMES[id] ? id : 'theme-candy',
-    woodTop: col(e.woodTop, [107, 63, 29]), woodMid: col(e.woodMid, [85, 48, 26]), woodBot: col(e.woodBot, [47, 24, 11]),
-    grainDark: col(e.grainDark, [31, 13, 5]), grainLight: col(e.grainLight, [185, 128, 70]),
-    lamp: col(e.lamp, [255, 210, 138]), lampA: Number(e.lampA) || 0.4,
+/*R14F01*/
 
 /*R14F02*/
 
@@ -131,7 +34,117 @@ function themePalette(id) {
 
 /*R14F17*/
 
-/*R14F18*/
+        bloom.addColorStop(.3, 'rgba(255,96,24,' + (.05 + .03 * pulse).toFixed(3) + ')');
+        bloom.addColorStop(.5, 'rgba(255,150,60,' + (.10 + .05 * pulse).toFixed(3) + ')');
+        bloom.addColorStop(.7, 'rgba(255,96,24,' + (.05 + .03 * pulse).toFixed(3) + ')');
+        bloom.addColorStop(1, 'rgba(255,90,20,0)');
+        c.fillStyle = bloom; roundRectPath(c, bx0, -BAR_H * 1.1, bl, BAR_H * 2.2, BAR_H * 1.0); c.fill();
+        c.fillStyle = 'rgba(255,206,120,' + (.22 + .14 * pulse).toFixed(3) + ')';
+        roundRectPath(c, bx0 + 1, -BAR_H * .15, Math.max(0, bl - 2), BAR_H * .3, BAR_H * .15); c.fill();
+        c.fillStyle = 'rgba(255,248,224,' + (.26 + .18 * pulse).toFixed(3) + ')';
+        roundRectPath(c, bx0 + 4, -BAR_H * .07, Math.max(0, bl - 8), BAR_H * .14, BAR_H * .07); c.fill();
+      }
+      for (let e = 0; e < 2; e++) {
+        const ex = e ? r1 - 8.5 : r0 + 8.5, er = BAR_H * (1.3 + .22 * pulse);
+        const g = c.createRadialGradient(ex, 0, 0, ex, 0, er);
+        g.addColorStop(0, 'rgba(255,190,100,' + (.20 + .1 * pulse).toFixed(3) + ')');
+        g.addColorStop(.45, 'rgba(255,100,30,' + (.09 + .05 * pulse).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(255,80,20,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(ex, 0, er, 0, TAU); c.fill();
+      }
+      if (nearGlow > 0) {
+        c.fillStyle = 'rgba(255,248,224,' + (.34 * nearGlow).toFixed(3) + ')';
+        roundRectPath(c, r0 + 5, -BAR_H * .3, len - 10, BAR_H * .6, BAR_H * .3); c.fill();
+      }
+      c.restore();
+    }
+  }
+
+  // ------------------------------------------------------------ scatter coins on the field
+  function drawScatterCoins(c, st, tAnim) {
+    const list = st.coins;
+    if (!list || !list.length) return;
+    const tState = Number(st.timeSec) || 0;
+    for (let i = 0; i < list.length; i++) {
+      const s = list[i];
+      if (!s || !Number.isFinite(s.x) || !Number.isFinite(s.y)) continue;
+      const age = tState - (Number(s.born) || 0), left = 4 - age;
+      if (age < -.05 || left <= -.05) continue;
+      let pop = 1, alpha = 1;
+      if (age < .24) {
+        const k = clamp(age / .24, 0, 1);
+        pop = .58 + .42 * easeOutBack(k); alpha = Math.min(1, 2.0 * k);
+      }
+      if (left < .95) { const k = clamp(left / .95, 0, 1); pop *= .55 + .45 * k; alpha *= .3 + .7 * k; }
+      const bob = Math.sin(2.3 * tAnim + i * 1.7) * .6;
+      const rad = COIN_VIS * pop * (1 + .04 * Math.sin(5 * tAnim + 1.9 * i));
+      const y = s.y + bob;
+      if (coinGlow) {
+        c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .34 * alpha;
+        const hr = rad * 2.1;
+        c.drawImage(coinGlow, s.x - hr, y - hr, hr * 2, hr * 2);
+        c.restore();
+      }
+      const glint = Math.pow(Math.max(0, Math.sin(2.6 * tAnim + i * 2.3)), 12);
+      drawCoin(c, s.x, y, .24 * Math.sin(2.2 * tAnim + 1.7 * i), rad, alpha, glint, 1 - .11 * Math.abs(Math.sin(3 * tAnim + i)), true);
+    }
+  }
+
+  // ------------------------------------------------------------ particles
+  function drawParts(c) {
+    for (let i = 0; i < parts.length; i++) {
+      const a = parts[i], o = clamp(a.l / a.m, 0, 1), age = 1 - o;
+      if (a.k === 5) {
+        const alpha = a.age < .05 ? a.age / .05 : 1;
+        drawCoin(c, a.x, a.y, a.rot || 0, a.z * (.72 + .28 * Math.min(1, 8 * a.age)), alpha, 0, 1, true);
+        continue;
+      }
+      if (a.k === 7) {
+        const e = Math.max(.4, a.z * (.5 + .85 * (1 - o))), al = Math.min(.42, .36 * o * o);
+        c.fillStyle = rgba(a.rgb, al); c.beginPath(); c.arc(a.x, a.y, e, 0, TAU); c.fill();
+        c.fillStyle = 'rgba(255,255,255,' + (.1 * o).toFixed(3) + ')'; c.beginPath(); c.arc(a.x - .25 * e, a.y - .3 * e, .5 * e, 0, TAU); c.fill();
+        continue;
+      }
+      if (a.k === 9) {
+        // hot ember spark: bright head with a short glowing tail, additive
+        const r = Math.max(.25, a.z * (.35 + .65 * o));
+        c.save(); c.globalCompositeOperation = 'lighter';
+        const tx = a.x - a.vx * .03, ty = a.y - a.vy * .03;
+        const lg = c.createLinearGradient(a.x, a.y, tx, ty);
+        lg.addColorStop(0, rgba(whitec(a.rgb, .45), .95 * o)); lg.addColorStop(.45, rgba(a.rgb, .7 * o)); lg.addColorStop(1, rgba(a.rgb, 0));
+        c.strokeStyle = lg; c.lineWidth = r * .9; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(tx, ty); c.stroke();
+        c.fillStyle = rgba(whitec(a.rgb, .6), o); c.beginPath(); c.arc(a.x, a.y, r * .62, 0, TAU); c.fill();
+        c.restore();
+        continue;
+      }
+      if (a.k === 10) {
+        // gold shard: spinning diamond with a bright edge
+        const l = Math.max(.3, a.z * (.4 + .6 * Math.sqrt(o)));
+        c.save(); c.globalAlpha = Math.min(1, o * 1.4); c.translate(a.x, a.y); c.rotate(a.rot || 0); c.scale(1, .62 + .3 * Math.abs(Math.sin((a.rot || 0) * 1.3)));
+        const g = c.createLinearGradient(-l, -l, l, l);
+        g.addColorStop(0, rgba(whitec(a.rgb, .75), 1)); g.addColorStop(.45, rgba(a.rgb, 1)); g.addColorStop(1, rgba(mulc(a.rgb, .7), 1));
+        c.fillStyle = g; c.beginPath(); c.moveTo(0, -l * 1.25); c.lineTo(l * .8, 0); c.lineTo(0, l * 1.25); c.lineTo(-l * .8, 0); c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(255,252,230,' + (.7 * o).toFixed(3) + ')'; c.lineWidth = Math.max(.12, l * .12); c.lineCap = 'round';
+        c.beginPath(); c.moveTo(-l * .35, -l * .4); c.lineTo(-l * .1, -l * .7); c.stroke();
+        c.restore();
+        c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = rgba(a.rgb, .28 * o);
+        c.beginPath(); c.arc(a.x, a.y, l * 1.5, 0, TAU); c.fill(); c.restore();
+        continue;
+      }
+      if (a.k === 11) {
+        // twinkle star
+        const l = Math.max(.25, a.z * (.35 + .65 * o)), al = Math.min(1, o * 1.25), rot = (a.rot || 0) + age * 1.6;
+        c.save(); c.translate(a.x, a.y); c.rotate(rot); c.globalCompositeOperation = 'lighter';
+        c.strokeStyle = rgba(whitec(a.rgb, .4), al * .95); c.lineCap = 'round';
+        c.lineWidth = Math.max(.16, l * .26);
+        c.beginPath(); c.moveTo(-l * 1.3, 0); c.lineTo(l * 1.3, 0); c.moveTo(0, -l * 1.3); c.lineTo(0, l * 1.3); c.stroke();
+        c.fillStyle = rgba(whitec(a.rgb, .7), al); c.beginPath(); c.arc(0, 0, l * .36, 0, TAU); c.fill();
+        c.restore();
+        continue;
+      }
+      if (a.k === 12) {
+        // ember chunk: dark crust with a cooling glow
 
 /*R14F19*/
 
