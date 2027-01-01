@@ -11,7 +11,7 @@
 // limits each name. See README.md for the rules, the limits and how to tune them.
 //
 // Round 8: gold gummy packs (real money through Stripe Checkout).
-//   GET  /gold/packs                     -> { ok, packs: [{ packId, gold, priceCents, currency, label }] }
+//   GET  /gold/packs                     -> { ok, packs: [{ packId, gold, bonus, priceCents, currency, label }] }
 //   POST /gold/checkout { packId, playerId } -> { ok, url, sessionId, ... }
 //   POST /gold/redeem { packId, receipt, playerId } -> { ok, gold, totalGold, duplicate, ... }
 //   GET  /gold/balance?playerId=...      -> { ok, playerId, gold, purchases, record }
@@ -44,17 +44,24 @@ const RATE_WINDOW_MS = 60 * 1000;
 const RATE_MAX = 10;
 
 // ---------------------------------------------------------------------------
-// Round 8: gold gummy packs. One source of truth for the shop.
-// priceCents is USD cents. The bonus is already in the gold amount.
+// Round 14: gold gummy packs. One source of truth for the shop.
+// gold is the base amount; bonus is extra gold granted with the same pack.
+// Credited gold = gold + bonus. priceCents is USD cents.
 // priceEnv names the worker secret that holds the Stripe Price id for the pack.
 // If you change a price here, change the Stripe Price to match (same cents).
 // ---------------------------------------------------------------------------
 
 const GOLD_PACKS = [
-  { packId: 'gold-pack-100', gold: 100, priceCents: 99, currency: 'USD', label: '100 gold gummies', priceEnv: 'STRIPE_PRICE_GOLD_100' },
-  { packId: 'gold-pack-300', gold: 300, priceCents: 299, currency: 'USD', label: '300 gold gummies', priceEnv: 'STRIPE_PRICE_GOLD_300' },
-  { packId: 'gold-pack-800', gold: 800, priceCents: 799, currency: 'USD', label: '800 gold gummies', priceEnv: 'STRIPE_PRICE_GOLD_800' },
+  { packId: 'gold-pack-pouch', gold: 80, bonus: 0, priceCents: 199, currency: 'USD', label: '80 gold gummies', priceEnv: 'STRIPE_PRICE_GOLD_POUCH' },
+  { packId: 'gold-pack-bucket', gold: 300, bonus: 40, priceCents: 499, currency: 'USD', label: '300 gold gummies + 40 bonus', priceEnv: 'STRIPE_PRICE_GOLD_BUCKET' },
+  { packId: 'gold-pack-chest', gold: 800, bonus: 160, priceCents: 999, currency: 'USD', label: '800 gold gummies + 160 bonus', priceEnv: 'STRIPE_PRICE_GOLD_CHEST' },
+  { packId: 'gold-pack-trunk', gold: 2000, bonus: 500, priceCents: 2499, currency: 'USD', label: '2000 gold gummies + 500 bonus', priceEnv: 'STRIPE_PRICE_GOLD_TRUNK' },
+  { packId: 'gold-pack-vault', gold: 6000, bonus: 1800, priceCents: 4999, currency: 'USD', label: '6000 gold gummies + 1800 bonus', priceEnv: 'STRIPE_PRICE_GOLD_VAULT' },
 ];
+
+function packTotalGold(pack) {
+  return Math.max(0, Math.floor(Number(pack && pack.gold) || 0)) + Math.max(0, Math.floor(Number(pack && pack.bonus) || 0));
+}
 
 const PACKS_BY_ID = new Map(GOLD_PACKS.map((p) => [p.packId, p]));
 const GOLD_PAGE_URL = 'https://trippyhippiellc.github.io/greed/';
@@ -289,7 +296,7 @@ async function postScore(request, env) {
 // ---------------------------------------------------------------------------
 
 function publicPack(p) {
-  return { packId: p.packId, gold: p.gold, priceCents: p.priceCents, currency: p.currency, label: p.label };
+  return { packId: p.packId, gold: p.gold, bonus: p.bonus, priceCents: p.priceCents, currency: p.currency, label: p.label };
 }
 
 function goldError(error, status, extra = {}) {
@@ -533,7 +540,7 @@ async function postGoldCheckout(request, env) {
   form.set('line_items[0][quantity]', '1');
   form.set('metadata[packId]', pack.packId);
   form.set('metadata[playerId]', playerId);
-  form.set('metadata[gold]', String(pack.gold));
+  form.set('metadata[gold]', String(packTotalGold(pack)));
   const result = await stripeRequest(env, 'POST', '/checkout/sessions', form);
   if (!result.ok) return goldError(result.error, result.status || 502);
   const session = result.data;
@@ -542,6 +549,8 @@ async function postGoldCheckout(request, env) {
     ok: true,
     packId: pack.packId,
     gold: pack.gold,
+    bonus: pack.bonus,
+    totalGold: packTotalGold(pack),
     priceCents: pack.priceCents,
     currency: pack.currency,
     url: session.url,
@@ -551,8 +560,8 @@ async function postGoldCheckout(request, env) {
 
 // Redeem a paid Checkout Session. The worker asks Stripe directly for the
 // session status, reads the pack from the session metadata, and grants only
-// that pack's gold. The session id is stored once, so a replay returns the
-// same result and never doubles gold.
+// that pack's gold plus bonus. The session id is stored once, so a replay
+// returns the same result and never doubles gold.
 async function postGoldRedeem(request, env) {
   const parsed = await readJsonBody(request, MAX_GOLD_BODY);
   if (parsed.error) return parsed.error;
@@ -591,7 +600,7 @@ async function postGoldRedeem(request, env) {
   const info = await env.DB.prepare(
     `INSERT OR IGNORE INTO gold_receipts (session_id, player_id, pack_id, gold, amount_cents, currency, created_at)
      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`
-  ).bind(receipt, playerId, pack.packId, pack.gold, pack.priceCents, pack.currency.toLowerCase(), Date.now()).run();
+  ).bind(receipt, playerId, pack.packId, packTotalGold(pack), pack.priceCents, pack.currency.toLowerCase(), Date.now()).run();
   const inserted = !!(info && info.meta && Number(info.meta.changes) > 0);
   const row = await env.DB.prepare(
     'SELECT session_id, player_id, pack_id, gold FROM gold_receipts WHERE session_id = ?1'
