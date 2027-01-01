@@ -60,6 +60,12 @@ export function showScreen(name) {
     node.hidden = !on;
     if (on) node.scrollTop = 0;
   }
+  // Tell shell modules (for example the menu tray painter) which screen is showing.
+  try {
+    if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('greed-screen', { detail: { name } }));
+    }
+  } catch (err) { /* no window */ }
 }
 
 export function screenName() { return current; }
@@ -270,7 +276,7 @@ export async function shareTextNow(text, btn) {
       const ta = document.createElement('textarea');
       ta.value = full;
       ta.setAttribute('readonly', '');
-      ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;width:1px;height:1px;opacity:0;';
+      ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;width:1px;height:1px;opacity:0';
       document.body.appendChild(ta);
       ta.focus();
       ta.select();
