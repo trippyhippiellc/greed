@@ -21,7 +21,7 @@
     woodTop: '#70401c', woodMid: '#5c2f14', woodBot: '#331608', grainDark: '#200c04', grainLight: '#d99a58',
     lamp: '#ffa860', lampA: 0.44, innerTop: '#52301a', innerBot: '#2a1408', accent: '#ff9d5c', accentStrong: '#b8430c',
     glow: '#ffb26c', rim: 'copper', wax: ['#fff0d6', '#f2b47e', '#a85e30'],
-    flame: ['#ffd896', '#d97a30', '#ffac64', '#c45a20', '#f48c42', '#a84416', '#fff4d4', '#ffc274']
+    flame: ['#ffd896', '#d97a30', '#ffac64', '#c45a20', '#f48c42', '#a84416', '#fff4d4', '#ffc27c']
   },
   'theme-midnight': {
     woodTop: '#3a2a2a', woodMid: '#2c1e20', woodBot: '#150e10', grainDark: '#0c0708', grainLight: '#8c7c8c',
