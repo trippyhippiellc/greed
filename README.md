@@ -36,10 +36,17 @@ Then open http://localhost:8080/ in a browser. To check the phone layout, open t
 - Achievements: open Achievements from the menu to see every badge with its status and gummy reward.
 - Saves: the wallet, owned items, equipped items, name and best scores stay in localStorage on this device.
 
+## Gold packs, payment layer and dev purchase tester (round 14)
+
+- Gold packs: Pouch (80 gold, $1.99), Bucket (300 gold + 40 bonus, $4.99), Chest (800 gold + 160 bonus, $9.99), Trunk (2,000 gold + 500 bonus, $24.99) and Vault (6,000 gold + 1,800 bonus, $49.99). Names, store product ids and gold amounts live in `src/products.js`. Prices come from the payment layer (`src/payments.js`) or the worker, never from `index.html` or the Coin Shop screen.
+- Payment providers: `src/payments.js` is one adapter with `listProducts()`, `buy(packId)` and `verifyReceipt(packId, receipt)`. Set `window.GREED_PAYMENT_PROVIDER` to `web` (default: worker + Stripe Checkout), `apple` (StoreKit stub) or `google` (Play Billing stub). You can also add `?provider=apple` or `?provider=google` to try a stub. Store modes show the price string the store returns.
+- Dev purchase tester: open `https://trippyhippiellc.github.io/greed/?dev=1` on a phone. Each pack gets a Test purchase button. It opens a fake checkout sheet with Approve, Cancel and Decline. Approve credits gold through the same redeem code as a real purchase; Cancel and Decline show the real messages and credit nothing. Reset test data clears gold, gold items and the equipped look. The tester is hidden without `?dev=1`, and test purchases never call the worker or Stripe. The old dev gold switch no longer adds gold.
+
 ## Files in the shell (owner: agent 4)
 
 - `index.html`, `app.js`: screens (menu, play, shop, achievements, end), input, game loop wiring. Class names match `styles.css` (agent 3).
 - `src/shell.js`, `src/run.js`, `src/shop.js`, `src/ui.js`, `src/preview.js`: shell modules (menu, run flow, shop, UI helpers, shop previews).
+- `src/coin_shop.js`, `src/payments.js`, `src/products.js`, `src/dev_tester.js`: Coin Shop, gold payment adapter (web / apple / google), pack store product ids and gold amounts, and the `?dev=1` purchase tester.
 - `shell.css`: small shell-only layout fixes on top of `styles.css`.
 - `manifest.webmanifest`, `sw.js`, `icons/`: installable app, offline cache, icons. `python3 icons/make_icons.py` regenerates the three PNGs with the Python standard library only.
 - Offline: after the first load the service worker caches the shell and all local files. Bump `CACHE` in `sw.js` when a cached file must be replaced for every player.
