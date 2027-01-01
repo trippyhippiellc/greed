@@ -1,103 +1,6 @@
 /*R14F00*/
 
-    woodTop: '#6b3f1d', woodMid: '#55301a', woodBot: '#2f180b', grainDark: '#1f0d05', grainLight: '#b98046',
-    lamp: '#ffd28a', lampA: 0.42, innerTop: '#4e2c15', innerBot: '#28140a', accent: '#ffd166', accentStrong: '#a86200',
-    glow: '#ffd08c', rim: 'brass', wax: ['#fff0e2', '#f0b8b4', '#a85e6a'],
-    flame: ['#ffe2a6', '#d97c2e', '#ffb660', '#c45c1e', '#f08a3a', '#a84014', '#fff5d2', '#ffc274']
-  },
-  'theme-bubblegum': {
-    woodTop: '#66321f', woodMid: '#512619', woodBot: '#2c130c', grainDark: '#1d0a07', grainLight: '#c28070',
-    lamp: '#ffb3c2', lampA: 0.36, innerTop: '#4a2418', innerBot: '#27100c', accent: '#ff8fbf', accentStrong: '#b51f68',
-    glow: '#ffa6c2', rim: 'roseBrass', wax: ['#ffe6f2', '#ee9cc8', '#a04078'],
-    flame: ['#ffd6e2', '#d8607e', '#ffa2be', '#c44668', '#f07c9e', '#a62e52', '#fff0f6', '#ffb8cc']
-  },
-  'theme-mint': {
-    woodTop: '#5c4326', woodMid: '#49341d', woodBot: '#281a0c', grainDark: '#1a1107', grainLight: '#c2a878',
-    lamp: '#b8f0dc', lampA: 0.34, innerTop: '#3d3320', innerBot: '#1f170c', accent: '#52d6b4', accentStrong: '#0b7a63',
-    glow: '#a8f2d6', rim: 'gold', wax: ['#e6fff4', '#98dcc4', '#3f8672'],
-    flame: ['#dcfff2', '#4fcaa8', '#a8f2d8', '#2fa888', '#6ee0be', '#187a62', '#f2fff8', '#c2ffe8']
-  },
-  'theme-sunset': {
-    woodTop: '#70401c', woodMid: '#5c2f14', woodBot: '#331608', grainDark: '#200c04', grainLight: '#d99a58',
-    lamp: '#ffa860', lampA: 0.44, innerTop: '#52301a', innerBot: '#2a1408', accent: '#ff9d5c', accentStrong: '#b8430c',
-    glow: '#ffb26c', rim: 'copper', wax: ['#fff0d6', '#f2b47e', '#a85e30'],
-    flame: ['#ffd896', '#d97a30', '#ffac64', '#c45a20', '#f48c42', '#a84416', '#fff4d4', '#ffc27c']
-  },
-  'theme-midnight': {
-    woodTop: '#3a2a2a', woodMid: '#2c1e20', woodBot: '#150e10', grainDark: '#0c0708', grainLight: '#8c7c8c',
-    lamp: '#a8b2ff', lampA: 0.34, innerTop: '#2c2026', innerBot: '#150e13', accent: '#a58bff', accentStrong: '#5536c9',
-    glow: '#b4b8ff', rim: 'darkBronze', wax: ['#eae8ff', '#a29adc', '#514c8c'],
-    flame: ['#dde2ff', '#7076da', '#aeb6ff', '#545abf', '#868eee', '#3c4094', '#f1f3ff', '#c4caff']
-  },
-  'gold-theme-royal': {
-    woodTop: '#7d5018', woodMid: '#5c3810', woodBot: '#2a1806', grainDark: '#190c03', grainLight: '#ffd98a',
-    lamp: '#ffe08a', lampA: 0.44, innerTop: '#6e4514', innerBot: '#2c1806', accent: '#ffd45c', accentStrong: '#a86a00',
-    glow: '#ffe3a0', surface: 'gilded', rim: 'royalGold', wax: ['#ffeeb0', '#e7b64a', '#9a6516'],
-    flame: ['#ffd066', '#d6802a', '#ffaa3c', '#c45a1c', '#f67a22', '#a63a12', '#fff4b6', '#ffba5a']
-  },
-  'gold-theme-ruby': {
-    woodTop: '#6e1422', woodMid: '#490c17', woodBot: '#1e0509', grainDark: '#100204', grainLight: '#e0707e',
-    lamp: '#ff7a86', lampA: 0.4, innerTop: '#5c1424', innerBot: '#22060b', accent: '#ff4d6a', accentStrong: '#a31030',
-    glow: '#ff8f9c', surface: 'ruby', rim: 'roseBrass', wax: ['#ffdde4', '#e87a8c', '#972a3e'],
-    flame: ['#ff9a92', '#d23a48', '#ff6676', '#b62438', '#e83c58', '#96102a', '#ffe6de', '#ff9a9a']
-  },
-  'gold-theme-emerald': {
-    woodTop: '#156048', woodMid: '#0d4233', woodBot: '#051e17', grainDark: '#020f0b', grainLight: '#84e6c0',
-    lamp: '#92f2c8', lampA: 0.4, innerTop: '#13523f', innerBot: '#06201a', accent: '#52e0aa', accentStrong: '#0b7a55',
-    glow: '#92f6cc', surface: 'jade', rim: 'darkBronze', wax: ['#e2ffec', '#8ee2b4', '#2f7d5c'],
-    flame: ['#a8ffd0', '#26b882', '#66f0b4', '#149468', '#3cd69a', '#0a7052', '#e6fff0', '#9cffc4']
-  }
-};
-
-const METALS = {
-  brass: { hi: '#fff4c4', l: '#f0c862', m: '#bb8434', d: '#6b4316', e: '#382006' },
-  copper: { hi: '#ffe0c2', l: '#ee9a5e', m: '#bc6129', d: '#74300f', e: '#371606' },
-  iron: { hi: '#c8cdd2', l: '#8b949c', m: '#565e66', d: '#2a3036', e: '#111417' },
-  steel: { hi: '#ffffff', l: '#cfdbe2', m: '#8a9da9', d: '#46545f', e: '#1f2930' },
-  gold: { hi: '#fff8cf', l: '#ffdc6a', m: '#e8a622', d: '#8f530b', e: '#4c2a04' },
-  licorice: { hi: '#9674aa', l: '#5c3c6c', m: '#33203c', d: '#1b0f22', e: '#0c0611' },
-  royalGold: { hi: '#fffbe2', l: '#ffe27a', m: '#eeb32a', d: '#9a5d0a', e: '#4f2c03' },
-  roseBrass: { hi: '#ffe6d8', l: '#f2ab90', m: '#c06f58', d: '#74382a', e: '#3a1912' },
-  darkBronze: { hi: '#f8d69c', l: '#c08b4c', m: '#7a5128', d: '#3d2610', e: '#1a0e05' }
-};
-
-const METALS_RGB = {};
-(function () {
-  for (const name in METALS) {
-    const m = METALS[name], out = {};
-    for (const k in m) out[k] = hex(m[k]) || [128, 128, 128];
-    METALS_RGB[name] = out;
-  }
-})();
-
-const DEFAULTS = { dot: 'dot-lime', sweeper: 'sweeper-licorice', coin: 'coin-drop', theme: 'theme-candy', trail: 'trail-none' };
-const SWEEPER_KIND = { rope: 0, cane: 1, worm: 2, mint: 3, swirl: 4, taffy: 5, gold: 6 };
-const COIN_KIND = { drop: 0, lemon: 1, wrapped: 2, sprinkles: 3, cherry: 4 };
-const TRAIL_MODE = { none: 0, sparkle: 1, goo: 2, bubbles: 3, fizz: 4 };
-const DOT_DEFAULT = { m: [141, 255, 58], l: [230, 255, 194], d: [60, 154, 18], g: [196, 255, 107], chew: 1, gloss: 0.95, grain: 0.08 };
-const COIN_DEFAULT = { m: [255, 224, 102], l: [255, 255, 255], d: [255, 159, 28], g: [255, 246, 176] };
-const TRAIL_DEFAULT = { m: [255, 224, 102], l: [255, 255, 255], d: [255, 159, 28], g: [255, 246, 176] };
-const COIN_FALLBACK = [
-  ['#ff9f1c', '#fff0a8', '#c25e00'], ['#ffe14a', '#fffbd1', '#c79a00'], ['#b06bff', '#f1dcff', '#5f2bb8'],
-  ['#ff6fb5', '#fff6fb', '#a82a6b'], ['#e01b3f', '#ff9bb0', '#7d0a24']
-];
-const TRAIL_FALLBACK = [
-  ['#e8d9b0', '#ffffff', '#7a6a4a'], ['#ffe066', '#ffffff', '#ff9f1c'], ['#9cff4f', '#e9ffc4', '#3d8a1e'],
-  ['#7fe9ff', '#e8fbff', '#2a8fc0'], ['#ff7ad9', '#fff0fa', '#a02b8a']
-];
-
-function themeKnown(id) { return typeof id === 'string' && !!THEMES[id]; }
-
-function themePalette(id) {
-  const e = THEMES[id] || THEMES['theme-candy'];
-  const col = (v, fb) => hex(v) || fb;
-  const fl = Array.isArray(e.flame) ? e.flame.map((c) => hex(c) || [255, 255, 255]) : null;
-  const wx = Array.isArray(e.wax) ? e.wax.map((c) => hex(c) || [255, 255, 255]) : null;
-  return {
-    key: THEMES[id] ? id : 'theme-candy',
-    woodTop: col(e.woodTop, [107, 63, 29]), woodMid: col(e.woodMid, [85, 48, 26]), woodBot: col(e.woodBot, [47, 24, 11]),
-    grainDark: col(e.grainDark, [31, 13, 5]), grainLight: col(e.grainLight, [185, 128, 70]),
-    lamp: col(e.lamp, [255, 210, 138]), lampA: Number(e.lampA) || 0.4,
+/*R14F01*/
 
 /*R14F02*/
 
@@ -127,7 +30,146 @@ function themePalette(id) {
 
 /*R14F15*/
 
-/*R14F16*/
+      if (ge < gs) { const tmp = gs; gs = ge; ge = tmp; }
+      if (ge - gs < 1) continue;
+      const ang = Number(h.angle) || 0, ca = Math.cos(ang), sa = Math.sin(ang);
+      const seg = distToSeg(pl.x, pl.y, ca * gs, sa * gs, ca * ge, sa * ge);
+      if (seg.d < HIT_R + 6.4) {
+        const near = clamp(1 - (seg.d - HIT_R) / 6.4, 0, 1);
+        nearCool = .55; nearGlow = 1;
+        fireSound('whoosh', { near: near });
+        for (let k = 0; k < 8; k++) {
+          const u = Math.random(), along = gs + (ge - gs) * u, side = Math.random() < .5 ? 1 : -1, sp = rand(26, 58) * side;
+          addPart({
+            x: ca * along - sa * side * rand(0, 3), y: sa * along + ca * side * rand(0, 3),
+            vx: -sa * sp + rand(-4, 4), vy: ca * sp + rand(-4, 4),
+            l: rand(.16, .3), m: 0, z: rand(.8, 1.6), rgb: whitec(accent, .55), d: .88, k: 13, g: 0, rot: 0, vr: 0, age: 0
+          });
+        }
+        addParts(seg.x, seg.y, 5, 14, 46, .18, .34, .8, 1.7, whitec(accent, .45), .9, 13, {});
+        return;
+      }
+    }
+  }
+  // ------------------------------------------------------------ world drawing
+  function drawFloor(c) {
+    if (spr.floor) blit(c, spr.floor);
+    else { c.fillStyle = rgba(themeP.innerTop, 1); c.beginPath(); c.arc(0, 0, 99.3, 0, TAU); c.fill(); }
+  }
+  function drawTraySprite(c) {
+    if (spr.tray) blit(c, spr.tray);
+  }
+  function drawCandleSprite(c) {
+    if (spr.candle) blit(c, spr.candle);
+  }
+  function drawCandleLight(c, tAnim) {
+    const wx = CANDLE.x + .3, wy = CANDLE.y - CANDLE.h - 3.1;
+    const f = .5 + .5 * Math.sin(12.7 * tAnim + 1.4 * Math.sin(5.3 * tAnim));
+    const g2 = .5 + .5 * Math.sin(23.1 * tAnim + .7);
+    const k = (0.86 + .1 * f + .04 * g2) * (fuseOut > 0 ? Math.max(0, 1 - (1 - fuseOut) * .55) : 1);
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    let g = c.createRadialGradient(wx, wy, 0, wx, wy, 230);
+    const a1 = .13 * k * (.6 + themeP.lampA);
+    g.addColorStop(0, rgba(mixc(themeP.glow, [255, 244, 214], .35), a1 * 1.7));
+    g.addColorStop(.3, rgba(themeP.glow, a1));
+    g.addColorStop(.66, rgba(themeP.glow, a1 * .32));
+    g.addColorStop(1, rgba(themeP.glow, 0));
+    c.fillStyle = g; c.beginPath(); c.arc(wx, wy, 230, 0, TAU); c.fill();
+    g = c.createRadialGradient(wx, wy, 0, wx, wy, 84);
+    g.addColorStop(0, rgba(mixc(themeP.glow, [255, 250, 232], .5), .22 * k));
+    g.addColorStop(.45, rgba(themeP.glow, .08 * k));
+    g.addColorStop(1, rgba(themeP.glow, 0));
+    c.fillStyle = g; c.beginPath(); c.arc(wx, wy, 84, 0, TAU); c.fill();
+    c.restore();
+  }
+
+  function drawTrayFlash(c) {
+    const fl = Math.max(trayFlash, bankFlash * .7);
+    if (fl <= .01) return;
+    c.save();
+    c.beginPath(); c.arc(0, 0, 98.6, 0, TAU); c.clip();
+    c.globalCompositeOperation = 'lighter';
+    let g = c.createRadialGradient(0, 0, 12, 0, 0, 102);
+    g.addColorStop(0, rgba([255, 222, 140], .16 * fl));
+    g.addColorStop(.55, rgba([255, 208, 100], .12 * fl));
+    g.addColorStop(.86, rgba([255, 226, 150], .36 * fl));
+    g.addColorStop(.97, rgba([255, 244, 200], .62 * fl));
+    g.addColorStop(1, rgba([255, 216, 120], .1 * fl));
+    c.fillStyle = g; c.fillRect(-100, -100, 200, 200);
+    // turning golden rays fanning out from the centre
+    c.save(); c.translate(0, 0); c.rotate(clock * 1.1);
+    for (let k = 0; k < 10; k++) {
+      c.rotate(TAU / 10);
+      const a0 = -.11, a1 = .11;
+      c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 99, a0, a1); c.closePath();
+      const rg = c.createRadialGradient(0, 0, 10, 0, 0, 99);
+      rg.addColorStop(0, rgba([255, 240, 190], .05 * fl)); rg.addColorStop(.55, rgba([255, 224, 140], .17 * fl)); rg.addColorStop(1, rgba([255, 236, 170], 0));
+      c.fillStyle = rg; c.fill();
+    }
+    c.restore();
+    c.restore();
+    // hot rim ring
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.strokeStyle = rgba([255, 216, 120], .7 * fl); c.lineWidth = 4.2;
+    c.beginPath(); c.arc(0, 0, 100.8, 0, TAU); c.stroke();
+    c.strokeStyle = rgba([255, 246, 214], .9 * fl); c.lineWidth = 1.4;
+    c.beginPath(); c.arc(0, 0, 100.8, 0, TAU); c.stroke();
+    c.strokeStyle = rgba([255, 232, 160], .5 * fl); c.lineWidth = 1.6;
+    c.beginPath(); c.arc(0, 0, 96.4, 0, TAU); c.stroke();
+    c.restore();
+  }
+
+  function drawRings(c) {
+    for (let i = 0; i < rings.length; i++) {
+      const a = rings[i];
+      if (a.d > 0) continue;
+      const o = 1 - a.l / a.m, k = 1 - Math.pow(1 - o, 3);
+      c.strokeStyle = rgba(a.rgb, .8 * (1 - o));
+      c.lineWidth = a.w * (1 - .55 * o);
+      c.beginPath(); c.arc(a.x, a.y, a.r0 + (a.r1 - a.r0) * k, 0, TAU); c.stroke();
+    }
+  }
+
+  function drawTierFlash(c) {
+    const e = tierFlash * tierFlash, tp = tierPulse;
+    if (e <= .005 && tp <= .005) return;
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    if (e > .005) {
+      c.strokeStyle = rgba(accent, .8 * e); c.lineWidth = 8;
+      c.beginPath(); c.arc(0, 0, 101.8, 0, TAU); c.stroke();
+      c.strokeStyle = rgba(whitec(accent, .55), .9 * e); c.lineWidth = 2.4;
+      c.beginPath(); c.arc(0, 0, 101.8, 0, TAU); c.stroke();
+      const g = c.createRadialGradient(0, 0, 24, 0, 0, 102);
+      g.addColorStop(0, rgba(accent, .05 * e)); g.addColorStop(.7, rgba(accent, .12 * e)); g.addColorStop(1, rgba(whitec(accent, .4), .38 * e));
+      c.save(); c.beginPath(); c.arc(0, 0, 98.4, 0, TAU); c.clip(); c.fillStyle = g; c.fillRect(-100, -100, 200, 200); c.restore();
+    }
+    if (tp > .005) {
+      c.strokeStyle = rgba(whitec(accent, .3), .5 * tp); c.lineWidth = 1.6 + 3.2 * tp;
+      c.beginPath(); c.arc(0, 0, 103 + 10 * (1 - tp), 0, TAU); c.stroke();
+    }
+    c.restore();
+  }
+
+  // Coin: visible face radius `radius` (world units). Sprite is 2.56 x the face radius.
+  function drawCoin(c, x, y, rot, radius, alpha, glint, squashX, shadow) {
+    if (!(radius > .2)) return;
+    const o = alpha == null ? 1 : clamp(alpha, 0, 1);
+    if (o <= .01) return;
+    const sq = squashX == null ? 1 : squashX;
+    c.save();
+    c.globalAlpha = o;
+    if (shadow !== false) {
+      c.fillStyle = 'rgba(6,3,1,' + (0.44 * o).toFixed(3) + ')';
+      c.save(); c.translate(x + radius * .12, y + radius * .33); c.scale(1, .4);
+      c.beginPath(); c.arc(0, 0, radius * .98, 0, TAU); c.fill(); c.restore();
+    }
+    c.translate(x, y); c.rotate(rot || 0); c.scale(sq, 1);
+    const sprite = spr.coin;
+    if (sprite) {
+      const half = radius * 1.28;
 
 /*R14F17*/
 
