@@ -1,13 +1,4 @@
-// GREED Coin Shop (round 8): Gold Gummies, the premium catalogue and gold packs.
-//
-// Two currencies, never interchangeable:
-//   greed.wallet    earned gummies. Unchanged. Paid by runs and achievements.
-//   greed.gold      Gold Gummies. Bought in packs (or dev-only with ?dev=gold).
-// Gold Gummies buy ONLY premium items (ids start with "gold-"). Premium items are
-// never sold in the gummy shop and never unlock from play or achievements.
-// Premium ownership is stored in greed.goldOwned (array of ids). Equipped looks use
-// the normal greed.equipped slots. The earned gummy wallet is never read or written
-// for a gold purchase, and gold is never turned into earned gummies.
+// GREED Coin Shop: premium catalogue and Gold Gummies packs. Earned gummies stay separate.
 import { getItem } from './cosmetics.js';
 import { getEquipped, goldRedeem, goldCheckout, goldPacks } from './boards.js';
 import { el, fmt, showToast, showScreen, screenName } from './ui.js';
@@ -67,11 +58,12 @@ export const PREMIUM_ITEMS = [
     colors: { main: '#6fffd2', light: '#f0fffb', dark: '#0f7a68', glow: '#9dffb0' }, flavor: 'lime soda',
     texture: { finish: 'soapy', gloss: 0.92, chew: 0.2, grain: 0.1 } },
 
-  // ---- premium jar finishes (slot: jar, menu jar only)
-  { id: 'gold-jar-gilded', category: 'jar', name: 'Gilded Jar', desc: 'An open glass jar with warm gilded glass and a gold lip. Coin Shop only.', gold: 50, shape: null, jarKey: 'gilded',
+  // ---- premium tray finishes (slot: jar, menu tray only). The ids, category and slot
+  // keep the old "jar" key so owned items and saves do not reset.
+  { id: 'gold-jar-gilded', category: 'jar', name: 'Gilded Tray', desc: 'A warm gilded coin tray with a gold rim and a gold-lined floor. Coin Shop only.', gold: 50, shape: null, jarKey: 'gilded',
     colors: { main: '#ffd76a', light: '#fff6d8', dark: '#8f5a16', glow: '#ffe89e' }, flavor: 'honey gold',
     texture: { finish: 'gilded', gloss: 0.85, chew: 0, grain: 0.3 } },
-  { id: 'gold-jar-obsidian', category: 'jar', name: 'Obsidian Jar', desc: 'Smoked black glass with a gold leaf rim. Coin Shop only.', gold: 50, shape: null, jarKey: 'obsidian',
+  { id: 'gold-jar-obsidian', category: 'jar', name: 'Obsidian Tray', desc: 'A smoked black coin tray with dark bronze trim and a deep black floor. Coin Shop only.', gold: 50, shape: null, jarKey: 'obsidian',
     colors: { main: '#2a2430', light: '#8c7a9c', dark: '#0c0812', glow: '#ffe89e' }, flavor: 'blackcurrant',
     texture: { finish: 'smoked', gloss: 0.9, chew: 0, grain: 0.15 } },
 ];
@@ -84,12 +76,13 @@ const TABS = [
   { cat: 'coin', label: 'Coins' },
   { cat: 'sweeper', label: 'Sweepers' },
   { cat: 'trail', label: 'Trails' },
-  { cat: 'jar', label: 'Jars' },
+  { cat: 'jar', label: 'Trays' },
 ];
-const CHIP = { theme: 'Theme', dot: 'Dot', sweeper: 'Sweeper', coin: 'Coin', trail: 'Trail', jar: 'Jar' };
+const CHIP = { theme: 'Theme', dot: 'Dot', sweeper: 'Sweeper', coin: 'Coin', trail: 'Trail', jar: 'Tray' };
 
 // Slots that hold one equipped look. The first five are the standard cosmetics
-// slots from boards.js. "jar" is the Coin Shop jar finish (menu jar only).
+// slots from boards.js. "jar" is the Coin Shop tray finish (menu tray only); the
+// key stays "jar" so saved looks do not reset.
 const SLOTS = ['dot', 'sweeper', 'coin', 'theme', 'trail', 'jar'];
 
 export function getGoldItem(id) {
@@ -390,122 +383,178 @@ function installGoldLookup() {
   } catch (err) { /* lookup stays standard */ }
 }
 
-/* ------------------------------------------------------------------ menu jar art */
+/* ------------------------------------------------------------------ menu tray fallback */
 
-// The menu jar is a small canvas drawn to match the in-game jar: a round glass
-// bowl with an open mouth and a thin grey-green glass lip. No lid, no bar.
-// The coins rest on the bottom inside the glass. The jar finish (Coin Shop)
-// changes the glass tint through the data-gold-jar attribute on <html>.
-let menuJarPainted = null;
+// Tray palette data from src/feel.js. index.html holds the full tray artist (tray-v1);
+// this painter is only a fallback for an older cached index.html.
+const TRAY_THEMES = {
+  'theme-candy': ['#6b3f1d', '#55301a', '#2f180b', '#1f0d05', '#b98046', '#ffd28a', 0.42, '#4e2c15', '#28140a', '#ffd08c', 'brass', 'wood'],
+  'theme-bubblegum': ['#66321f', '#512619', '#2c130c', '#1d0a07', '#c28070', '#ffb3c2', 0.36, '#4a2418', '#27100c', '#ffa6c2', 'roseBrass', 'wood'],
+  'theme-mint': ['#5c4326', '#49341d', '#281a0c', '#1a1107', '#c2a878', '#b8f0dc', 0.34, '#3d3320', '#1f170c', '#a8f2d6', 'gold', 'wood'],
+  'theme-sunset': ['#70401c', '#5c2f14', '#331608', '#200c04', '#d99a58', '#ffa860', 0.44, '#52301a', '#2a1408', '#ffb26c', 'copper', 'wood'],
+  'theme-midnight': ['#3a2a2a', '#2c1e20', '#150e10', '#0c0708', '#8c7c8c', '#a8b2ff', 0.34, '#2c2026', '#150e13', '#b4b8ff', 'darkBronze', 'wood'],
+  'gold-theme-royal': ['#7d5018', '#5c3810', '#2a1806', '#190c03', '#ffd98a', '#ffe08a', 0.44, '#6e4514', '#2c1806', '#ffe3a0', 'royalGold', 'gilded'],
+  'gold-theme-ruby': ['#6e1422', '#490c17', '#1e0509', '#100204', '#e0707e', '#ff7a86', 0.4, '#5c1424', '#22060b', '#ff8f9c', 'roseBrass', 'ruby'],
+  'gold-theme-emerald': ['#156048', '#0d4233', '#051e17', '#020f0b', '#84e6c0', '#92f2c8', 0.4, '#13523f', '#06201a', '#92f6cc', 'darkBronze', 'jade'],
+};
+const TRAY_METALS = {
+  brass: ['#fff4c4', '#f0c862', '#bb8434', '#6b4316', '#382006'],
+  copper: ['#ffe0c2', '#ee9a5e', '#bc6129', '#74300f', '#371606'],
+  gold: ['#fff8cf', '#ffdc6a', '#e8a622', '#8f530b', '#4c2a04'],
+  licorice: ['#9674aa', '#5c3c6c', '#33203c', '#1b0f22', '#0c0611'],
+  royalGold: ['#fffbe2', '#ffe27a', '#eeb32a', '#9a5d0a', '#4f2c03'],
+  roseBrass: ['#ffe6d8', '#f2ab90', '#c06f58', '#74382a', '#3a1912'],
+  darkBronze: ['#f8d69c', '#c08b4c', '#7a5128', '#3d2610', '#1a0e05'],
+};
+function trayRgb(v) {
+  if (Array.isArray(v)) return v.slice();
+  const m = /^#([0-9a-f]{6})$/i.exec(String(v || '').trim());
+  if (!m) return [128, 128, 128];
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function trayMix(a, b, t) {
+  return [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t));
+}
+function trayDesat(c, amt, k) {
+  const l = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+  return trayMix(c, [l, l, l], amt).map((v) => Math.min(255, Math.round(v * k)));
+}
+function trayRgba(a, al) {
+  return 'rgba(' + a[0] + ',' + a[1] + ',' + a[2] + ',' + Math.max(0, Math.min(1, al)).toFixed(3) + ')';
+}
+function trayPalette(themeKey, finish) {
+  const t = TRAY_THEMES[themeKey] || TRAY_THEMES['theme-candy'];
+  const p = {
+    woodTop: trayRgb(t[0]), woodMid: trayRgb(t[1]), woodBot: trayRgb(t[2]),
+    grainDark: trayRgb(t[3]), grainLight: trayRgb(t[4]), lamp: trayRgb(t[5]), lampA: t[6],
+    innerTop: trayRgb(t[7]), innerBot: trayRgb(t[8]), glow: trayRgb(t[9]), surface: t[11] || 'wood', metal: null,
+  };
+  let metal = t[10] || 'brass';
+  if (finish === 'gilded') {
+    p.surface = 'gilded'; metal = 'royalGold';
+    p.innerTop = trayMix(p.innerTop, trayRgb('#6e4514'), 0.62);
+    p.innerBot = trayMix(p.innerBot, trayRgb('#2c1806'), 0.68);
+    p.lamp = trayMix(p.lamp, trayRgb('#ffe08a'), 0.55);
+    p.lampA = Math.max(p.lampA, 0.44);
+    p.glow = trayMix(p.glow, trayRgb('#ffe3a0'), 0.5);
+  } else if (finish === 'obsidian') {
+    p.surface = 'obsidian'; metal = 'licorice';
+    p.innerTop = trayMix(p.innerTop, trayRgb('#241c2e'), 0.74);
+    p.innerBot = trayMix(p.innerBot, trayRgb('#0a0710'), 0.8);
+    p.woodTop = trayMix(p.woodTop, [0, 0, 0], 0.45);
+    p.woodMid = trayMix(p.woodMid, [0, 0, 0], 0.5);
+    p.woodBot = trayMix(p.woodBot, [0, 0, 0], 0.55);
+    p.grainLight = trayMix(p.grainLight, trayRgb('#9d8bb8'), 0.45);
+    p.grainDark = trayMix(p.grainDark, [0, 0, 0], 0.4);
+    p.lamp = trayMix(p.lamp, trayRgb('#b9a6e0'), 0.5);
+    p.glow = trayMix(p.glow, trayRgb('#cdb8ff'), 0.45);
+  }
+  const m = TRAY_METALS[metal] || TRAY_METALS.brass;
+  p.metal = { hi: trayRgb(m[0]), l: trayRgb(m[1]), m: trayRgb(m[2]), d: trayRgb(m[3]) };
+  return p;
+}
+function paintTrayLocal(ctx, opt) {
+  const o = opt || {}, TAU = Math.PI * 2;
+  const cx = Number(o.cx) || 0, cy = Number(o.cy) || 0, R = Math.max(8, Number(o.r) || 60), sc = R / 109.5;
+  const p = trayPalette(o.theme || 'theme-candy', o.finish || '');
+  const ring = (r, w, style, a0, a1) => { ctx.strokeStyle = style; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(cx, cy, r * sc, a0 == null ? 0 : a0, a1 == null ? TAU : a1); ctx.stroke(); };
+  if (o.shadow !== false) {
+    const sg = ctx.createRadialGradient(cx + R * 0.085, cy + R * 0.105, R * 0.55, cx + R * 0.085, cy + R * 0.105, R * 1.09);
+    sg.addColorStop(0, 'rgba(10,5,2,0.52)'); sg.addColorStop(0.62, 'rgba(10,5,2,0.4)'); sg.addColorStop(0.84, 'rgba(10,5,2,0.2)'); sg.addColorStop(1, 'rgba(10,5,2,0)');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(cx + R * 0.085, cy + R * 0.105, R * 1.07, 0, TAU); ctx.fill();
+  }
+  // Dark lined floor.
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, 100.2 * sc, 0, TAU); ctx.clip();
+  const f = trayDesat(p.innerTop, 0.56, 0.7), s = trayDesat(p.innerBot, 0.56, 0.62);
+  const fl = ctx.createLinearGradient(cx - 64 * sc, cy - 76 * sc, cx + 60 * sc, cy + 94 * sc);
+  fl.addColorStop(0, trayRgba(trayMix(f, p.lamp, 0.1 + 0.08 * p.lampA / 0.42), 1)); fl.addColorStop(0.36, trayRgba(f, 1)); fl.addColorStop(0.74, trayRgba(s, 1)); fl.addColorStop(1, trayRgba(trayMix(s, [0, 0, 0], 0.3), 1));
+  ctx.fillStyle = fl; ctx.fillRect(cx - 102 * sc, cy - 102 * sc, 204 * sc, 204 * sc);
+  const vg = ctx.createRadialGradient(cx - 10 * sc, cy - 12 * sc, 60 * sc, cx, cy, 100.4 * sc);
+  vg.addColorStop(0, 'rgba(6,3,2,0)'); vg.addColorStop(0.64, 'rgba(6,3,2,0.10)'); vg.addColorStop(0.84, 'rgba(5,3,1,0.26)'); vg.addColorStop(0.95, 'rgba(4,2,1,0.44)'); vg.addColorStop(1, 'rgba(3,2,1,0.62)');
+  ctx.fillStyle = vg; ctx.beginPath(); ctx.arc(cx, cy, 100.4 * sc, 0, TAU); ctx.fill();
+  ctx.restore();
+  // Wooden rim and brass inlay.
+  const w1 = trayMix(p.woodTop, p.grainLight, 0.55), w2 = trayMix(p.woodMid, p.woodTop, 0.62), w3 = trayMix(p.woodMid, p.woodBot, 0.16), w4 = trayMix(p.woodBot, p.grainDark, 0.25);
+  const warm = trayMix([255, 248, 236], p.lamp, 0.32);
+  ring(99.6, 3.2 * sc, trayRgba(trayMix(w4, [0, 0, 0], 0.22), 1));
+  ring(103.8, 5.6 * sc, trayRgba(trayMix(w2, w3, 0.5), 1));
+  ring(103.8, Math.max(0.85, 1.5 * sc), trayRgba(p.metal.m, 1));
+  ring(103.05, Math.max(0.4, 0.4 * sc), 'rgba(6,3,2,0.55)'); ring(106.6, Math.max(0.4, 0.4 * sc), 'rgba(6,3,2,0.55)');
+  ring(103.92, Math.max(0.8, 0.72 * sc), trayRgba(p.metal.hi, 0.9), -2.72, -1.38);
+  ring(106.05, Math.max(0.6, 0.7 * sc), trayRgba(warm, 0.6), -2.96, -1.28);
+  // Gold coins near the middle.
+  if (o.coins !== false) {
+    const cr = Math.max(4, 12.5 * sc);
+    for (const [dx, dy, k] of [[-30, 16, 0.94], [22, 24, 1.02], [27, -13, 0.9], [-6, -33, 0.84]]) {
+      const x = cx + dx * sc, y = cy + dy * sc, r = cr * k;
+      const g = ctx.createRadialGradient(x - r * 0.36, y - r * 0.4, r * 0.12, x, y, r * 1.02);
+      g.addColorStop(0, '#fff8cf'); g.addColorStop(0.42, '#ffd257'); g.addColorStop(0.84, '#e09a1e'); g.addColorStop(1, '#9a6414');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(120,72,10,0.82)'; ctx.lineWidth = Math.max(0.8, r * 0.1); ctx.beginPath(); ctx.arc(x, y, r * 0.94, 0, TAU); ctx.stroke();
+    }
+  }
+  // Gummy dot in the centre.
+  if (o.dot !== false) {
+    const r = Math.max(5, 15 * sc);
+    const g = ctx.createRadialGradient(cx - r * 0.34, cy - r * 0.4, r * 0.12, cx, cy, r * 1.02);
+    g.addColorStop(0, '#e8ffc4'); g.addColorStop(0.36, '#a6ff4c'); g.addColorStop(0.78, '#64c822'); g.addColorStop(1, '#2d7a0c');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(34,16,10,0.96)'; ctx.beginPath(); ctx.ellipse(cx - r * 0.34, cy - r * 0.04, r * 0.2, r * 0.28, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(cx + r * 0.34, cy - r * 0.04, r * 0.2, r * 0.28, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(34,16,10,0.9)'; ctx.lineWidth = Math.max(0.7, r * 0.1); ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy + r * 0.14, r * 0.28, 0.3, Math.PI - 0.3); ctx.stroke();
+  }
+}
+
+function trayEquippedRaw() {
+  const raw = readRaw(KEY_EQUIPPED);
+  if (!raw) return {};
+  try {
+    const data = JSON.parse(raw);
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+  } catch (err) { return {}; }
+}
+
+function menuThemeKey() {
+  const root = document.documentElement;
+  const eq = trayEquippedRaw();
+  if (typeof eq.theme === 'string' && TRAY_THEMES[eq.theme]) return eq.theme;
+  const gold = (root && root.getAttribute('data-gold-theme')) || '';
+  if (gold) {
+    const key = gold.indexOf('gold-theme-') === 0 ? gold.slice(10) : gold;
+    if (TRAY_THEMES['gold-theme-' + key]) return 'gold-theme-' + key;
+  }
+  return 'theme-candy';
+}
+
+function menuFinishKey() {
+  const root = document.documentElement;
+  const eq = trayEquippedRaw();
+  const raw = (root && root.getAttribute('data-gold-jar')) || (typeof eq.jar === 'string' ? eq.jar : '');
+  if (raw === 'gilded' || raw === 'gold-jar-gilded') return 'gilded';
+  if (raw === 'obsidian' || raw === 'gold-jar-obsidian') return 'obsidian';
+  return '';
+}
 
 function paintMenuJar() {
-  // index.html holds the same artist as GREED_PAINT_MENU_JAR so the jar shows even
-  // when a phone runs an older cached copy of this file. The body below is a fallback.
-  try {
-    if (typeof window.GREED_PAINT_MENU_JAR === 'function') {
-      window.GREED_PAINT_MENU_JAR();
-      menuJarPainted = (document.documentElement && document.documentElement.getAttribute('data-gold-jar')) || '';
-      return;
-    }
-  } catch (err) { /* use the fallback below */ }
+  // tray-v1 in index.html is the primary painter; older cached pages use the fallback above.
+  if (window.GREED_MENU_ART === 'tray-v1' && typeof window.GREED_PAINT_MENU_JAR === 'function') {
+    try { window.GREED_PAINT_MENU_JAR(); return; } catch (err) { /* use the fallback below */ }
+  }
   const canvas = document.getElementById('menu-jar-canvas');
   if (!canvas || typeof canvas.getContext !== 'function') return;
-  const jarKey = (document.documentElement && document.documentElement.getAttribute('data-gold-jar')) || '';
-  if (menuJarPainted === jarKey) return;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  menuJarPainted = jarKey;
   const W = 176, H = 156;
   const dpr = Math.max(1, Math.min(3, Math.round((window.devicePixelRatio || 1) * 2) / 2));
   const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
   if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  const small = (window.innerHeight || 0) <= 700;
+  canvas.style.width = (small ? 148 : 176) + 'px';
+  canvas.style.height = (small ? 131 : 156) + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  const gilded = jarKey === 'gilded';
-  const obsidian = jarKey === 'obsidian';
-  const pal = obsidian
-    ? { hi: 'rgba(214,198,232,0.42)', mid: 'rgba(86,68,104,0.55)', lo: 'rgba(18,12,26,0.9)', lip: ['#6b4e14', '#c9a03e', '#f0d47a', '#8a6a1c'], inner: ['rgba(58,44,74,0.96)', 'rgba(12,7,18,1)'], floor: ['rgba(120,92,140,0.5)', 'rgba(16,9,22,0)'] }
-    : gilded
-      ? { hi: 'rgba(255,250,226,0.86)', mid: 'rgba(255,214,120,0.46)', lo: 'rgba(190,124,28,0.62)', lip: ['#8a5a16', '#e9b84e', '#fff3c4', '#b07a22'], inner: ['rgba(128,78,22,0.95)', 'rgba(58,30,8,1)'], floor: ['rgba(255,214,110,0.5)', 'rgba(90,50,10,0)'] }
-      : { hi: 'rgba(240,250,244,0.7)', mid: 'rgba(168,204,190,0.3)', lo: 'rgba(98,136,120,0.4)', lip: ['#4a6659', '#8fa99a', '#d8e8de', '#6d8a7b'], inner: ['rgba(104,60,26,0.95)', 'rgba(32,15,6,1)'], floor: ['rgba(255,196,110,0.34)', 'rgba(60,30,10,0)'] };
-  const cx = 88, cy = 84, r = 60;
-
-  // soft ground shadow
-  ctx.save();
-  ctx.translate(cx, 147);
-  ctx.scale(1, 0.16);
-  const sh = ctx.createRadialGradient(0, 0, 2, 0, 0, 58);
-  sh.addColorStop(0, 'rgba(40,20,6,0.5)');
-  sh.addColorStop(0.6, 'rgba(50,26,8,0.22)');
-  sh.addColorStop(1, 'rgba(40,20,6,0)');
-  ctx.fillStyle = sh;
-  ctx.beginPath(); ctx.arc(0, 0, 58, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
-
-  // glass bowl
-  ctx.save();
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
-  let g = ctx.createLinearGradient(30, 22, 146, 144);
-  g.addColorStop(0, pal.hi); g.addColorStop(0.34, pal.mid); g.addColorStop(0.72, pal.lo); g.addColorStop(1, pal.hi);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  // open mouth: dark inside, seen from a little above
-  g = ctx.createLinearGradient(0, 26, 0, 64);
-  g.addColorStop(0, pal.inner[1]); g.addColorStop(0.5, pal.inner[0]); g.addColorStop(1, 'rgba(60,30,10,0)');
-  ctx.fillStyle = g;
-  ctx.beginPath(); ctx.ellipse(cx, 38, 40, 10, 0, 0, Math.PI * 2); ctx.fill();
-  // soft warm floor glow from the lamp
-  const fl = ctx.createRadialGradient(cx - 6, 132, 4, cx, 122, 62);
-  fl.addColorStop(0, pal.floor[0]); fl.addColorStop(1, pal.floor[1]);
-  ctx.fillStyle = fl; ctx.fillRect(0, 0, W, H);
-  // thick glass shading toward the inner wall
-  const vg = ctx.createRadialGradient(cx - 18, cy - 16, r * 0.45, cx - 4, cy - 2, r * 1.06);
-  vg.addColorStop(0, 'rgba(8,5,2,0)');
-  vg.addColorStop(0.62, 'rgba(8,5,2,0.08)');
-  vg.addColorStop(0.86, 'rgba(8,5,2,0.34)');
-  vg.addColorStop(1, 'rgba(6,3,1,0.62)');
-  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
-  // coins resting at the bottom
-  const coin = (x, y, cr) => {
-    ctx.save(); ctx.translate(x, y);
-    ctx.fillStyle = 'rgba(30,14,4,0.4)';
-    ctx.beginPath(); ctx.ellipse(1.2, cr * 0.42, cr * 0.96, cr * 0.5, 0, 0, Math.PI * 2); ctx.fill();
-    const cg = ctx.createRadialGradient(-cr * 0.34, -cr * 0.4, cr * 0.12, 0, 0, cr);
-    cg.addColorStop(0, '#fff8cf'); cg.addColorStop(0.42, '#ffd257'); cg.addColorStop(0.84, '#e09a1e'); cg.addColorStop(1, '#9a6414');
-    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, cr, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,244,190,0.72)'; ctx.lineWidth = Math.max(1, cr * 0.13);
-    ctx.beginPath(); ctx.arc(0, 0, cr * 0.78, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = 'rgba(150,88,18,0.6)';
-    ctx.save(); ctx.translate(0, -cr * 0.06); ctx.rotate(Math.PI / 4); const s = cr * 0.42; ctx.fillRect(-s / 2, -s / 2, s, s); ctx.restore();
-    ctx.restore();
-  };
-  coin(68, 131, 13);
-  coin(96, 133, 11.5);
-  coin(82, 119, 8.5);
-  // glass highlights
-  ctx.lineCap = 'round';
-  const arc = (radius, a0, a1, lw, col) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(cx, cy, radius, a0, a1); ctx.stroke(); };
-  arc(r - 7, -2.55, -1.95, 4.2, 'rgba(255,255,255,0.4)');
-  arc(r - 12, -2.4, -2.05, 2.2, 'rgba(255,255,255,0.22)');
-  arc(r - 4, 0.35, 1.15, 2.6, 'rgba(210,235,225,0.2)');
-  ctx.restore();
-
-  // glass wall outline (thin grey-green glass)
-  const ring = ctx.createLinearGradient(28, 22, 148, 146);
-  ring.addColorStop(0, pal.lip[2]); ring.addColorStop(0.3, pal.lip[1]); ring.addColorStop(0.66, pal.lip[0]); ring.addColorStop(1, pal.lip[1]);
-  ctx.strokeStyle = ring; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = 'rgba(18,26,22,0.34)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, r + 2, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(cx, cy, r - 2.2, -2.62, -1.3); ctx.stroke();
-
-  // open mouth rim: an ellipse lip across the top. No lid.
-  const mg = ctx.createLinearGradient(0, 27, 0, 49);
-  mg.addColorStop(0, pal.inner[1]); mg.addColorStop(1, pal.inner[0]);
-  ctx.fillStyle = mg;
-  ctx.beginPath(); ctx.ellipse(cx, 38, 40.5, 10.5, 0, 0, Math.PI * 2); ctx.fill();
-  const lipG = ctx.createLinearGradient(46, 0, 130, 0);
-  lipG.addColorStop(0, pal.lip[0]); lipG.addColorStop(0.22, pal.lip[1]); lipG.addColorStop(0.42, pal.lip[2]); lipG.addColorStop(0.62, pal.lip[1]); lipG.addColorStop(0.84, pal.lip[0]); lipG.addColorStop(1, pal.lip[1]);
-  ctx.strokeStyle = lipG; ctx.lineWidth = 4.4; ctx.beginPath(); ctx.ellipse(cx, 38, 41, 11, 0, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = 'rgba(16,24,20,0.36)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(cx, 38, 43.6, 12.8, 0, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(cx, 38, 41, 11, 0, -2.7, -1.75); ctx.stroke();
+  paintTrayLocal(ctx, { cx: 85, cy: 73, r: 68, theme: menuThemeKey(), finish: menuFinishKey(), shadow: true, coins: true, dot: true });
 }
 
 /* ------------------------------------------------------------------ shop UI */
@@ -541,85 +590,25 @@ function sparkle(ctx, x, y, r, color) {
   ctx.fill();
 }
 
-// Jar finish thumbnail: the same open jar as the menu art. No lid.
-function drawJarPreview(canvas, item) {
+// Tray finish thumbnail: the same open, top-down coin tray as the menu art, seen
+// with the current theme so the card shows how the finish looks in the menu.
+function drawTrayPreview(canvas, item) {
   const ctx = canvas.getContext ? canvas.getContext('2d') : null;
   if (!ctx) return;
-  const obsidian = item.jarKey === 'obsidian';
-  const cx = 64, cy = 68, r = 42;
-  const lip = obsidian ? ['#f0d47a', '#c9a03e', '#6b4e14'] : ['#fff3c4', '#e9b84e', '#8a5a16'];
-  ctx.save();
-  // ground shadow
-  ctx.fillStyle = 'rgba(60,30,10,0.28)';
-  ctx.beginPath(); ctx.ellipse(cx, 116, 38, 6, 0, 0, Math.PI * 2); ctx.fill();
-  // glass bowl
-  ctx.save();
-  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
-  const body = ctx.createLinearGradient(22, 18, 108, 114);
-  if (obsidian) {
-    body.addColorStop(0, 'rgba(150,132,170,0.7)');
-    body.addColorStop(0.45, 'rgba(58,46,70,0.9)');
-    body.addColorStop(1, 'rgba(14,10,20,0.96)');
-  } else {
-    body.addColorStop(0, 'rgba(255,250,226,0.95)');
-    body.addColorStop(0.45, 'rgba(255,214,110,0.72)');
-    body.addColorStop(1, 'rgba(226,158,40,0.78)');
+  const finish = item.jarKey === 'obsidian' ? 'obsidian' : 'gilded';
+  const look = typeof window.GREED_MENU_LOOK === 'function' ? window.GREED_MENU_LOOK() : null;
+  const theme = (look && look.theme) || menuThemeKey();
+  if (window.GREED_MENU_ART === 'tray-v1' && typeof window.GREED_DRAW_TRAY === 'function') {
+    try {
+      window.GREED_DRAW_TRAY(ctx, { cx: 62, cy: 60, r: 50, theme, finish, shadow: true, coins: true, dot: true });
+      return;
+    } catch (err) { /* use the fallback below */ }
   }
-  ctx.fillStyle = body; ctx.fillRect(0, 0, 128, 128);
-  // open mouth interior, seen from a little above
-  let g = ctx.createLinearGradient(0, 20, 0, 48);
-  g.addColorStop(0, obsidian ? 'rgba(14,9,20,0.98)' : 'rgba(58,30,8,0.96)');
-  g.addColorStop(0.6, obsidian ? 'rgba(58,44,74,0.9)' : 'rgba(128,78,22,0.9)');
-  g.addColorStop(1, obsidian ? 'rgba(58,44,74,0)' : 'rgba(128,78,22,0)');
-  ctx.fillStyle = g;
-  ctx.beginPath(); ctx.ellipse(cx, 32, 28, 7.5, 0, 0, Math.PI * 2); ctx.fill();
-  // thick glass shading toward the inner wall
-  const vg = ctx.createRadialGradient(cx - 12, cy - 10, r * 0.45, cx - 3, cy - 2, r * 1.06);
-  vg.addColorStop(0, 'rgba(8,5,2,0)');
-  vg.addColorStop(0.7, 'rgba(8,5,2,0.1)');
-  vg.addColorStop(1, 'rgba(6,3,1,0.55)');
-  ctx.fillStyle = vg; ctx.fillRect(0, 0, 128, 128);
-  // coins resting at the bottom
-  const coin = (x, y, cr) => {
-    ctx.save(); ctx.translate(x, y);
-    ctx.fillStyle = 'rgba(30,14,4,0.38)';
-    ctx.beginPath(); ctx.ellipse(1, cr * 0.4, cr * 0.95, cr * 0.5, 0, 0, Math.PI * 2); ctx.fill();
-    const cg = ctx.createRadialGradient(-cr * 0.34, -cr * 0.4, cr * 0.12, 0, 0, cr);
-    cg.addColorStop(0, '#fff8cf'); cg.addColorStop(0.42, '#ffd257'); cg.addColorStop(0.84, '#e09a1e'); cg.addColorStop(1, '#9a6414');
-    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, cr, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,244,190,0.72)'; ctx.lineWidth = Math.max(1, cr * 0.13);
-    ctx.beginPath(); ctx.arc(0, 0, cr * 0.78, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = 'rgba(150,88,18,0.6)';
-    ctx.save(); ctx.translate(0, -cr * 0.06); ctx.rotate(Math.PI / 4); const s = cr * 0.42; ctx.fillRect(-s / 2, -s / 2, s, s); ctx.restore();
-    ctx.restore();
-  };
-  coin(50, 94, 9.5);
-  coin(70, 96, 8.5);
-  coin(60, 86, 6);
-  // glass highlight
-  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.arc(cx, cy, r - 6, -2.55, -1.95); ctx.stroke();
-  ctx.restore();
-  // glass wall ring
-  const rg = ctx.createLinearGradient(22, 26, 106, 110);
-  rg.addColorStop(0, lip[0]); rg.addColorStop(0.35, lip[1]); rg.addColorStop(0.7, lip[2]); rg.addColorStop(1, lip[1]);
-  ctx.strokeStyle = rg; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = 'rgba(18,26,22,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, r + 1.5, 0, Math.PI * 2); ctx.stroke();
-  // open mouth lip: an ellipse across the top. No lid.
-  const mg = ctx.createLinearGradient(0, 23, 0, 41);
-  mg.addColorStop(0, obsidian ? 'rgba(14,9,20,0.98)' : 'rgba(58,30,8,0.96)');
-  mg.addColorStop(1, obsidian ? 'rgba(58,44,74,0.92)' : 'rgba(128,78,22,0.92)');
-  ctx.fillStyle = mg;
-  ctx.beginPath(); ctx.ellipse(cx, 32, 29, 8, 0, 0, Math.PI * 2); ctx.fill();
-  const lipG = ctx.createLinearGradient(35, 0, 93, 0);
-  lipG.addColorStop(0, lip[2]); lipG.addColorStop(0.3, lip[1]); lipG.addColorStop(0.5, lip[0]); lipG.addColorStop(0.7, lip[1]); lipG.addColorStop(1, lip[2]);
-  ctx.strokeStyle = lipG; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.ellipse(cx, 32, 29.5, 8.2, 0, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = 'rgba(16,24,20,0.34)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(cx, 32, 31.4, 9.5, 0, 0, Math.PI * 2); ctx.stroke();
-  ctx.restore();
+  paintTrayLocal(ctx, { cx: 62, cy: 60, r: 50, theme, finish, shadow: true, coins: true, dot: true });
 }
 
 function paintPreview(canvas, item) {
-  if (item.category === 'jar') drawJarPreview(canvas, item);
+  if (item.category === 'jar') drawTrayPreview(canvas, item);
   else drawPreview(canvas, item);
   const ctx = canvas.getContext ? canvas.getContext('2d') : null;
   if (!ctx) return;
@@ -957,10 +946,10 @@ if (el.shopGrid) {
             changed = true;
           }
         }
-        if (changed) {
-          writeEquippedRaw(eq);
-          applyLook();
-        }
+        if (changed) writeEquippedRaw(eq);
+        // Always sync once: a standard theme equip must clear the old gold theme
+        // attribute and repaint the menu tray in the new theme.
+        applyLook();
         syncGoldSnapshot();
         if (screenName() === 'coinshop') renderCoinShop();
       }, 0);
@@ -982,6 +971,17 @@ if (el.shopGrid) {
 }
 
 /* ------------------------------------------------------------------ boot */
+
+// Repaint the menu tray when the menu shows again (a standard theme may have changed
+// in the gummy shop) or when another tab changes the saved look.
+try {
+  window.addEventListener('greed-screen', (e) => {
+    if (e && e.detail && e.detail.name === 'menu') paintMenuJar();
+  });
+  window.addEventListener('storage', (e) => {
+    if (!e || !e.key || e.key === KEY_EQUIPPED || e.key === KEY_GOLD_OWNED) paintMenuJar();
+  });
+} catch (err) { /* no window */ }
 
 installGoldLookup();
 syncGoldSnapshot();
