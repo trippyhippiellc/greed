@@ -68,7 +68,7 @@ export const PREMIUM_ITEMS = [
     texture: { finish: 'soapy', gloss: 0.92, chew: 0.2, grain: 0.1 } },
 
   // ---- premium jar finishes (slot: jar, menu jar only)
-  { id: 'gold-jar-gilded', category: 'jar', name: 'Gilded Jar', desc: 'A gold-rimmed glass jar with a bright gilded lid. Coin Shop only.', gold: 50, shape: null, jarKey: 'gilded',
+  { id: 'gold-jar-gilded', category: 'jar', name: 'Gilded Jar', desc: 'An open glass jar with warm gilded glass and a gold lip. Coin Shop only.', gold: 50, shape: null, jarKey: 'gilded',
     colors: { main: '#ffd76a', light: '#fff6d8', dark: '#8f5a16', glow: '#ffe89e' }, flavor: 'honey gold',
     texture: { finish: 'gilded', gloss: 0.85, chew: 0, grain: 0.3 } },
   { id: 'gold-jar-obsidian', category: 'jar', name: 'Obsidian Jar', desc: 'Smoked black glass with a gold leaf rim. Coin Shop only.', gold: 50, shape: null, jarKey: 'obsidian',
@@ -353,6 +353,7 @@ function applyDomLook(eq) {
   const jar = getGoldItem(eq.jar);
   if (jar && jar.jarKey) root.setAttribute('data-gold-jar', jar.jarKey);
   else root.removeAttribute('data-gold-jar');
+  paintMenuJar();
 }
 
 // Push the equipped look into the game and the page at once.
@@ -387,6 +388,115 @@ function installGoldLookup() {
       return get.call(this, key);
     };
   } catch (err) { /* lookup stays standard */ }
+}
+
+/* ------------------------------------------------------------------ menu jar art */
+
+// The menu jar is a small canvas drawn to match the in-game jar: a round glass
+// bowl with an open mouth and a thin grey-green glass lip. No lid, no bar.
+// The coins rest on the bottom inside the glass. The jar finish (Coin Shop)
+// changes the glass tint through the data-gold-jar attribute on <html>.
+let menuJarPainted = null;
+
+function paintMenuJar() {
+  const canvas = document.getElementById('menu-jar-canvas');
+  if (!canvas || typeof canvas.getContext !== 'function') return;
+  const jarKey = (document.documentElement && document.documentElement.getAttribute('data-gold-jar')) || '';
+  if (menuJarPainted === jarKey) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  menuJarPainted = jarKey;
+  const W = 176, H = 156;
+  const dpr = Math.max(1, Math.min(3, Math.round((window.devicePixelRatio || 1) * 2) / 2));
+  const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const gilded = jarKey === 'gilded';
+  const obsidian = jarKey === 'obsidian';
+  const pal = obsidian
+    ? { hi: 'rgba(214,198,232,0.42)', mid: 'rgba(86,68,104,0.55)', lo: 'rgba(18,12,26,0.9)', lip: ['#6b4e14', '#c9a03e', '#f0d47a', '#8a6a1c'], inner: ['rgba(58,44,74,0.96)', 'rgba(12,7,18,1)'], floor: ['rgba(120,92,140,0.5)', 'rgba(16,9,22,0)'] }
+    : gilded
+      ? { hi: 'rgba(255,250,226,0.86)', mid: 'rgba(255,214,120,0.46)', lo: 'rgba(190,124,28,0.62)', lip: ['#8a5a16', '#e9b84e', '#fff3c4', '#b07a22'], inner: ['rgba(128,78,22,0.95)', 'rgba(58,30,8,1)'], floor: ['rgba(255,214,110,0.5)', 'rgba(90,50,10,0)'] }
+      : { hi: 'rgba(240,250,244,0.7)', mid: 'rgba(168,204,190,0.3)', lo: 'rgba(98,136,120,0.4)', lip: ['#4a6659', '#8fa99a', '#d8e8de', '#6d8a7b'], inner: ['rgba(104,60,26,0.95)', 'rgba(32,15,6,1)'], floor: ['rgba(255,196,110,0.34)', 'rgba(60,30,10,0)'] };
+  const cx = 88, cy = 84, r = 60;
+
+  // soft ground shadow
+  ctx.save();
+  ctx.translate(cx, 147);
+  ctx.scale(1, 0.16);
+  const sh = ctx.createRadialGradient(0, 0, 2, 0, 0, 58);
+  sh.addColorStop(0, 'rgba(40,20,6,0.5)');
+  sh.addColorStop(0.6, 'rgba(50,26,8,0.22)');
+  sh.addColorStop(1, 'rgba(40,20,6,0)');
+  ctx.fillStyle = sh;
+  ctx.beginPath(); ctx.arc(0, 0, 58, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // glass bowl
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+  let g = ctx.createLinearGradient(30, 22, 146, 144);
+  g.addColorStop(0, pal.hi); g.addColorStop(0.34, pal.mid); g.addColorStop(0.72, pal.lo); g.addColorStop(1, pal.hi);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // open mouth: dark inside, seen from a little above
+  g = ctx.createLinearGradient(0, 26, 0, 64);
+  g.addColorStop(0, pal.inner[1]); g.addColorStop(0.5, pal.inner[0]); g.addColorStop(1, 'rgba(60,30,10,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(cx, 38, 40, 10, 0, 0, Math.PI * 2); ctx.fill();
+  // soft warm floor glow from the lamp
+  const fl = ctx.createRadialGradient(cx - 6, 132, 4, cx, 122, 62);
+  fl.addColorStop(0, pal.floor[0]); fl.addColorStop(1, pal.floor[1]);
+  ctx.fillStyle = fl; ctx.fillRect(0, 0, W, H);
+  // thick glass shading toward the inner wall
+  const vg = ctx.createRadialGradient(cx - 18, cy - 16, r * 0.45, cx - 4, cy - 2, r * 1.06);
+  vg.addColorStop(0, 'rgba(8,5,2,0)');
+  vg.addColorStop(0.62, 'rgba(8,5,2,0.08)');
+  vg.addColorStop(0.86, 'rgba(8,5,2,0.34)');
+  vg.addColorStop(1, 'rgba(6,3,1,0.62)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  // coins resting at the bottom
+  const coin = (x, y, cr) => {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(30,14,4,0.4)';
+    ctx.beginPath(); ctx.ellipse(1.2, cr * 0.42, cr * 0.96, cr * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+    const cg = ctx.createRadialGradient(-cr * 0.34, -cr * 0.4, cr * 0.12, 0, 0, cr);
+    cg.addColorStop(0, '#fff8cf'); cg.addColorStop(0.42, '#ffd257'); cg.addColorStop(0.84, '#e09a1e'); cg.addColorStop(1, '#9a6414');
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, cr, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,244,190,0.72)'; ctx.lineWidth = Math.max(1, cr * 0.13);
+    ctx.beginPath(); ctx.arc(0, 0, cr * 0.78, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(150,88,18,0.6)';
+    ctx.save(); ctx.translate(0, -cr * 0.06); ctx.rotate(Math.PI / 4); const s = cr * 0.42; ctx.fillRect(-s / 2, -s / 2, s, s); ctx.restore();
+    ctx.restore();
+  };
+  coin(68, 131, 13);
+  coin(96, 133, 11.5);
+  coin(82, 119, 8.5);
+  // glass highlights
+  ctx.lineCap = 'round';
+  const arc = (radius, a0, a1, lw, col) => { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(cx, cy, radius, a0, a1); ctx.stroke(); };
+  arc(r - 7, -2.55, -1.95, 4.2, 'rgba(255,255,255,0.4)');
+  arc(r - 12, -2.4, -2.05, 2.2, 'rgba(255,255,255,0.22)');
+  arc(r - 4, 0.35, 1.15, 2.6, 'rgba(210,235,225,0.2)');
+  ctx.restore();
+
+  // glass wall outline (thin grey-green glass)
+  const ring = ctx.createLinearGradient(28, 22, 148, 146);
+  ring.addColorStop(0, pal.lip[2]); ring.addColorStop(0.3, pal.lip[1]); ring.addColorStop(0.66, pal.lip[0]); ring.addColorStop(1, pal.lip[1]);
+  ctx.strokeStyle = ring; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(18,26,22,0.34)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, r + 2, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(cx, cy, r - 2.2, -2.62, -1.3); ctx.stroke();
+
+  // open mouth rim: an ellipse lip across the top. No lid.
+  const mg = ctx.createLinearGradient(0, 27, 0, 49);
+  mg.addColorStop(0, pal.inner[1]); mg.addColorStop(1, pal.inner[0]);
+  ctx.fillStyle = mg;
+  ctx.beginPath(); ctx.ellipse(cx, 38, 40.5, 10.5, 0, 0, Math.PI * 2); ctx.fill();
+  const lipG = ctx.createLinearGradient(46, 0, 130, 0);
+  lipG.addColorStop(0, pal.lip[0]); lipG.addColorStop(0.22, pal.lip[1]); lipG.addColorStop(0.42, pal.lip[2]); lipG.addColorStop(0.62, pal.lip[1]); lipG.addColorStop(0.84, pal.lip[0]); lipG.addColorStop(1, pal.lip[1]);
+  ctx.strokeStyle = lipG; ctx.lineWidth = 4.4; ctx.beginPath(); ctx.ellipse(cx, 38, 41, 11, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(16,24,20,0.36)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(cx, 38, 43.6, 12.8, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(cx, 38, 41, 11, 0, -2.7, -1.75); ctx.stroke();
 }
 
 /* ------------------------------------------------------------------ shop UI */
