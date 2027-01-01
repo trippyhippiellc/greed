@@ -774,7 +774,110 @@ function paintCrownCoin(look) {
   // milled rim beads
   for (let k = 0; k < 28; k++) {
 
-/*R14F07*/
+    const a = k * TAU / 28 + 0.08, lx = cx + Math.cos(a) * R * 0.87, ly = cy + Math.sin(a) * R * 0.87;
+    c.fillStyle = k % 2 ? rgba(mulc(d, 0.8), 0.3) : 'rgba(255,246,204,0.36)';
+    c.beginPath(); c.arc(lx, ly, 1.05, 0, TAU); c.fill();
+  }
+  // raised rim ring with a lit upper-left and shaded lower-right
+  c.lineWidth = 2.6; c.strokeStyle = rgba(deep, 0.55); c.beginPath(); c.arc(cx, cy, R * 0.93, 0, TAU); c.stroke();
+  c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,244,192,0.64)'; c.beginPath(); c.arc(cx, cy, R * 0.92, -2.72, -0.6); c.stroke();
+  // sunken face field
+  g = c.createRadialGradient(cx - 13, cy - 15, 2, cx, cy, R * 0.8);
+  g.addColorStop(0, 'rgba(255,240,176,0.97)'); g.addColorStop(0.36, 'rgba(255,200,74,0.95)'); g.addColorStop(0.72, rgba(mixc(amber, d, 0.28), 0.95)); g.addColorStop(1, rgba(deep, 0.97));
+  c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R * 0.8, 0, TAU); c.fill();
+  c.lineWidth = 2.0; c.strokeStyle = rgba(mulc(d, 0.7), 0.7); c.beginPath(); c.arc(cx, cy, R * 0.8, 0, TAU); c.stroke();
+  c.lineWidth = 1.2; c.strokeStyle = 'rgba(255,248,206,0.5)'; c.beginPath(); c.arc(cx, cy, R * 0.74, 0, TAU); c.stroke();
+  // embossed crown: dark shadow copy down-right, raised gold face, light top-left edges
+  const crownPath = (ox, oy) => {
+    c.beginPath();
+    c.moveTo(cx - 19 + ox, cy + 10 + oy);
+    c.lineTo(cx - 21 + ox, cy - 9 + oy);
+    c.lineTo(cx - 10 + ox, cy - 1 + oy);
+    c.lineTo(cx + ox, cy - 19 + oy);
+    c.lineTo(cx + 10 + ox, cy - 1 + oy);
+    c.lineTo(cx + 21 + ox, cy - 9 + oy);
+    c.lineTo(cx + 19 + ox, cy + 10 + oy);
+    c.closePath();
+    c.moveTo(cx - 18 + ox, cy + 12 + oy);
+    c.lineTo(cx + 18 + ox, cy + 12 + oy);
+    c.lineTo(cx + 16 + ox, cy + 21 + oy);
+    c.lineTo(cx - 16 + ox, cy + 21 + oy);
+    c.closePath();
+    for (let k = -1; k <= 1; k++) {
+      const bx = cx + k * 21 + ox, by = cy + (k === 0 ? -21 : -11) + oy;
+      c.moveTo(bx + 3.4, by); c.arc(bx, by, 3.4, 0, TAU);
+    }
+  };
+  c.save(); c.translate(cx, cy + 3); c.scale(1.16, 1.16); c.translate(-cx, -(cy + 3));
+  crownPath(1.8, 2.2); c.fillStyle = rgba(mulc(d, 0.5), 0.88); c.fill();
+  crownPath(0, 0);
+  g = c.createLinearGradient(cx - 20, cy - 22, cx + 20, cy + 22);
+  g.addColorStop(0, '#fffef4'); g.addColorStop(0.34, '#fff0a2'); g.addColorStop(0.68, '#ffd052'); g.addColorStop(1, '#f09820');
+  c.fillStyle = g; c.fill();
+  c.strokeStyle = 'rgba(122,60,8,0.72)'; c.lineWidth = 1.5; c.lineJoin = 'round'; c.stroke();
+  c.restore();
+  c.lineCap = 'round';
+  c.strokeStyle = 'rgba(255,253,236,0.84)'; c.lineWidth = 1.5;
+  c.beginPath();
+  c.moveTo(cx - 19.4, cy + 8); c.lineTo(cx - 20.6, cy - 6.6);
+  c.moveTo(cx - 17.5, cy - 2.6); c.lineTo(cx - 9.6, cy - 5.6);
+  c.moveTo(cx - 3.4, cy - 14); c.lineTo(cx, cy - 18.2);
+  c.stroke();
+  c.strokeStyle = rgba(mulc(d, 0.6), 0.7); c.lineWidth = 1.4;
+  c.beginPath(); c.moveTo(cx + 20.2, cy - 6.6); c.lineTo(cx + 18.8, cy + 10.2); c.lineTo(cx + 15.8, cy + 20.4); c.stroke();
+  for (const j of [[-10, 4.4], [0, 1.4], [10, 4.4]]) {
+    c.fillStyle = rgba(mulc(d, 0.56), 0.78); c.beginPath(); c.arc(cx + j[0], cy + j[1], 2.1, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(255,251,220,0.94)'; c.beginPath(); c.arc(cx + j[0] - 0.6, cy + j[1] - 0.7, 0.95, 0, TAU); c.fill();
+  }
+  // glossy sheen, crisp specular glint and a small lower-right reflection
+  c.fillStyle = 'rgba(255,255,255,0.86)';
+  c.save(); c.translate(cx - 24, cy - 27); c.rotate(-0.62); c.scale(1, 0.42); c.beginPath(); c.arc(0, 0, 17, 0, TAU); c.fill(); c.restore();
+  c.fillStyle = 'rgba(255,255,255,0.97)';
+  c.beginPath(); c.ellipse(cx - 25, cy - 26, 5.2, 2.5, -0.62, 0, TAU); c.fill();
+  c.lineCap = 'round'; c.lineWidth = 2.6; c.strokeStyle = 'rgba(255,255,255,0.58)';
+  c.beginPath(); c.arc(cx, cy, R * 0.87, -2.68, -2.02); c.stroke();
+  c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,246,200,0.5)';
+  c.beginPath(); c.arc(cx, cy, R * 0.86, -1.9, -1.6); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.74)'; c.beginPath(); c.arc(cx - 17, cy - 33, 2.3, 0, TAU); c.fill();
+  c.fillStyle = 'rgba(255,230,150,0.5)'; c.beginPath(); c.arc(cx + 30, cy + 26, 2.6, 0, TAU); c.fill();
+  grainOverlay(c, 0, 0, 128, 128, 0.32);
+  return s;
+}
+
+// Cosmetic coin shapes (lemon, wrapped, sprinkles, cherry). Painted gummy candy in the item colours.
+function paintCandyCoin(kind, look) {
+  const s = makeCanvas(256, 256);
+  if (!s) return null;
+  const o = s.cx;
+  o.scale(2, 2);
+  o.save();
+  o.translate(64, 64); o.scale(50 / 44, 50 / 44); o.translate(-64, -64);
+  const m = look.m, l = look.l, d = look.d;
+  const white = (x, y, r, al) => { o.fillStyle = 'rgba(255,255,255,' + al + ')'; o.beginPath(); o.arc(x, y, r, 0, TAU); o.fill(); };
+  const ell = (x, y, r, al, rot) => { o.save(); o.translate(x, y); if (rot) o.rotate(rot); o.scale(1, al / r); o.beginPath(); o.arc(0, 0, r, 0, TAU); o.fill(); o.restore(); };
+  const rad = (x, y, a) => {
+    const g = o.createRadialGradient(x, y, 3, 64, 68, a);
+    g.addColorStop(0, rgba(whitec(l, 0.8), 1)); g.addColorStop(0.17, rgba(l, 1)); g.addColorStop(0.46, rgba(m, 1)); g.addColorStop(0.84, rgba(mulc(m, 0.9), 1)); g.addColorStop(1, rgba(d, 1));
+    return g;
+  };
+  const edge = () => rgba(mixc(d, m, 0.18), 0.95);
+  const cast = (cx, cy, rd) => {
+    const g = o.createRadialGradient(cx + 2, cy + 2.4, rd * 0.2, cx + 3.2, cy + 3.8, rd * 1.12);
+    g.addColorStop(0, 'rgba(10,5,2,0.44)'); g.addColorStop(0.62, 'rgba(10,5,2,0.2)'); g.addColorStop(1, 'rgba(10,5,2,0)');
+    o.fillStyle = g; o.beginPath(); o.arc(cx + 3.2, cy + 3.8, rd * 1.12, 0, TAU); o.fill();
+  };
+  if (kind === 1) {
+    // candied lemon slice
+    cast(64, 64, 46);
+    o.fillStyle = rad(50, 48, 56); o.beginPath(); o.arc(64, 64, 42, 0, TAU); o.fill();
+    o.lineWidth = 4.2; o.strokeStyle = edge(); o.beginPath(); o.arc(64, 64, 42, 0, TAU); o.stroke();
+    o.lineWidth = 2.0; o.strokeStyle = rgba(whitec(l, 0.5), 0.6); o.beginPath(); o.arc(64, 64, 39.4, -2.5, -1.6); o.stroke();
+    o.lineWidth = 4.6; o.strokeStyle = rgba(whitec(l, 0.6), 1); o.beginPath(); o.arc(64, 64, 32, 0, TAU); o.stroke();
+    o.strokeStyle = rgba(whitec(l, 0.15), 1); o.lineWidth = 3;
+    for (let t = 0; t < 8; t++) {
+      const e = t * Math.PI / 4 + 0.2;
+      o.beginPath(); o.moveTo(64 + 8 * Math.cos(e), 64 + 8 * Math.sin(e)); o.lineTo(64 + 28 * Math.cos(e), 64 + 28 * Math.sin(e)); o.stroke();
+    }
 
     o.fillStyle = 'rgba(255,255,255,0.93)'; ell(46, 38, 13.5, 6.6, -0.6);
     white(64, 64, 5.8, 0.85); white(82, 82, 3.6, 0.5);
