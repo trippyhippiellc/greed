@@ -460,6 +460,7 @@ export function equip(id) {
   const eq = getEquipped();
   eq[cat] = itemId;
 
+
   writeRaw(KEY_EQUIPPED, JSON.stringify(eq));
   return { ok: true, equipped: eq };
 }
@@ -867,6 +868,7 @@ export async function copyText(text) {
       area.focus();
       area.select();
 
+
       area.setSelectionRange(0, value.length);
     } catch (_) {
       // Selection helpers are best effort.
@@ -1141,6 +1143,3 @@ export async function goldRestore(options) {
   const pid = cleanPlayerId(data.playerId) || playerId;
   return { ok: true, playerId: pid, gold, purchases, record: typeof data.record === 'string' ? data.record : null };
 }
-
-var R10BD03 = 0;
-R10BD03
