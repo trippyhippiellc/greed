@@ -1,350 +1,835 @@
-/* GREED shell-only layout guards and small fixes. The gummy look lives in styles.css (Agent 3). */
-.achievement-body .achievement-reward { align-self: flex-start; margin-top: 4px; }
-.screen--achievements .achievements-title { margin-top: 0; }
+/* GREED shell round 13: painted candlelit walnut, carved brass and gummy-gold.
+   This file loads after styles.css (owned by the in-game art rebuild) and only
+   restyles the shell: menu, HUD, buttons, panels, shop and tray cards. */
 
-/* Shop tabs wrap to a second row so every category is visible and one-thumb reachable at 390 wide. */
-.shop-tabs { flex-wrap: wrap; overflow-x: visible; row-gap: 8px; }
+:root {
+  --sh-wood-deep: #1b0c05;
+  --sh-wood-dark: #2c1409;
+  --sh-wood: #472512;
+  --sh-wood-warm: #6a3b1c;
+  --sh-brass-dark: #5c3a12;
+  --sh-brass: #b57f36;
+  --sh-brass-light: #e8bd68;
+  --sh-brass-hi: #fff1c2;
+  --sh-gold: #f7c85c;
+  --sh-gold-hi: #fff6cf;
+  --sh-cream: #fff3db;
+  --sh-tan: #ecd0a4;
+  --sh-tan-dim: #c8a678;
+  --sh-ink: #3a1c06;
+  --sh-danger: #ff6a4d;
+}
 
-/* Category chip in the corner of each shop card preview. */
-.shop-preview .shop-cat {
-  position: absolute;
-  top: 7px;
-  left: 7px;
-  z-index: 1;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 10.5px;
+html, body { background: #1b0c05; color: var(--sh-cream); }
+[hidden] { display: none !important; }
+
+/* Dark walnut table: candle light from the upper right, long plank seams, soft grain bands. */
+.app {
+  background:
+    radial-gradient(ellipse 48% 30% at 86% 3%, rgba(255, 182, 88, 0.46) 0%, rgba(255, 160, 70, 0.18) 36%, rgba(255, 150, 60, 0) 70%),
+    radial-gradient(ellipse 38% 26% at 6% 0%, rgba(255, 214, 150, 0.16), rgba(255, 214, 150, 0) 70%),
+    radial-gradient(ellipse 120% 62% at 50% 112%, rgba(0, 0, 0, 0.76), rgba(0, 0, 0, 0) 62%),
+    repeating-linear-gradient(179deg, rgba(0, 0, 0, 0) 0 122px, rgba(10, 5, 2, 0.74) 122px 125px, rgba(255, 210, 152, 0.17) 125px 126.6px, rgba(0, 0, 0, 0) 126.6px 130px),
+    repeating-linear-gradient(90.8deg, rgba(0, 0, 0, 0) 0 194px, rgba(10, 5, 2, 0.52) 194px 196px, rgba(255, 210, 152, 0.1) 196px 197.4px, rgba(0, 0, 0, 0) 197.4px 198px),
+    repeating-linear-gradient(0.7deg, rgba(255, 222, 176, 0.05) 0 2px, rgba(0, 0, 0, 0) 2px 27px, rgba(12, 6, 2, 0.11) 27px 29px, rgba(0, 0, 0, 0) 29px 63px),
+    repeating-linear-gradient(179.4deg, rgba(12, 6, 2, 0.13) 0 1px, rgba(0, 0, 0, 0) 1px 12px, rgba(255, 214, 160, 0.04) 12px 13px, rgba(0, 0, 0, 0) 13px 39px),
+    linear-gradient(166deg, #55301a 0%, #3e2010 34%, #291308 68%, #170a05 100%);
+  background-size: auto;
+}
+.stage { background: linear-gradient(180deg, #4b2812 0%, #30170a 46%, #160a04 100%); }
+.screen--menu, .screen--shop, .screen--coin-shop, .screen--achievements, .screen--end {
+  background: radial-gradient(ellipse 46% 30% at 84% 3%, rgba(255, 190, 96, 0.15), rgba(255, 190, 96, 0) 68%);
+  background-size: auto;
+}
+
+/* Shared gold heading face. */
+.screen .shop-title, .screen .achievements-title, .screen .end-title, #screen-menu .menu-title {
+  font-family: "Copperplate", "Copperplate Gothic Bold", "Baskerville", "Palatino Linotype", Georgia, serif;
   font-weight: 900;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--cream);
-  background: rgba(24, 9, 20, 0.72);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 236, 226, 0.22);
-  pointer-events: none;
+  background: linear-gradient(180deg, #fffbe2 0%, #ffecad 18%, #ffd36a 40%, #e9a534 62%, #b9721c 82%, #7c450d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 #4a270c) drop-shadow(0 4px 5px rgba(4, 2, 1, 0.58));
 }
 
-/* Round 6/8: simpler HUD while playing. No labels. One calm dark chip holds score, pot
-   and tier so all three numbers read at a glance on the light wood and stay together
-   on wide screens where they used to float far apart. */
-.hud-top {
+/* ===== Menu hero ===== */
+#screen-menu {
+  padding: calc(var(--safe-top) + 10px) calc(var(--safe-right) + 14px) calc(var(--safe-bottom) + 14px) calc(var(--safe-left) + 14px);
+}
+#screen-menu .menu {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(8px, 2.8vw, 20px);
-  width: fit-content;
-  max-width: 100%;
-  padding: 5px 15px 6px;
-  border-radius: 999px;
-  background: rgba(42, 24, 12, 0.8);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 214, 150, 0.34), 0 4px 12px rgba(60, 32, 12, 0.22);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
-.hud-top .hud-score {
-  font-size: clamp(38px, 12vw, 54px);
-  color: #fff6e4;
-  text-shadow: 0 1px 1px rgba(16, 8, 2, 0.4);
-}
-.hud-top .hud-pot {
-  padding: 0;
-  font-size: clamp(28px, 8.4vw, 42px);
-  color: #ffd978;
+  gap: 11px;
+  width: 100%;
+  max-width: 430px;
+  margin: auto;
+  padding: 4px;
+  border-radius: 0;
   background: none;
   box-shadow: none;
-  text-shadow: 0 1px 1px rgba(16, 8, 2, 0.4);
-}
-.hud-top .hud-tier {
-  padding: 0;
-  font-size: clamp(24px, 7.2vw, 36px);
-  color: #fff6e4;
-  background: none;
-  box-shadow: none;
-  text-shadow: 0 1px 1px rgba(16, 8, 2, 0.4);
-}
-
-/* Round 6: one plain start line under the arena before the first tap. */
-#ready-overlay { justify-content: flex-end; padding-left: 10px; padding-right: 10px; padding-bottom: calc(var(--safe-bottom) + 150px); }
-.ready-line {
-  margin: 0;
-  padding: 7px 14px;
-  max-width: 100%;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(56, 22, 48, 0.92), rgba(32, 11, 28, 0.92));
-  box-shadow: var(--shadow), inset 0 0 0 1.5px rgba(255, 236, 226, 0.2);
-  font-size: 13.5px;
-  font-weight: 800;
-  line-height: 1.3;
-  color: var(--cream);
   text-align: center;
 }
-@media (orientation: landscape) {
-  #ready-overlay { padding-bottom: calc(var(--safe-bottom) + 6px); }
+#screen-menu .menu-title {
+  position: relative;
+  margin: 0;
+  padding: 0 0 8px;
+  font-size: clamp(56px, 18.5vw, 94px);
+  line-height: 0.88;
+  letter-spacing: 0.075em;
+  text-indent: 0.075em;
+  filter: drop-shadow(0 2px 0 #7a4514) drop-shadow(0 4px 0 #3c1d07) drop-shadow(0 9px 10px rgba(5, 2, 1, 0.62)) drop-shadow(0 0 20px rgba(255, 180, 84, 0.32));
 }
-
-/* ===== Round 7: menu around the coin tray ===== */
-
-.screen--menu { padding-left: calc(var(--safe-left) + 14px); padding-right: calc(var(--safe-right) + 14px); }
-.menu { max-width: 460px; padding: 8px 4px 6px; gap: 10px; border-radius: 0; background: none; box-shadow: none; }
-.menu-title { margin: 0; }
-.menu-tagline { margin: 0; max-width: none; font-size: 13.5px; font-weight: 800; line-height: 1.3; color: var(--ink-soft); white-space: nowrap; }
-@media (max-width: 350px) { .menu-tagline { white-space: normal; } }
-
-/* Menu tray: a small top-down canvas drawn like the in-game coin tray: wooden rim
-   with a brass inlay, dark lined floor, cast shadow, gold coins and the gummy dot.
-   index.html paints it (inline script); src/coin_shop.js calls GREED_PAINT_MENU_JAR
-   when the theme or tray finish changes. */
-.menu-jar { position: relative; width: 176px; height: 156px; margin: 2px auto 0; flex: none; }
-.menu-jar-canvas { display: block; width: 100%; height: 100%; }
-
-/* Challenge line from a ?beat= link. */
-.menu-challenge {
-  margin: 0; padding: 7px 14px; max-width: 100%; border-radius: 12px;
-  background: #ffe9c9; box-shadow: inset 0 0 0 1.5px rgba(190, 110, 60, 0.28);
-  font-size: 14px; font-weight: 900; line-height: 1.25; color: var(--ink);
+#screen-menu .menu-title::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: min(76%, 240px);
+  height: 11px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(circle at 50% 50%, #fff5c8 0 2.6px, #d7942f 3.2px 4.6px, rgba(50, 26, 8, 0.92) 5.2px 6.2px, rgba(255, 208, 120, 0.35) 6.8px 7.8px, rgba(0, 0, 0, 0) 8.2px) center / 100% 100% no-repeat,
+    linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(54, 28, 10, 0.8) 8%, #c58d3d 20%, #ffe5a4 50%, #c58d3d 80%, rgba(54, 28, 10, 0.8) 92%, rgba(0, 0, 0, 0) 100%) center / 100% 2px no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+  pointer-events: none;
 }
-
-/* One row of flat warm buttons. */
-.menu-controls { display: grid; grid-template-columns: 1.05fr 0.8fr 1.3fr; gap: 8px; width: 100%; }
-.menu-btn {
-  min-height: 50px; padding: 10px 6px; border: 0; border-radius: 14px;
-  font-family: var(--font); font-size: 15px; font-weight: 900; line-height: 1.1; color: #6b2f16;
-  background: #ffe1bd; box-shadow: inset 0 -3px 0 rgba(170, 95, 50, 0.28);
-  transition: transform 0.12s ease, background 0.12s ease; touch-action: manipulation;
+#screen-menu .menu-jar {
+  position: relative;
+  width: 236px;
+  height: 210px;
+  margin: 2px auto 0;
+  flex: none;
+  isolation: isolate;
 }
-.menu-btn:active { transform: translateY(2px); box-shadow: none; }
-.menu-btn--play { font-size: 18px; color: var(--accent-ink); background: rgb(var(--accent-rgb)); box-shadow: inset 0 -3px 0 rgba(150, 84, 30, 0.38); }
-
-.menu-best-line { margin: 0; font-size: 12px; font-weight: 800; color: var(--ink-soft); }
-.menu-best-line strong { color: var(--accent-strong); font-size: 14px; }
-.menu-board-note { margin: 0; font-size: 11.5px; font-weight: 700; line-height: 1.35; color: var(--ink-faint); }
-
-.menu-people { display: flex; align-items: center; gap: 6px; width: 100%; }
-.menu-people .menu-name {
-  flex: 1 1 0; min-width: 0; width: auto; max-width: none; min-height: 38px; padding: 7px 12px;
-  border-radius: 12px; font-size: 14px; text-align: left; box-shadow: inset 0 2px 4px rgba(122, 66, 42, 0.14);
+#screen-menu .menu-jar::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 300px;
+  height: 268px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 188, 96, 0.34) 0%, rgba(255, 170, 78, 0.16) 42%, rgba(255, 160, 70, 0) 70%);
+  z-index: -1;
+  pointer-events: none;
+  animation: tray-halo 5s ease-in-out infinite alternate;
 }
-.menu-people .menu-gummies {
-  flex: none; gap: 4px; padding: 5px 11px 5px 8px; border-radius: 12px; font-size: 12px;
-  box-shadow: inset 0 0 0 1.5px rgba(var(--accent-rgb), 0.8);
+#screen-menu .menu-jar-canvas {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  filter: drop-shadow(0 10px 16px rgba(3, 1, 0, 0.45));
 }
-.menu-people .menu-gummies::before { width: 15px; height: 15px; }
-.menu-people .menu-gummies .gummies-value { font-size: 15px; }
-.menu-people .menu-gummies .gummies-label { font-size: 11px; }
-.sound-btn {
-  flex: none; min-height: 38px; padding: 6px 10px; border: 0; border-radius: 12px;
-  font-family: var(--font); font-size: 12px; font-weight: 800; color: var(--ink-soft);
-  background: rgba(255, 250, 240, 0.8); box-shadow: inset 0 0 0 1.5px rgba(122, 66, 42, 0.16); white-space: nowrap;
+@keyframes tray-halo {
+  from { opacity: 0.78; transform: translate(-50%, -50%) scale(0.98); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
 }
-
-/* ===== Round 7: end screen — big score, coins, tier, one big Share button ===== */
-
-.end-panel { gap: 8px; max-width: 420px; padding: 16px 16px 14px; border-radius: 26px; }
-.end-panel .end-title { margin: 0; font-size: clamp(26px, 8vw, 36px); }
-.end-panel .end-reason { margin: 0; font-size: 13.5px; }
-.end-panel .end-score { gap: 0; }
-.end-panel .end-score-label { font-size: 11px; letter-spacing: 0.1em; }
-.end-panel .end-score-value { font-size: clamp(60px, 19vw, 84px); line-height: 0.95; }
-.end-panel .new-best-tag { margin-top: 3px; padding: 3px 11px; font-size: 10.5px; }
-
-.end-facts { display: flex; justify-content: center; gap: 8px; margin: 2px 0 0; width: 100%; }
-.end-fact {
-  display: inline-flex; align-items: baseline; gap: 5px; padding: 5px 14px; border-radius: 12px;
-  background: #fff4e8; box-shadow: inset 0 0 0 1.5px rgba(122, 66, 42, 0.12);
-  font-size: 11px; font-weight: 800; color: var(--ink-soft);
+#screen-menu .menu-tagline {
+  margin: 0;
+  max-width: none;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.015em;
+  color: #ffe8c2;
+  text-shadow: 0 1px 0 rgba(16, 8, 3, 0.85), 0 2px 6px rgba(4, 2, 1, 0.55);
+  white-space: nowrap;
 }
-.end-fact strong { font-size: 18px; font-weight: 900; color: var(--ink); }
-.end-panel .end-gummies-line { margin: 0; font-size: 13px; font-weight: 800; color: var(--ink-soft); }
-.end-panel .end-gummies-line strong { font-size: 18px; font-weight: 900; color: var(--accent-strong); }
-.end-panel .end-section { gap: 4px; margin-top: 2px; }
-.end-panel .end-section-title { margin: 0 2px; font-size: 10px; }
-
-.end-panel .end-share {
-  width: 100%; min-height: 66px; margin-top: 4px; padding: 12px 20px; border-radius: 22px;
-  font-size: 24px; font-weight: 900; letter-spacing: 0.03em; color: #fffaf6;
-  background: radial-gradient(110% 80% at 30% 0%, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, #ff8b86, #e84a5c);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -3px 0 rgba(140, 30, 45, 0.3), 0 6px 0 rgba(150, 36, 52, 0.5), 0 12px 22px rgba(232, 71, 90, 0.24);
+#screen-menu .menu-challenge {
+  margin: 0;
+  max-width: 100%;
+  padding: 7px 14px;
+  border-radius: 12px;
+  color: #ffe9bf;
+  background: linear-gradient(180deg, #4b2914 0%, #2d1509 100%);
+  box-shadow: inset 0 0 0 1.3px rgba(20, 10, 4, 0.85), inset 0 0 0 2.8px #b9853f, inset 0 2px 0 rgba(255, 236, 196, 0.22), 0 4px 0 #140a04, 0 8px 12px rgba(2, 1, 0, 0.48);
+  font-size: 13.5px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-shadow: 0 1px 0 rgba(8, 4, 2, 0.8);
 }
-.end-panel .end-again {
-  width: 100%; min-height: 46px; padding: 8px 18px; border-radius: 16px;
-  font-size: 17px; font-weight: 900; color: var(--ink); background: #fff8ee;
-  box-shadow: inset 0 0 0 2px rgba(122, 66, 42, 0.16), 0 3px 0 rgba(140, 80, 50, 0.2);
+/* Carved walnut control plaque with brass inlay and four rivets. */
+#screen-menu .menu-controls {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  padding: 13px;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 95% at 28% 0%, rgba(255, 224, 166, 0.17), rgba(255, 224, 166, 0) 54%),
+    repeating-linear-gradient(91deg, rgba(16, 8, 3, 0.24) 0 2px, rgba(0, 0, 0, 0) 2px 9px, rgba(255, 214, 160, 0.05) 9px 10px, rgba(0, 0, 0, 0) 10px 20px),
+    linear-gradient(162deg, #573219 0%, #3c2010 48%, #261208 100%);
+  box-shadow:
+    0 0 0 2px #1b0c05,
+    0 0 0 4px #6a4318,
+    0 0 0 7px #bd8940,
+    0 0 0 9px #865c26,
+    0 0 0 11px #2a1408,
+    0 10px 0 11px rgba(8, 4, 2, 0.55),
+    0 24px 36px 11px rgba(2, 1, 0, 0.6),
+    inset 0 0 0 2px rgba(255, 230, 180, 0.18),
+    inset 0 3px 0 rgba(255, 240, 210, 0.2),
+    inset 0 18px 28px rgba(255, 190, 100, 0.06),
+    inset 0 -20px 30px rgba(0, 0, 0, 0.36);
 }
-.end-links { display: flex; justify-content: center; gap: 26px; width: 100%; }
-.end-link {
-  min-height: 34px; padding: 5px 8px; border: 0; background: none;
-  font-family: var(--font); font-size: 13px; font-weight: 800; color: var(--ink-soft);
-  text-decoration: underline; text-underline-offset: 3px; touch-action: manipulation;
+#screen-menu .menu-controls::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 17px;
+  border: 1px solid rgba(255, 226, 170, 0.17);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
 }
-
-/* New achievements: one compact row of chips next to a short "New" label. */
-#end-achievements-wrap { flex-direction: row; align-items: center; gap: 6px; text-align: left; }
-#end-achievements-wrap .end-section-title { margin: 0; flex: none; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
-#end-achievements-wrap .end-reward-list { flex: 1 1 auto; min-width: 0; flex-direction: row; flex-wrap: nowrap; gap: 5px; overflow: hidden; }
-#end-achievements-wrap .end-reward { flex: 1 1 0; min-width: 0; padding: 4px 6px; gap: 4px; border-radius: 10px; font-size: 11.5px; white-space: nowrap; }
-#end-achievements-wrap .end-reward-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-#end-achievements-wrap .end-reward-value { margin-left: auto; flex: none; font-size: 10.5px; }
-
-/* Short phones: keep the tray but give the menu room. */
-@media (max-height: 700px) {
-  .menu-jar { width: 148px; height: 131px; }
-  .menu { gap: 8px; }
+#screen-menu .menu-controls::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, #fff3cc 0 1.3px, #d09a48 1.8px 2.7px, #3c200d 3.2px 4.3px, rgba(0, 0, 0, 0) 4.7px) 11px 11px / 9px 9px no-repeat,
+    radial-gradient(circle at 50% 50%, #fff3cc 0 1.3px, #d09a48 1.8px 2.7px, #3c200d 3.2px 4.3px, rgba(0, 0, 0, 0) 4.7px) calc(100% - 11px) 11px / 9px 9px no-repeat,
+    radial-gradient(circle at 50% 50%, #fff3cc 0 1.3px, #d09a48 1.8px 2.7px, #3c200d 3.2px 4.3px, rgba(0, 0, 0, 0) 4.7px) 11px calc(100% - 11px) / 9px 9px no-repeat,
+    radial-gradient(circle at 50% 50%, #fff3cc 0 1.3px, #d09a48 1.8px 2.7px, #3c200d 3.2px 4.3px, rgba(0, 0, 0, 0) 4.7px) calc(100% - 11px) calc(100% - 11px) / 9px 9px no-repeat;
 }
-
-/* ===== Round 8: Coin Shop ===== */
-
-/* Menu: Play and Coin Shop get their own full row; Coin Shop reads as a gold button. */
-.menu-controls { grid-template-columns: 1fr 1fr; }
-.menu-controls .menu-btn--play { grid-column: 1 / -1; }
-.menu-btn--gold {
-  grid-column: 1 / -1;
-  display: inline-flex;
+#screen-menu .menu-controls .menu-btn {
+  position: relative;
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  color: #3a1c06;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, #ffe89e 0%, #f3bc52 52%, #d0902c 100%);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), inset 0 -3px 0 rgba(110, 60, 14, 0.32), 0 3px 0 rgba(90, 52, 18, 0.4);
+  min-height: 50px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 15px;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+  color: #ffe9bd;
+  background:
+    radial-gradient(120% 95% at 30% 0%, rgba(255, 232, 186, 0.34), rgba(255, 232, 186, 0) 55%),
+    repeating-linear-gradient(91deg, rgba(16, 8, 3, 0.22) 0 2px, rgba(255, 214, 160, 0) 2px 8px, rgba(255, 214, 160, 0.055) 8px 9px, rgba(255, 214, 160, 0) 9px 18px),
+    linear-gradient(180deg, #6e411f 0%, #4d2a13 50%, #31180a 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(20, 10, 4, 0.85),
+    inset 0 0 0 3px #b9853f,
+    inset 0 0 0 4.2px rgba(35, 17, 7, 0.9),
+    inset 0 2px 0 rgba(255, 236, 196, 0.42),
+    inset 0 -6px 9px rgba(0, 0, 0, 0.44),
+    0 5px 0 #1a0c05,
+    0 9px 14px rgba(4, 2, 1, 0.55);
+  text-shadow: 0 1px 0 rgba(18, 9, 3, 0.9), 0 0 10px rgba(255, 190, 100, 0.16);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+  touch-action: manipulation;
 }
+#screen-menu .menu-controls .menu-btn--play {
+  grid-column: 1 / -1;
+  min-height: 58px;
+  font-size: 21px;
+  letter-spacing: 0.11em;
+  color: #3a1a06;
+  background:
+    radial-gradient(110% 85% at 28% 0%, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0) 48%),
+    linear-gradient(180deg, #fff0a6 0%, #ffd264 30%, #f1b241 58%, #cf8c28 82%, #a86719 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 252, 226, 0.9),
+    inset 0 0 0 2.5px #a36a20,
+    inset 0 0 0 3.8px rgba(255, 244, 200, 0.6),
+    inset 0 -6px 10px rgba(96, 50, 10, 0.42),
+    0 6px 0 #6b4214,
+    0 10px 0 rgba(28, 14, 5, 0.55),
+    0 15px 24px rgba(2, 1, 0, 0.55),
+    0 0 24px rgba(255, 186, 84, 0.28);
+  text-shadow: 0 1px 0 rgba(255, 244, 206, 0.7);
+}
+#screen-menu .menu-controls .menu-btn--play::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 22px 2px rgba(255, 196, 96, 0.4);
+  opacity: 0.5;
+  animation: play-glow 2.8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes play-glow {
+  from { opacity: 0.28; }
+  to { opacity: 0.9; }
+}
+#screen-menu .menu-controls .menu-btn--gold {
+  grid-column: 1 / -1;
+  min-height: 48px;
+  color: #ffe9b0;
+  background:
+    radial-gradient(120% 95% at 30% 0%, rgba(255, 226, 150, 0.22), rgba(255, 226, 150, 0) 55%),
+    repeating-linear-gradient(91deg, rgba(16, 8, 3, 0.22) 0 2px, rgba(255, 214, 160, 0) 2px 8px, rgba(255, 214, 160, 0.05) 8px 9px, rgba(255, 214, 160, 0) 9px 18px),
+    linear-gradient(180deg, #4c2b15 0%, #341b0c 55%, #211007 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(24, 12, 5, 0.9),
+    inset 0 0 0 3.5px #d3a04a,
+    inset 0 0 0 4.8px #3b1f0d,
+    inset 0 2px 0 rgba(255, 236, 196, 0.25),
+    inset 0 -6px 9px rgba(0, 0, 0, 0.45),
+    0 5px 0 #170b05,
+    0 9px 14px rgba(4, 2, 1, 0.55);
+  text-shadow: 0 1px 0 #160a04, 0 0 12px rgba(255, 196, 96, 0.35);
+}
+#screen-menu .menu-controls .menu-btn:active,
+#screen-menu .menu-controls .menu-btn.is-pressed {
+  transform: translateY(4px) scale(0.985, 0.97);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(20, 10, 4, 0.9),
+    inset 0 0 0 3px #a57a3a,
+    inset 0 4px 9px rgba(0, 0, 0, 0.55),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.3),
+    0 1px 0 #1a0c05,
+    0 3px 6px rgba(4, 2, 1, 0.5);
+  filter: brightness(0.94);
+}
+#screen-menu .menu-controls .menu-btn--play:active,
+#screen-menu .menu-controls .menu-btn--play.is-pressed {
+  transform: translateY(5px) scale(0.988, 0.97);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 250, 226, 0.75),
+    inset 0 0 0 2.5px #8a591b,
+    inset 0 0 0 3.8px rgba(255, 244, 200, 0.45),
+    inset 0 5px 10px rgba(96, 50, 10, 0.4),
+    0 1px 0 #6b4214,
+    0 4px 8px rgba(20, 10, 4, 0.5);
+  filter: brightness(0.97);
+}
+#screen-menu .menu-controls .menu-btn--play:active::before,
+#screen-menu .menu-controls .menu-btn--play.is-pressed::before { animation: none; opacity: 0.25; }
 
-/* Gold Gummy icon: a gold coin with a diamond facet. Different from the earned gummy icon. */
+#screen-menu .menu-best-line {
+  position: relative;
+  z-index: 2;
+  margin: 1px 0 0;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  color: #fff0d0;
+  opacity: 1;
+  text-shadow: 0 1px 0 rgba(12, 6, 2, 0.92), 0 2px 6px rgba(4, 2, 1, 0.7);
+}
+#screen-menu .menu-best-line strong {
+  color: #ffd76a;
+  font-size: 16px;
+  text-shadow: 0 1px 0 #2a1206, 0 0 10px rgba(255, 190, 88, 0.4);
+}
+#screen-menu .menu-board-note {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: rgba(255, 232, 198, 0.76);
+  text-shadow: 0 1px 0 rgba(12, 6, 2, 0.7);
+}
+#screen-menu .menu-people { display: flex; align-items: center; gap: 7px; width: 100%; }
+#screen-menu .menu-people .menu-name {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  max-width: none;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 800;
+  text-align: left;
+  color: #fff1d4;
+  background: linear-gradient(180deg, #2a150a 0%, #3a1e0e 100%);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.62), inset 0 0 0 1.5px #9b6c31, inset 0 0 0 3px rgba(20, 10, 4, 0.75), 0 2px 0 rgba(255, 222, 160, 0.08);
+}
+#screen-menu .menu-people .menu-name::placeholder { color: rgba(255, 232, 196, 0.45); }
+#screen-menu .menu-people .menu-name:focus { outline: 2px solid #ffd87e; outline-offset: 2px; }
+#screen-menu .menu-people .menu-gummies {
+  flex: none;
+  gap: 5px;
+  min-height: 42px;
+  padding: 6px 11px 6px 9px;
+  border-radius: 12px;
+  font-size: 12px;
+  color: #f2d6aa;
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(255, 224, 160, 0.2), rgba(255, 224, 160, 0) 60%),
+    linear-gradient(180deg, #4a2a14 0%, #2e180c 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(20, 10, 4, 0.8), inset 0 0 0 3px #bd893f, inset 0 2px 0 rgba(255, 236, 196, 0.28), 0 4px 0 #150a04, 0 7px 10px rgba(2, 1, 0, 0.45);
+  text-shadow: 0 1px 0 rgba(10, 5, 2, 0.8);
+}
+#screen-menu .menu-people .menu-gummies::before { width: 17px; height: 17px; }
+#screen-menu .menu-people .menu-gummies .gummies-value { font-size: 16px; color: #ffe18a; }
+#screen-menu .menu-people .menu-gummies .gummies-label { font-size: 10.5px; color: #e2c293; }
+#screen-menu .sound-btn {
+  flex: none;
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 12px;
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #ffe6b8;
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(255, 224, 160, 0.18), rgba(255, 224, 160, 0) 60%),
+    linear-gradient(180deg, #4a2a14 0%, #2e180c 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(20, 10, 4, 0.85), inset 0 0 0 3px #a9793a, inset 0 2px 0 rgba(255, 236, 196, 0.3), 0 4px 0 #150a04, 0 7px 10px rgba(2, 1, 0, 0.45);
+  text-shadow: 0 1px 0 rgba(10, 5, 2, 0.8);
+  white-space: nowrap;
+}
+#screen-menu .sound-btn:active,
+#screen-menu .sound-btn.is-pressed { transform: translateY(3px); box-shadow: inset 0 0 0 1.5px rgba(20, 10, 4, 0.9), inset 0 0 0 3px #8f6632, inset 0 3px 7px rgba(0, 0, 0, 0.45), 0 1px 0 #150a04; }
+
+/* Painted gold gummy coin. */
 .gold-icon {
   display: inline-block;
   position: relative;
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%, #fffbe0 0%, #ffe680 30%, #f0b02e 62%, #a86a12 100%);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 246, 190, 0.8), inset 0 0 0 3px rgba(140, 86, 18, 0.42), 0 1px 0 rgba(80, 46, 8, 0.5);
+  background:
+    radial-gradient(circle at 34% 26%, #fffbe4 0 12%, rgba(255, 246, 196, 0) 35%),
+    radial-gradient(circle at 50% 50%, #ffe37e 0 36%, #f2b23c 37% 58%, #c9801e 59% 76%, #8e5510 77% 86%, #5e360b 87% 100%);
+  box-shadow: 0 1px 0 rgba(20, 10, 4, 0.65), inset 0 0 0 1px rgba(255, 244, 200, 0.55), inset 0 -2px 2px rgba(90, 48, 8, 0.5), 0 0 8px rgba(255, 190, 80, 0.35);
 }
 .gold-icon::after {
   content: "";
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 38%;
-  height: 38%;
-  border-radius: 2px;
+  width: 34%;
+  height: 34%;
+  border-radius: 1px;
   transform: translate(-50%, -50%) rotate(45deg);
-  background: linear-gradient(135deg, #fffdf0, #ffcf5c);
-  box-shadow: 0 0 0 1px rgba(140, 86, 18, 0.55);
+  background: linear-gradient(135deg, #fffdf0, #ffcf5c 60%, #b9791c);
+  box-shadow: inset 0 0 0 1px rgba(130, 78, 14, 0.6), 0 0 2px rgba(60, 30, 6, 0.5);
 }
 
-/* Coin Shop screen: same warm wood and cream panel art as the other screens. */
-.screen--coin-shop {
-  background: transparent;
-  background-size: auto;
-  padding-left: calc(var(--safe-left) + 14px);
-  padding-right: calc(var(--safe-right) + 14px);
+/* ===== In-play HUD ===== */
+.hud {
+  padding: max(calc(var(--safe-top) + 10px), 12px) max(calc(var(--safe-right) + 10px), 12px) 0 max(calc(var(--safe-left) + 10px), 12px);
 }
-.coin-shop { gap: 12px; }
-/* Room under the status line so the fixed toast at the screen bottom never covers it. */
-.coin-shop { padding-bottom: calc(var(--safe-bottom) + 88px); }
-.coin-shop .shop-head { gap: 8px; }
-.coin-shop-title { font-size: clamp(18px, 5.6vw, 28px); white-space: nowrap; }
-.gold-pill {
+.hud-top {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 6px;
+  width: min(100%, 366px);
+  max-width: 366px;
+  margin: 0 auto;
+  padding: 8px 14px 9px;
+  border-radius: 20px;
+  background:
+    radial-gradient(110% 80% at 28% 0%, rgba(255, 226, 170, 0.2), rgba(255, 226, 170, 0) 55%),
+    repeating-linear-gradient(91deg, rgba(16, 8, 3, 0.22) 0 2px, rgba(0, 0, 0, 0) 2px 8px, rgba(255, 214, 160, 0.05) 8px 9px, rgba(0, 0, 0, 0) 9px 18px),
+    linear-gradient(180deg, #4c2b15 0%, #331a0c 55%, #211007 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(18, 9, 4, 0.9),
+    inset 0 0 0 3px #bd8940,
+    inset 0 3px 0 rgba(255, 236, 196, 0.28),
+    inset 0 -8px 12px rgba(0, 0, 0, 0.4),
+    0 3px 0 #140a04,
+    0 8px 14px rgba(2, 1, 0, 0.52);
+}
+.hud-top::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 23px;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 0 2px rgba(255, 104, 72, 0.85), 0 0 22px 4px rgba(255, 76, 48, 0.65), inset 0 0 18px rgba(255, 90, 62, 0.35);
+  transition: opacity 0.12s ease;
+}
+.hud-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hud-cell--left { align-items: flex-start; }
+.hud-cell--center { align-items: center; }
+.hud-cell--right { align-items: flex-end; }
+.hud-tag {
+  display: block;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  color: #e4b76c;
+  padding: 0 2px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.85);
+}
+.hud-cell--right .hud-tag { padding-right: 3px; }
+.hud-value { font-weight: 900; line-height: 0.92; font-variant-numeric: tabular-nums; }
+.hud-score {
+  order: 2;
+  font-size: clamp(31px, 9.4vw, 42px);
+  color: #fff3d9;
+  text-shadow: 0 2px 0 #180a04, 0 0 14px rgba(255, 206, 132, 0.28);
+}
+.hud-pot {
+  order: 2;
+  position: relative;
+  display: inline-block;
+  min-width: 60px;
+  padding: 3px 12px 4px;
+  border-radius: 13px;
+  font-size: clamp(29px, 8.8vw, 40px);
+  text-align: center;
+  color: #3a1c06;
+  background:
+    radial-gradient(85% 70% at 32% 10%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, #fff0ac 0%, #f7c75d 38%, #e39d38 68%, #b97621 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 250, 220, 0.9),
+    inset 0 -4px 6px rgba(102, 56, 12, 0.42),
+    inset 0 0 0 1.5px rgba(255, 240, 190, 0.36),
+    0 3px 0 #5a350f,
+    0 6px 10px rgba(0, 0, 0, 0.48);
+  text-shadow: 0 1px 0 rgba(255, 242, 200, 0.62);
+}
+.hud-pot::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 4px;
+  width: 38%;
+  height: 30%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.hud-tier {
+  order: 2;
+  display: inline-block;
+  padding: 0 2px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: clamp(23px, 6.8vw, 31px);
+  color: #ffe6a8;
+  text-shadow: 0 2px 0 #180a04, 0 0 10px rgba(255, 200, 120, 0.2);
+}
+.hud.is-danger .hud-top::after { opacity: 1; animation: hud-danger 0.46s ease-in-out infinite alternate; }
+.hud.is-danger .hud-pot { animation: pot-danger 0.46s ease-in-out infinite alternate; }
+.hud.is-danger .hud-tag { color: #ffc4a2; }
+.hud.is-danger .hud-score { color: #ffe0cc; text-shadow: 0 2px 0 #180a04, 0 0 16px rgba(255, 94, 64, 0.85); }
+.hud.is-danger .hud-tier { color: #ffd0a6; }
+@keyframes hud-danger {
+  from { opacity: 0.45; filter: brightness(0.9); }
+  to { opacity: 1; filter: brightness(1.16); }
+}
+@keyframes pot-danger {
+  from {
+    background: radial-gradient(85% 70% at 32% 10%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 58%), linear-gradient(180deg, #fff0ac 0%, #f7c75d 38%, #e39d38 68%, #b97621 100%);
+    box-shadow: inset 0 2px 0 rgba(255, 250, 220, 0.9), inset 0 -4px 6px rgba(102, 56, 12, 0.42), inset 0 0 0 1.5px rgba(255, 240, 190, 0.36), 0 3px 0 #5a350f, 0 6px 10px rgba(0, 0, 0, 0.48);
+  }
+  to {
+    background: radial-gradient(85% 70% at 32% 10%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 58%), linear-gradient(180deg, #ffe3a6 0%, #ff9c5c 38%, #ec5f36 70%, #a82616 100%);
+    box-shadow: inset 0 2px 0 rgba(255, 244, 220, 0.9), inset 0 -4px 6px rgba(86, 20, 10, 0.48), inset 0 0 0 1.5px rgba(255, 230, 200, 0.4), 0 3px 0 #5a1c0e, 0 0 18px rgba(255, 88, 56, 0.85);
+  }
+}
+
+/* Bank coin medallion: painted brass ring with warm glint. */
+#bank-btn {
+  color: #3a1c06;
+  background:
+    radial-gradient(56% 46% at 34% 24%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 62%),
+    radial-gradient(90% 90% at 68% 88%, rgba(110, 56, 10, 0.38), rgba(110, 56, 10, 0) 62%),
+    conic-gradient(from 210deg at 50% 50%, #8a5518, #f6d078 16%, #fff3c0 25%, #eeb94f 38%, #b87522 52%, #6b4114 68%, #c38a34 84%, #8a5518);
+  border: 3px solid #4a2a0e;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 238, 180, 0.65),
+    inset 0 0 0 7px #b67d2c,
+    inset 0 0 0 8.5px rgba(60, 30, 8, 0.55),
+    inset 0 -12px 16px rgba(86, 44, 8, 0.4),
+    inset 0 8px 12px rgba(255, 255, 255, 0.4),
+    0 0 0 2px #c59044,
+    0 0 0 4px #3a1e0b,
+    0 8px 0 #2c1508,
+    0 18px 28px rgba(2, 1, 0, 0.6),
+    0 0 26px rgba(255, 180, 80, 0.22);
+  animation: bank-breathe 2.8s ease-in-out infinite alternate;
+}
+@keyframes bank-breathe {
+  from { box-shadow: inset 0 0 0 2px rgba(255, 238, 180, 0.65), inset 0 0 0 7px #b67d2c, inset 0 0 0 8.5px rgba(60, 30, 8, 0.55), inset 0 -12px 16px rgba(86, 44, 8, 0.4), inset 0 8px 12px rgba(255, 255, 255, 0.4), 0 0 0 2px #c59044, 0 0 0 4px #3a1e0b, 0 8px 0 #2c1508, 0 18px 28px rgba(2, 1, 0, 0.6), 0 0 18px rgba(255, 180, 80, 0.16); }
+  to { box-shadow: inset 0 0 0 2px rgba(255, 238, 180, 0.75), inset 0 0 0 7px #c38a34, inset 0 0 0 8.5px rgba(60, 30, 8, 0.55), inset 0 -12px 16px rgba(86, 44, 8, 0.4), inset 0 8px 12px rgba(255, 255, 255, 0.5), 0 0 0 2px #d3a04a, 0 0 0 4px #3a1e0b, 0 8px 0 #2c1508, 0 18px 28px rgba(2, 1, 0, 0.6), 0 0 34px rgba(255, 196, 96, 0.42); }
+}
+#bank-btn .bank-btn-label {
+  font-family: "Copperplate", Georgia, serif;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #3a1c06;
+  text-shadow: 0 1px 0 rgba(255, 244, 206, 0.65);
+}
+#bank-btn .bank-btn-pot {
+  color: #ffe6a4;
+  background: linear-gradient(180deg, #3c2110 0%, #241209 100%);
+  border-radius: 9px;
+  padding: 1px 7px 2px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.62), inset 0 0 0 1px rgba(255, 222, 160, 0.22), 0 1px 0 rgba(255, 240, 200, 0.35);
+  text-shadow: 0 1px 0 #150a04;
+}
+#bank-btn:active, #bank-btn.is-pressed {
+  transform: translateY(6px) scale(0.93, 0.9);
+  animation: none;
+  filter: brightness(0.94);
+  box-shadow: inset 0 0 0 2px rgba(255, 238, 180, 0.6), inset 0 0 0 7px #a06d26, inset 0 0 0 8.5px rgba(60, 30, 8, 0.55), inset 0 4px 10px rgba(60, 30, 8, 0.5), 0 0 0 2px #b9853f, 0 0 0 4px #3a1e0b, 0 2px 0 #2c1508, 0 6px 10px rgba(2, 1, 0, 0.5);
+}
+
+/* Quit plaque: carved walnut with brass inlay. */
+#quit-btn {
+  color: #ffe8b8;
+  background:
+    radial-gradient(120% 95% at 30% 0%, rgba(255, 232, 186, 0.28), rgba(255, 232, 186, 0) 55%),
+    repeating-linear-gradient(91deg, rgba(16, 8, 3, 0.22) 0 2px, rgba(0, 0, 0, 0) 2px 8px, rgba(255, 214, 160, 0.05) 8px 9px, rgba(0, 0, 0, 0) 9px 18px),
+    linear-gradient(180deg, #5b3519 0%, #3e2110 55%, #2a1409 100%);
+  border: 0;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 1.3px rgba(18, 9, 4, 0.9),
+    inset 0 0 0 2.6px #b9853f,
+    inset 0 2px 0 rgba(255, 236, 196, 0.3),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.36),
+    0 4px 0 #140a04,
+    0 7px 10px rgba(2, 1, 0, 0.45);
+  font-family: var(--font);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgba(10, 5, 2, 0.85);
+}
+#quit-btn:active, #quit-btn.is-pressed {
+  transform: translateY(3px);
+  box-shadow: inset 0 0 0 1.3px rgba(18, 9, 4, 0.9), inset 0 0 0 2.6px #9b6d33, inset 0 3px 7px rgba(0, 0, 0, 0.45), 0 1px 0 #140a04;
+}
+
+/* Ready overlay plaque. */
+#ready-overlay .ready-line {
+  color: #fff0d0;
+  background:
+    radial-gradient(120% 100% at 30% 0%, rgba(255, 220, 160, 0.16), rgba(255, 220, 160, 0) 60%),
+    linear-gradient(180deg, #4c2a14 0%, #2c1509 100%);
+  box-shadow: inset 0 0 0 1.3px rgba(22, 11, 5, 0.9), inset 0 0 0 3px #b9853f, inset 0 2px 0 rgba(255, 236, 196, 0.28), 0 5px 0 #170b05, 0 10px 18px rgba(2, 1, 0, 0.55);
+  text-shadow: 0 1px 0 rgba(12, 6, 2, 0.8);
+}
+
+/* ===== Generic shell buttons ===== */
+.screen .btn {
+  color: #ffe8b8;
+  background:
+    radial-gradient(120% 95% at 30% 0%, rgba(255, 232, 186, 0.3), rgba(255, 232, 186, 0) 55%),
+    repeating-linear-gradient(91deg, rgba(16, 8, 3, 0.22) 0 2px, rgba(0, 0, 0, 0) 2px 8px, rgba(255, 214, 160, 0.05) 8px 9px, rgba(0, 0, 0, 0) 9px 18px),
+    linear-gradient(180deg, #633a1b 0%, #452412 52%, #2c160a 100%);
+  border: 0;
+  box-shadow:
+    inset 0 0 0 1.3px rgba(18, 9, 4, 0.9),
+    inset 0 0 0 2.8px #b9853f,
+    inset 0 0 0 4px rgba(35, 17, 7, 0.85),
+    inset 0 2px 0 rgba(255, 236, 196, 0.34),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.4),
+    0 4px 0 #140a04,
+    0 8px 12px rgba(2, 1, 0, 0.48);
+  font-family: var(--font);
+  font-weight: 900;
+  letter-spacing: 0.035em;
+  text-shadow: 0 1px 0 rgba(10, 5, 2, 0.85);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+  touch-action: manipulation;
+}
+.screen .btn:active, .screen .btn.is-pressed {
+  transform: translateY(3px) scale(0.985, 0.97);
+  box-shadow: inset 0 0 0 1.3px rgba(18, 9, 4, 0.9), inset 0 0 0 2.8px #9b6d33, inset 0 3px 8px rgba(0, 0, 0, 0.5), 0 1px 0 #140a04;
+  filter: brightness(0.94);
+}
+.screen .btn--ghost { color: #ffe2b0; }
+.screen .btn--primary {
+  color: #3a1c06;
+  background:
+    radial-gradient(120% 90% at 28% 0%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 48%),
+    linear-gradient(180deg, #fff0a8 0%, #f7c65c 40%, #dd9834 78%, #b5711f 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 250, 226, 0.88),
+    inset 0 0 0 2px #9e671e,
+    inset 0 0 0 3.2px rgba(255, 244, 200, 0.45),
+    inset 0 -4px 6px rgba(96, 50, 10, 0.34),
+    0 4px 0 #6b4214,
+    0 7px 10px rgba(2, 1, 0, 0.48);
+  text-shadow: 0 1px 0 rgba(255, 244, 206, 0.64);
+}
+.screen .btn--primary:active, .screen .btn--primary.is-pressed {
+  box-shadow: inset 0 2px 0 rgba(255, 250, 226, 0.7), inset 0 0 0 2px #8a591b, inset 0 0 0 3.2px rgba(255, 244, 200, 0.35), inset 0 4px 8px rgba(96, 50, 10, 0.35), 0 1px 0 #6b4214, 0 3px 6px rgba(20, 10, 4, 0.5);
+}
+
+/* ===== Carved walnut panels with brass bevel and corner rivets ===== */
+.screen .shop, .screen .achievements, .screen .end-panel {
+  position: relative;
+  color: var(--sh-cream);
+  border-radius: 26px;
+  background:
+    radial-gradient(120% 55% at 86% -6%, rgba(255, 190, 96, 0.36), rgba(255, 190, 96, 0) 60%),
+    radial-gradient(80% 42% at 12% 2%, rgba(255, 224, 170, 0.12), rgba(255, 224, 170, 0) 66%),
+    radial-gradient(66% 42% at 88% 104%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 72%),
+    repeating-linear-gradient(91deg, rgba(16, 8, 3, 0.25) 0 2px, rgba(255, 214, 160, 0) 2px 9px, rgba(255, 214, 160, 0.05) 9px 10px, rgba(255, 214, 160, 0) 10px 21px),
+    repeating-linear-gradient(1.5deg, rgba(14, 7, 2, 0.15) 0 1px, rgba(0, 0, 0, 0) 1px 7px, rgba(255, 206, 150, 0.035) 7px 8px, rgba(0, 0, 0, 0) 8px 16px),
+    linear-gradient(162deg, #573219 0%, #3e2110 46%, #251208 100%);
+  box-shadow:
+    0 0 0 2px #1b0c05,
+    0 0 0 4px #6a4318,
+    0 0 0 7px #c08b42,
+    0 0 0 9px #8a6028,
+    0 0 0 11px #2a1408,
+    0 10px 0 11px rgba(8, 4, 2, 0.55),
+    0 24px 38px 11px rgba(2, 1, 0, 0.62),
+    inset 0 0 0 2px rgba(255, 230, 180, 0.18),
+    inset 0 3px 0 rgba(255, 240, 210, 0.22),
+    inset 0 18px 30px rgba(255, 190, 100, 0.07),
+    inset 0 -26px 38px rgba(0, 0, 0, 0.38);
+}
+.screen .shop::before, .screen .achievements::before, .screen .end-panel::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 19px;
+  border: 1px solid rgba(255, 222, 160, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 236, 196, 0.05);
+  pointer-events: none;
+  z-index: 0;
+}
+.screen .shop::after, .screen .achievements::after, .screen .end-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, #fff3cc 0 1.3px, #d09a48 1.8px 2.7px, #3c200d 3.2px 4.3px, rgba(0, 0, 0, 0) 4.6px) 12px 12px / 9px 9px no-repeat,
+    radial-gradient(circle at 50% 50%, #fff3cc 0 1.3px, #d09a48 1.8px 2.7px, #3c200d 3.2px 4.3px, rgba(0, 0, 0, 0) 4.6px) calc(100% - 12px) 12px / 9px 9px no-repeat,
+    radial-gradient(circle at 50% 50%, #fff3cc 0 1.3px, #d09a48 1.8px 2.7px, #3c200d 3.2px 4.3px, rgba(0, 0, 0, 0) 4.6px) 12px calc(100% - 12px) / 9px 9px no-repeat,
+    radial-gradient(circle at 50% 50%, #fff3cc 0 1.3px, #d09a48 1.8px 2.7px, #3c200d 3.2px 4.3px, rgba(0, 0, 0, 0) 4.6px) calc(100% - 12px) calc(100% - 12px) / 9px 9px no-repeat;
+  opacity: 0.9;
+}
+.screen .shop, .screen .achievements { gap: 12px; padding: 17px 13px 18px; }
+.screen .shop-title, .screen .achievements-title { margin: 0; font-size: clamp(26px, 7.6vw, 36px); line-height: 1.02; }
+.screen .shop-sub, .screen .achievements-sub, .screen .coin-sub {
+  color: #ecd2a8;
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-shadow: 0 1px 0 rgba(10, 5, 2, 0.75);
+}
+.screen .achievements-count { color: #ffe08a; font-weight: 900; text-shadow: 0 1px 0 #2a1408; }
+
+/* Panel header: Back plaque, gold title, currency pill. */
+.screen .shop-head, .screen .achievements-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.screen .shop-close, .screen .shop-head .btn, .screen .achievements-head .btn {
+  flex: none;
+  min-height: 38px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.screen .gummies, .screen .gold-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px 5px 9px;
+  flex: none;
+  padding: 5px 11px 5px 8px;
   border-radius: 999px;
-  background: #fff7e4;
-  box-shadow: inset 0 0 0 1.5px rgba(196, 134, 34, 0.9), 0 2px 0 rgba(90, 52, 18, 0.3);
-  white-space: nowrap;
-}
-.gold-pill-label { font-size: 11px; font-weight: 800; color: var(--ink-soft); }
-.gold-pill-value { font-size: 17px; font-weight: 900; color: #8f5a12; font-variant-numeric: tabular-nums; }
-.coin-sub { margin: 0 4px; font-size: 12.5px; font-weight: 700; line-height: 1.35; color: var(--ink-soft); text-align: center; }
-
-/* Gold packs. */
-.coin-packs-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px 10px 12px;
-  border-radius: 20px;
-  background: #fdf1da;
-  box-shadow: inset 0 0 0 1.5px rgba(140, 90, 36, 0.28), inset 0 2px 6px rgba(120, 70, 30, 0.12);
-}
-.coin-packs-title { margin: 0 2px; font-size: 12px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
-.coin-packs { display: flex; flex-direction: column; gap: 7px; }
-.coin-pack { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 16px; background: #fff8ea; box-shadow: inset 0 0 0 1.5px rgba(190, 140, 70, 0.4); }
-.coin-pack--bonus { box-shadow: inset 0 0 0 1.5px rgba(196, 134, 34, 0.7), inset 0 2px 0 rgba(255, 255, 255, 0.7); }
-.coin-pack-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.coin-pack-name { font-size: 14px; font-weight: 900; color: var(--ink); }
-.coin-pack-amount { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 800; color: #8f5a12; }
-.coin-pack-amount .gold-icon { width: 14px; height: 14px; }
-.coin-pack-bonus { font-size: 11.5px; font-weight: 800; color: var(--ink-soft); }
-.coin-pack-bonus--hot { color: #b7651a; }
-.coin-pack-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-.coin-pack-price { font-size: 13px; font-weight: 900; color: var(--ink); }
-.coin-buy-pack {
-  min-height: 34px;
-  max-width: 132px;
-  padding: 6px 10px;
-  border: 0;
-  border-radius: 12px;
+  color: #f3d6aa;
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(255, 224, 160, 0.18), rgba(255, 224, 160, 0) 60%),
+    linear-gradient(180deg, #442512 0%, #291409 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(18, 9, 4, 0.85), inset 0 0 0 3px #b8843e, inset 0 2px 0 rgba(255, 236, 196, 0.24), 0 4px 0 #140a04, 0 7px 10px rgba(2, 1, 0, 0.45);
   font-family: var(--font);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 900;
-  line-height: 1.15;
-  color: var(--ink-soft);
-  background: rgba(255, 248, 236, 0.9);
-  box-shadow: inset 0 0 0 1.5px rgba(140, 100, 60, 0.25);
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(10, 5, 2, 0.8);
 }
-.coin-buy-pack:disabled { opacity: 0.85; cursor: default; }
-.coin-shop-note { margin: 0; font-size: 11.5px; font-weight: 700; line-height: 1.35; color: var(--ink-soft); text-align: center; }
+.screen .gummies .gummies-value, .screen .gold-pill .gold-pill-value {
+  color: #ffe08a;
+  font-size: 16px;
+  text-shadow: 0 1px 0 #1b0c05, 0 0 8px rgba(255, 190, 88, 0.3);
+}
+.screen .gummies .gummies-label, .screen .gold-pill .gold-pill-label {
+  color: #e3c496;
+  font-size: 11px;
+  font-weight: 800;
+}
+.screen .gummies::before { width: 16px; height: 16px; }
+.screen .gold-pill .gold-icon { width: 17px; height: 17px; }
 
-/* Dev-only gold bar (only when the URL has ?dev=gold). */
-.coin-dev {
+/* Shop tabs: carved wood plaques that wrap on narrow phones (never scroll away). */
+.screen .shop-tabs {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
+  gap: 7px;
+  row-gap: 7px;
+  overflow: visible;
+  padding: 2px 1px 5px;
+  margin: 0;
+}
+.screen .shop-tab, .screen .tab {
+  position: relative;
+  flex: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px;
-  border-radius: 14px;
-  background: #2a1a0c;
-  box-shadow: inset 0 0 0 1.5px rgba(255, 200, 110, 0.4);
-}
-.coin-dev-label { width: 100%; text-align: center; font-size: 11px; font-weight: 900; letter-spacing: 0.02em; color: #ffcf7a; }
-.coin-dev-btn {
-  min-height: 32px;
-  padding: 5px 12px;
+  min-height: 38px;
+  padding: 8px 13px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 11px;
   font-family: var(--font);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #ffe4b2;
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(255, 228, 176, 0.22), rgba(255, 228, 176, 0) 58%),
+    linear-gradient(180deg, #573219 0%, #3a1f0e 58%, #281309 100%);
+  box-shadow: inset 0 0 0 1.2px rgba(18, 9, 4, 0.9), inset 0 0 0 2.2px rgba(190, 140, 70, 0.78), inset 0 2px 0 rgba(255, 236, 196, 0.24), inset 0 -3px 5px rgba(0, 0, 0, 0.38), 0 4px 0 #140a04, 0 7px 9px rgba(2, 1, 0, 0.45);
+  text-shadow: 0 1px 0 rgba(10, 5, 2, 0.8);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+  touch-action: manipulation;
+}
+.screen .shop-tab.is-active, .screen .shop-tab[aria-selected="true"], .screen .tab.is-active {
   color: #3a1c06;
-  background: #ffd76a;
-  box-shadow: inset 0 -2px 0 rgba(120, 70, 14, 0.35);
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0) 56%),
+    linear-gradient(180deg, #fff0a8 0%, #f7c65c 40%, #dc9834 78%, #b5711f 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 250, 226, 0.9), inset 0 0 0 2px #9e671e, inset 0 0 0 3.2px rgba(255, 244, 200, 0.5), inset 0 -4px 6px rgba(96, 50, 10, 0.35), 0 4px 0 #6b4214, 0 7px 12px rgba(2, 1, 0, 0.5), 0 0 16px rgba(255, 190, 90, 0.3);
+  text-shadow: 0 1px 0 rgba(255, 244, 206, 0.65);
 }
-
-/* Premium item cards. */
-.coin-card { background: linear-gradient(180deg, #fffaf0, #f8e9cf); }
-.coin-card .shop-preview {
-  background: radial-gradient(70% 70% at 50% 40%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 70%),
-    radial-gradient(120% 120% at 50% 112%, rgba(255, 214, 110, 0.5), rgba(255, 236, 208, 0.25) 70%), #fdf0d8;
+.screen .shop-tab:active, .screen .shop-tab.is-pressed, .screen .tab:active, .screen .tab.is-pressed {
+  transform: translateY(3px);
+  box-shadow: inset 0 0 0 1.2px rgba(18, 9, 4, 0.9), inset 0 0 0 2.2px #8f6632, inset 0 3px 7px rgba(0, 0, 0, 0.45), 0 1px 0 #140a04;
+  filter: brightness(0.95);
 }
-.coin-card.is-equipped {
-  background: linear-gradient(180deg, rgba(255, 214, 110, 0.5), #fff8ea);
-  box-shadow: inset 0 0 0 2px rgba(190, 130, 36, 0.95), 0 5px 0 rgba(120, 70, 24, 0.28), 0 10px 22px rgba(190, 130, 36, 0.22);
-}
-.coin-price { box-shadow: inset 0 0 0 1.5px rgba(196, 134, 34, 0.85); color: #8f5a12; }
-.coin-price::before { display: none; }
-.coin-price--owned { box-shadow: inset 0 0 0 1.5px rgba(120, 74, 26, 0.2); color: var(--ink-soft); }
-.coin-buy-btn {
-  color: #3a1c06;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 60%), linear-gradient(180deg, #ffe08a 0%, #f0b23e 55%, #cf8c26 100%);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), inset 0 4px 0 rgba(110, 64, 18, 0.0), 0 4px 0 rgba(110, 64, 18, 0.45);
-}
-.coin-equip-btn { box-shadow: inset 0 0 0 2px rgba(190, 130, 36, 0.85), 0 4px 0 rgba(120, 74, 26, 0.28); }
-.coin-shop .shop-msg { margin-top: 2px; }
-.coin-shop .shop-msg.is-error { color: #b3182c; box-shadow: inset 0 0 0 1.5px rgba(var(--danger-rgb), 0.55); }
-.coin-shop .shop-msg.is-ok { color: #8f5a12; box-shadow: inset 0 0 0 1.5px rgba(196, 134, 34, 0.85); }
-
-/* Premium themes (Coin Shop). feel.js now knows the gold-theme-* ids and draws
-   them itself (wood, lamp, wax, accent), so no canvas filter or accent override
-   is needed here. The menu tray repaints from data-gold-theme, data-gold-jar and
-   greed.equipped in src/coin_shop.js. */
