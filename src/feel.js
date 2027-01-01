@@ -1,103 +1,6 @@
 /*R14F00*/
 
-    woodTop: '#6b3f1d', woodMid: '#55301a', woodBot: '#2f180b', grainDark: '#1f0d05', grainLight: '#b98046',
-    lamp: '#ffd28a', lampA: 0.42, innerTop: '#4e2c15', innerBot: '#28140a', accent: '#ffd166', accentStrong: '#a86200',
-    glow: '#ffd08c', rim: 'brass', wax: ['#fff0e2', '#f0b8b4', '#a85e6a'],
-    flame: ['#ffe2a6', '#d97c2e', '#ffb660', '#c45c1e', '#f08a3a', '#a84014', '#fff5d2', '#ffc274']
-  },
-  'theme-bubblegum': {
-    woodTop: '#66321f', woodMid: '#512619', woodBot: '#2c130c', grainDark: '#1d0a07', grainLight: '#c28070',
-    lamp: '#ffb3c2', lampA: 0.36, innerTop: '#4a2418', innerBot: '#27100c', accent: '#ff8fbf', accentStrong: '#b51f68',
-    glow: '#ffa6c2', rim: 'roseBrass', wax: ['#ffe6f2', '#ee9cc8', '#a04078'],
-    flame: ['#ffd6e2', '#d8607e', '#ffa2be', '#c44668', '#f07c9e', '#a62e52', '#fff0f6', '#ffb8cc']
-  },
-  'theme-mint': {
-    woodTop: '#5c4326', woodMid: '#49341d', woodBot: '#281a0c', grainDark: '#1a1107', grainLight: '#c2a878',
-    lamp: '#b8f0dc', lampA: 0.34, innerTop: '#3d3320', innerBot: '#1f170c', accent: '#52d6b4', accentStrong: '#0b7a63',
-    glow: '#a8f2d6', rim: 'gold', wax: ['#e6fff4', '#98dcc4', '#3f8672'],
-    flame: ['#dcfff2', '#4fcaa8', '#a8f2d8', '#2fa888', '#6ee0be', '#187a62', '#f2fff8', '#c2ffe8']
-  },
-  'theme-sunset': {
-    woodTop: '#70401c', woodMid: '#5c2f14', woodBot: '#331608', grainDark: '#200c04', grainLight: '#d99a58',
-    lamp: '#ffa860', lampA: 0.44, innerTop: '#52301a', innerBot: '#2a1408', accent: '#ff9d5c', accentStrong: '#b8430c',
-    glow: '#ffb26c', rim: 'copper', wax: ['#fff0d6', '#f2b47e', '#a85e30'],
-    flame: ['#ffd896', '#d97a30', '#ffac64', '#c45a20', '#f48c42', '#a84416', '#fff4d4', '#ffc27c']
-  },
-  'theme-midnight': {
-    woodTop: '#3a2a2a', woodMid: '#2c1e20', woodBot: '#150e10', grainDark: '#0c0708', grainLight: '#8c7c8c',
-    lamp: '#a8b2ff', lampA: 0.34, innerTop: '#2c2026', innerBot: '#150e13', accent: '#a58bff', accentStrong: '#5536c9',
-    glow: '#b4b8ff', rim: 'darkBronze', wax: ['#eae8ff', '#a29adc', '#514c8c'],
-    flame: ['#dde2ff', '#7076da', '#aeb6ff', '#545abf', '#868eee', '#3c4094', '#f1f3ff', '#c4caff']
-  },
-  'gold-theme-royal': {
-    woodTop: '#7d5018', woodMid: '#5c3810', woodBot: '#2a1806', grainDark: '#190c03', grainLight: '#ffd98a',
-    lamp: '#ffe08a', lampA: 0.44, innerTop: '#6e4514', innerBot: '#2c1806', accent: '#ffd45c', accentStrong: '#a86a00',
-    glow: '#ffe3a0', surface: 'gilded', rim: 'royalGold', wax: ['#ffeeb0', '#e7b64a', '#9a6516'],
-    flame: ['#ffd066', '#d6802a', '#ffaa3c', '#c45a1c', '#f67a22', '#a63a12', '#fff4b6', '#ffba5a']
-  },
-  'gold-theme-ruby': {
-    woodTop: '#6e1422', woodMid: '#490c17', woodBot: '#1e0509', grainDark: '#100204', grainLight: '#e0707e',
-    lamp: '#ff7a86', lampA: 0.4, innerTop: '#5c1424', innerBot: '#22060b', accent: '#ff4d6a', accentStrong: '#a31030',
-    glow: '#ff8f9c', surface: 'ruby', rim: 'roseBrass', wax: ['#ffdde4', '#e87a8c', '#972a3e'],
-    flame: ['#ff9a92', '#d23a48', '#ff6676', '#b62438', '#e83c58', '#96102a', '#ffe6de', '#ff9a9a']
-  },
-  'gold-theme-emerald': {
-    woodTop: '#156048', woodMid: '#0d4233', woodBot: '#051e17', grainDark: '#020f0b', grainLight: '#84e6c0',
-    lamp: '#92f2c8', lampA: 0.4, innerTop: '#13523f', innerBot: '#06201a', accent: '#52e0aa', accentStrong: '#0b7a55',
-    glow: '#92f6cc', surface: 'jade', rim: 'darkBronze', wax: ['#e2ffec', '#8ee2b4', '#2f7d5c'],
-    flame: ['#a8ffd0', '#26b882', '#66f0b4', '#149468', '#3cd69a', '#0a7052', '#e6fff0', '#9cffc4']
-  }
-};
-
-const METALS = {
-  brass: { hi: '#fff4c4', l: '#f0c862', m: '#bb8434', d: '#6b4316', e: '#382006' },
-  copper: { hi: '#ffe0c2', l: '#ee9a5e', m: '#bc6129', d: '#74300f', e: '#371606' },
-  iron: { hi: '#c8cdd2', l: '#8b949c', m: '#565e66', d: '#2a3036', e: '#111417' },
-  steel: { hi: '#ffffff', l: '#cfdbe2', m: '#8a9da9', d: '#46545f', e: '#1f2930' },
-  gold: { hi: '#fff8cf', l: '#ffdc6a', m: '#e8a622', d: '#8f530b', e: '#4c2a04' },
-  licorice: { hi: '#9674aa', l: '#5c3c6c', m: '#33203c', d: '#1b0f22', e: '#0c0611' },
-  royalGold: { hi: '#fffbe2', l: '#ffe27a', m: '#eeb32a', d: '#9a5d0a', e: '#4f2c03' },
-  roseBrass: { hi: '#ffe6d8', l: '#f2ab90', m: '#c06f58', d: '#74382a', e: '#3a1912' },
-  darkBronze: { hi: '#f8d69c', l: '#c08b4c', m: '#7a5128', d: '#3d2610', e: '#1a0e05' }
-};
-
-const METALS_RGB = {};
-(function () {
-  for (const name in METALS) {
-    const m = METALS[name], out = {};
-    for (const k in m) out[k] = hex(m[k]) || [128, 128, 128];
-    METALS_RGB[name] = out;
-  }
-})();
-
-const DEFAULTS = { dot: 'dot-lime', sweeper: 'sweeper-licorice', coin: 'coin-drop', theme: 'theme-candy', trail: 'trail-none' };
-const SWEEPER_KIND = { rope: 0, cane: 1, worm: 2, mint: 3, swirl: 4, taffy: 5, gold: 6 };
-const COIN_KIND = { drop: 0, lemon: 1, wrapped: 2, sprinkles: 3, cherry: 4 };
-const TRAIL_MODE = { none: 0, sparkle: 1, goo: 2, bubbles: 3, fizz: 4 };
-const DOT_DEFAULT = { m: [141, 255, 58], l: [230, 255, 194], d: [60, 154, 18], g: [196, 255, 107], chew: 1, gloss: 0.95, grain: 0.08 };
-const COIN_DEFAULT = { m: [255, 224, 102], l: [255, 255, 255], d: [255, 159, 28], g: [255, 246, 176] };
-const TRAIL_DEFAULT = { m: [255, 224, 102], l: [255, 255, 255], d: [255, 159, 28], g: [255, 246, 176] };
-const COIN_FALLBACK = [
-  ['#ff9f1c', '#fff0a8', '#c25e00'], ['#ffe14a', '#fffbd1', '#c79a00'], ['#b06bff', '#f1dcff', '#5f2bb8'],
-  ['#ff6fb5', '#fff6fb', '#a82a6b'], ['#e01b3f', '#ff9bb0', '#7d0a24']
-];
-const TRAIL_FALLBACK = [
-  ['#e8d9b0', '#ffffff', '#7a6a4a'], ['#ffe066', '#ffffff', '#ff9f1c'], ['#9cff4f', '#e9ffc4', '#3d8a1e'],
-  ['#7fe9ff', '#e8fbff', '#2a8fc0'], ['#ff7ad9', '#fff0fa', '#a02b8a']
-];
-
-function themeKnown(id) { return typeof id === 'string' && !!THEMES[id]; }
-
-function themePalette(id) {
-  const e = THEMES[id] || THEMES['theme-candy'];
-  const col = (v, fb) => hex(v) || fb;
-  const fl = Array.isArray(e.flame) ? e.flame.map((c) => hex(c) || [255, 255, 255]) : null;
-  const wx = Array.isArray(e.wax) ? e.wax.map((c) => hex(c) || [255, 255, 255]) : null;
-  return {
-    key: THEMES[id] ? id : 'theme-candy',
-    woodTop: col(e.woodTop, [107, 63, 29]), woodMid: col(e.woodMid, [85, 48, 26]), woodBot: col(e.woodBot, [47, 24, 11]),
-    grainDark: col(e.grainDark, [31, 13, 5]), grainLight: col(e.grainLight, [185, 128, 70]),
-    lamp: col(e.lamp, [255, 210, 138]), lampA: Number(e.lampA) || 0.4,
+/*R14F01*/
 
 /*R14F02*/
 
@@ -125,7 +28,129 @@ function themePalette(id) {
 
 /*R14F14*/
 
-/*R14F15*/
+      addParts(px, py, 8, 16, 64, .3, .52, 2.0, 3.8, dotLook.m, .92, 2, { g: 140 });
+      addParts(px, py, 7, 10, 42, .42, .8, 2.2, 3.8, [92, 74, 64], .92, 7, { g: -10 });
+      addRing(px, py, 5, 48, .28, [255, 170, 90], 2.0);
+      startSpill(false);
+    } else if (type === 'fuseout') {
+      shake(16, .34); fuseOut = 1; hitFlash = Math.max(hitFlash, .6); trayFlash = Math.max(trayFlash, .55);
+      const wx = CANDLE.x + .3, wy = CANDLE.y - CANDLE.h - 3.1;
+      for (let k = 0; k < 12; k++) {
+        addPart({ x: wx + rand(-1, 1), y: wy + rand(-1.5, 1.5), vx: rand(-6, 9), vy: rand(-24, -8), l: rand(.7, 1.4), m: 0, z: rand(2.8, 5.2), rgb: k % 2 ? [232, 222, 210] : [186, 174, 162], d: .96, k: 7, g: -8, rot: 0, vr: 0, age: 0 });
+      }
+      addParts(wx, wy, 8, 10, 44, .2, .4, 1.0, 2.2, [255, 150, 60], .9, 9, { g: -20 });
+      startSpill(true);
+    }
+  }
+
+  // ------------------------------------------------------------ run reset
+  function resetRun(st, status) {
+    begun = true;
+    parts.length = 0; rings.length = 0;
+    hitFlash = 0; potPulse = 0; scorePulse = 0; coinPulse = 0; munch = 0;
+    shakeMag = 0; shakeT = 0; shakeDur = 0;
+    trailClock = 0; turnP = 0; rimBump = 0; smAngle = null; hasPrev = false; trailPts.length = 0;
+    graceT = 0; graceMax = 0; gracePop = 0; tierFlash = 0; tierPulse = 0; nearGlow = 0; nearCool = 0;
+    bankBeat = 0; bankFlash = 0; trayFlash = 0; fuseGlow = 0;
+    hudScore = Number(st.score) || 0; hudPot = Number(st.pot) || 0;
+    if (status !== 'over') {
+      pile.length = 0; lifts.length = 0; fuseOut = 0; spill = null; endHold = false; pileAmt = 0;
+      hideSpillOverlay(); stopSpillLoop();
+      if (spillTimer) { try { clearTimeout(spillTimer); } catch (err) { /* ignore */ } spillTimer = 0; }
+    }
+  }
+
+  // ------------------------------------------------------------ ambient sparks and trails
+  let ambClock = 0;
+  function emitAmbient(dt, st, status) {
+    const hz = st.hazards;
+    if (!Array.isArray(hz) || !hz.length) return;
+    ambClock += dt * (status === 'playing' ? 2.4 : 3.0);
+    while (ambClock > 1) {
+      ambClock -= 1;
+      const h = hz[Math.floor(Math.random() * hz.length)];
+      if (!h) continue;
+      let gs = clamp(Number.isFinite(h.gapStart) ? h.gapStart : 0, 0, ARENA), ge = clamp(Number.isFinite(h.gapEnd) ? h.gapEnd : ARENA, 0, ARENA);
+      if (ge < gs) { const tmp = gs; gs = ge; ge = tmp; }
+      if (ge - gs < 1) continue;
+      const ang = Number(h.angle) || 0, ca = Math.cos(ang), sa = Math.sin(ang), along = rand(gs + 3, ge - 3);
+      addPart({
+        x: ca * along + rand(-.4, .4), y: sa * along + rand(-.5, .5), vx: ca * rand(-6, 6) + rand(-3, 3), vy: sa * rand(-6, 6) - rand(4, 16),
+        l: rand(.45, .95), m: 0, z: rand(.8, 1.8), rgb: Math.random() < .5 ? [255, 170, 70] : [255, 110, 40], d: .95, k: 9, g: -14, rot: 0, vr: 0, age: 0
+      });
+    }
+  }
+
+  function emitTrail(dt, st) {
+    const mode = trailLook.mode;
+    if (!mode || st.status !== 'playing') return;
+    const pl = st.player || {};
+    if (!Number.isFinite(pl.x) || !Number.isFinite(pl.y)) return;
+    const x = pl.x, y = pl.y, d = unitDir(pl);
+    trailClock += dt;
+    if (mode === 1) {
+      while (trailClock >= .05) {
+        trailClock -= .05;
+        const r = Math.random();
+        addPart({ x: x - 1.6 * d.x + rand(-.9, .9), y: y - 1.6 * d.y + rand(-.9, .9), vx: -6 * d.x + rand(-9, 9), vy: -6 * d.y + rand(-9, 9), l: rand(.45, .8), m: 0, z: rand(1.6, 3.1), rgb: r < .45 ? trailLook.l : r < .75 ? trailLook.g : trailLook.m, d: .92, k: 1, g: 0, rot: 0, vr: 0, age: 0 });
+      }
+    } else if (mode === 2) {
+      while (trailClock >= .085) {
+        trailClock -= .085;
+        addParts(x - 1.4 * d.x + rand(-.6, .6), y - 1.4 * d.y + rand(-.6, .6), 1, 1, 4, .8, 1.3, 1.7, 2.7, Math.random() < .3 ? trailLook.l : trailLook.m, .9, 2);
+      }
+    } else if (mode === 3) {
+      while (trailClock >= .075) {
+        trailClock -= .075;
+        addPart({ x: x + rand(-1.2, 1.2), y: y + rand(-1.2, 1.2), vx: rand(-5, 5), vy: rand(-13, -7), l: rand(.55, .9), m: 0, z: rand(1.4, 2.8), rgb: Math.random() < .5 ? trailLook.l : trailLook.m, d: .95, k: 3, g: -14, rot: 0, vr: 0, age: 0 });
+      }
+    } else if (mode === 4) {
+      while (trailClock >= .028) {
+        trailClock -= .028;
+        for (let i = 0; i < 2; i++) {
+          const a = Math.random() * TAU, v = rand(18, 48);
+          addPart({ x: x - 1.2 * d.x, y: y - 1.2 * d.y, vx: Math.cos(a) * v - 14 * d.x, vy: Math.sin(a) * v - 14 * d.y, l: rand(.16, .32), m: 0, z: rand(.7, 1.5), rgb: Math.random() < .5 ? trailLook.l : trailLook.m, d: .86, k: 4, g: 0, rot: 0, vr: 0, age: 0 });
+        }
+      }
+    }
+    if (trailClock > .3) trailClock = 0;
+  }
+
+  // ------------------------------------------------------------ player motion state
+  function updatePlayer(dt, st, t) {
+    const pl = st.player;
+    if (!pl || !Number.isFinite(pl.x) || !Number.isFinite(pl.y)) return;
+    const d = unitDir(pl), ang = Math.atan2(d.y, d.x);
+    if (smAngle === null) { smAngle = ang; hasPrev = false; }
+    let da = ang - smAngle;
+    while (da > Math.PI) da -= TAU;
+    while (da < -Math.PI) da += TAU;
+    smAngle += da * Math.min(1, 20 * dt);
+    let turn = 0;
+    if (hasPrev && st.status === 'playing') {
+      const dot = clamp(d.x * prevDx + d.y * prevDy, -1, 1);
+      turn = Math.abs(Math.atan2(prevDx * d.y - prevDy * d.x, dot));
+      const rad = Math.hypot(Number(pl.x) || 0, Number(pl.y) || 0);
+      if (dot < .25 && rad > 93 && rimBump < .2) rimBump = 1;
+    }
+    prevDx = d.x; prevDy = d.y; hasPrev = true;
+    turn /= Math.max(.02, 9 * dt);
+    turnP = Math.max(clamp(turn, 0, 1), Math.max(0, turnP - 5 * dt));
+    rimBump = Math.max(0, rimBump - 4.4 * dt);
+    if (st.status !== 'playing') trailPts.length = 0;
+  }
+
+  // ------------------------------------------------------------ near-miss whoosh
+  function checkNearMiss(dt, st) {
+    if (st.status !== 'playing' || nearCool > 0) return;
+    const pl = st.player;
+    if (!pl || !Number.isFinite(pl.x) || !Number.isFinite(pl.y)) return;
+    const hz = st.hazards;
+    if (!Array.isArray(hz) || !hz.length) return;
+    for (let i = 0; i < hz.length; i++) {
+      const h = hz[i];
+      if (!h) continue;
+      let gs = clamp(Number.isFinite(h.gapStart) ? h.gapStart : 0, 0, ARENA), ge = clamp(Number.isFinite(h.gapEnd) ? h.gapEnd : ARENA, 0, ARENA);
 
 /*R14F16*/
 
