@@ -87,6 +87,25 @@ function showMenu() {
 
 /* ------------------------------------------------------------------ buttons */
 
+/* Button sounds: this shell makes no audio of its own. The shared sound module
+   from the in-game art rebuild is not in the repo yet; when it lands, wire the
+   menu and shop button clicks here. Per-run audio stays in src/feel.js. */
+
+/* Reliable press states on phones: iOS can skip :active on fast taps, so mark
+   the pressed button until the finger lifts. */
+function markPressed(e) {
+  const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+  if (btn && !btn.disabled) btn.classList.add('is-pressed');
+}
+function clearPressed() {
+  const list = document.querySelectorAll('button.is-pressed');
+  for (const btn of list) btn.classList.remove('is-pressed');
+}
+document.addEventListener('pointerdown', markPressed, { passive: true });
+document.addEventListener('pointerup', clearPressed, { passive: true });
+document.addEventListener('pointercancel', clearPressed, { passive: true });
+window.addEventListener('blur', clearPressed);
+
 if (el.nameInput) {
   el.nameInput.addEventListener('input', () => {
     if (el.nameInput.value.length > 16) el.nameInput.value = el.nameInput.value.slice(0, 16);
@@ -152,6 +171,66 @@ initShop({
     if (from === 'end') { showScreen('end'); return; }
     showMenu();
   },
+});
+
+/* ------------------------------------------------------------------ HUD danger pulse */
+
+/* The fuse bar is painted on the game canvas under the HUD. Read a small strip of
+   its left fill once in a while: when the fill turns red (fuse at 30% or less),
+   add .is-danger to the HUD so the score and pot pulse red. Nothing is changed in
+   the game state; if the strip cannot be read, the HUD simply stays calm. */
+function updateDanger() {
+  const hud = document.querySelector('.hud');
+  const top = document.querySelector('.hud-top');
+  const canvas = el.canvas;
+  if (!hud) return;
+  let danger = false;
+  if (screenName() === 'play' && top && canvas) {
+    try {
+      const ctx = screenName() === 'play' && canvas.getContext ? canvas.getContext('2d') : null;
+      const rect = canvas.getBoundingClientRect();
+      const hb = top.getBoundingClientRect();
+      const ui = Math.max(0.8, Math.min(1.3, Math.min(window.innerWidth || 390, window.innerHeight || 844) / 390));
+      if (ctx && canvas.width > 0 && canvas.height > 0 && rect.width > 0 && rect.height > 0) {
+        const sx = canvas.width / rect.width;
+        const sy = canvas.height / rect.height;
+        const barW = Math.min(Math.max(40, rect.width - 36 * ui), 430 * ui);
+        const barH = Math.max(14, Math.round(16 * ui));
+        const barX = (rect.width - barW) / 2;
+        const barY = (hb.bottom - rect.top) + 9 * ui;
+        const bx = Math.max(0, Math.floor((barX + 1) * sx));
+        const by = Math.max(0, Math.floor((barY + 1) * sy));
+        const bw = Math.min(canvas.width - bx, Math.max(2, Math.ceil(barW * 0.42 * sx)));
+        const bh = Math.min(canvas.height - by, Math.max(2, Math.ceil((barH - 2) * sy)));
+        if (bx >= 0 && by >= 0 && bw > 0 && bh > 0) {
+          const data = ctx.getImageData(bx, by, bw, bh).data;
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            // The danger fill is red (g and b stay close). The orange fill and
+            // the knob before danger have much more green than blue, so they
+            // are skipped. This starts when the fuse reaches 30%.
+            if (r > 180 && r - g > 45 && g - b < 38 && g < 215) { danger = true; break; }
+          }
+        }
+      }
+    } catch (err) { danger = false; }
+  }
+  hud.classList.toggle('is-danger', danger);
+}
+
+window.addEventListener('greed-screen', updateDanger);
+setInterval(updateDanger, 120);
+
+/* Repaint the menu tray after rotation or a window resize, so the short-phone
+   layout and the canvas backing store stay in sync. */
+let trayResizeTimer = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(trayResizeTimer);
+  trayResizeTimer = setTimeout(() => {
+    if (typeof window.GREED_PAINT_MENU_JAR === 'function') {
+      try { window.GREED_PAINT_MENU_JAR(); } catch (err) { /* keep the last tray */ }
+    }
+  }, 140);
 });
 
 /* ------------------------------------------------------------------ service worker */
