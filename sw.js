@@ -18,6 +18,7 @@ const SHELL = [
   './src/audio.js',
   './src/feel-base.js',
   './src/feel-art.js',
+  './src/feel-draw.js',
   './src/feel-render.js',
   './fonts/alfa-slab-one-latin.woff2',
   './src/boards.js',
