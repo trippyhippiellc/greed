@@ -399,6 +399,15 @@ function installGoldLookup() {
 let menuJarPainted = null;
 
 function paintMenuJar() {
+  // index.html holds the same artist as GREED_PAINT_MENU_JAR so the jar shows even
+  // when a phone runs an older cached copy of this file. The body below is a fallback.
+  try {
+    if (typeof window.GREED_PAINT_MENU_JAR === 'function') {
+      window.GREED_PAINT_MENU_JAR();
+      menuJarPainted = (document.documentElement && document.documentElement.getAttribute('data-gold-jar')) || '';
+      return;
+    }
+  } catch (err) { /* use the fallback below */ }
   const canvas = document.getElementById('menu-jar-canvas');
   if (!canvas || typeof canvas.getContext !== 'function') return;
   const jarKey = (document.documentElement && document.documentElement.getAttribute('data-gold-jar')) || '';
@@ -532,49 +541,81 @@ function sparkle(ctx, x, y, r, color) {
   ctx.fill();
 }
 
+// Jar finish thumbnail: the same open jar as the menu art. No lid.
 function drawJarPreview(canvas, item) {
   const ctx = canvas.getContext ? canvas.getContext('2d') : null;
   if (!ctx) return;
-  const c = item.colors || {};
-  const body = ctx.createLinearGradient(0, 28, 0, 114);
-  if (item.jarKey === 'obsidian') {
-    body.addColorStop(0, 'rgba(150,132,170,0.8)');
-    body.addColorStop(0.45, 'rgba(58,46,70,0.92)');
+  const obsidian = item.jarKey === 'obsidian';
+  const cx = 64, cy = 68, r = 42;
+  const lip = obsidian ? ['#f0d47a', '#c9a03e', '#6b4e14'] : ['#fff3c4', '#e9b84e', '#8a5a16'];
+  ctx.save();
+  // ground shadow
+  ctx.fillStyle = 'rgba(60,30,10,0.28)';
+  ctx.beginPath(); ctx.ellipse(cx, 116, 38, 6, 0, 0, Math.PI * 2); ctx.fill();
+  // glass bowl
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+  const body = ctx.createLinearGradient(22, 18, 108, 114);
+  if (obsidian) {
+    body.addColorStop(0, 'rgba(150,132,170,0.7)');
+    body.addColorStop(0.45, 'rgba(58,46,70,0.9)');
     body.addColorStop(1, 'rgba(14,10,20,0.96)');
   } else {
-    body.addColorStop(0, 'rgba(255,250,228,0.96)');
+    body.addColorStop(0, 'rgba(255,250,226,0.95)');
     body.addColorStop(0.45, 'rgba(255,214,110,0.72)');
-    body.addColorStop(1, 'rgba(226,158,40,0.72)');
+    body.addColorStop(1, 'rgba(226,158,40,0.78)');
   }
-  ctx.fillStyle = body;
-  ctx.beginPath();
-  ctx.roundRect(24, 30, 80, 82, 16);
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = c.light || '#fff6d8';
-  ctx.stroke();
-  const lid = ctx.createLinearGradient(0, 14, 0, 32);
-  lid.addColorStop(0, '#fffbe0');
-  lid.addColorStop(0.5, '#ffe07a');
-  lid.addColorStop(1, '#b0722a');
-  ctx.fillStyle = lid;
-  ctx.beginPath();
-  ctx.roundRect(30, 14, 68, 18, 7);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.5)';
-  ctx.beginPath();
-  ctx.roundRect(33, 42, 8, 42, 4);
-  ctx.fill();
-  for (const [x, y, r] of [[52, 94, 10], [78, 98, 8], [64, 80, 7]]) {
-    const coin = ctx.createRadialGradient(x - 3, y - 3, 1, x, y, r);
-    coin.addColorStop(0, '#fffbe0');
-    coin.addColorStop(0.55, '#ffd76a');
-    coin.addColorStop(1, '#b0722a');
-    ctx.fillStyle = coin;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  ctx.fillStyle = body; ctx.fillRect(0, 0, 128, 128);
+  // open mouth interior, seen from a little above
+  let g = ctx.createLinearGradient(0, 20, 0, 48);
+  g.addColorStop(0, obsidian ? 'rgba(14,9,20,0.98)' : 'rgba(58,30,8,0.96)');
+  g.addColorStop(0.6, obsidian ? 'rgba(58,44,74,0.9)' : 'rgba(128,78,22,0.9)');
+  g.addColorStop(1, obsidian ? 'rgba(58,44,74,0)' : 'rgba(128,78,22,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(cx, 32, 28, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+  // thick glass shading toward the inner wall
+  const vg = ctx.createRadialGradient(cx - 12, cy - 10, r * 0.45, cx - 3, cy - 2, r * 1.06);
+  vg.addColorStop(0, 'rgba(8,5,2,0)');
+  vg.addColorStop(0.7, 'rgba(8,5,2,0.1)');
+  vg.addColorStop(1, 'rgba(6,3,1,0.55)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, 128, 128);
+  // coins resting at the bottom
+  const coin = (x, y, cr) => {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(30,14,4,0.38)';
+    ctx.beginPath(); ctx.ellipse(1, cr * 0.4, cr * 0.95, cr * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+    const cg = ctx.createRadialGradient(-cr * 0.34, -cr * 0.4, cr * 0.12, 0, 0, cr);
+    cg.addColorStop(0, '#fff8cf'); cg.addColorStop(0.42, '#ffd257'); cg.addColorStop(0.84, '#e09a1e'); cg.addColorStop(1, '#9a6414');
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, cr, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,244,190,0.72)'; ctx.lineWidth = Math.max(1, cr * 0.13);
+    ctx.beginPath(); ctx.arc(0, 0, cr * 0.78, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(150,88,18,0.6)';
+    ctx.save(); ctx.translate(0, -cr * 0.06); ctx.rotate(Math.PI / 4); const s = cr * 0.42; ctx.fillRect(-s / 2, -s / 2, s, s); ctx.restore();
+    ctx.restore();
+  };
+  coin(50, 94, 9.5);
+  coin(70, 96, 8.5);
+  coin(60, 86, 6);
+  // glass highlight
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(cx, cy, r - 6, -2.55, -1.95); ctx.stroke();
+  ctx.restore();
+  // glass wall ring
+  const rg = ctx.createLinearGradient(22, 26, 106, 110);
+  rg.addColorStop(0, lip[0]); rg.addColorStop(0.35, lip[1]); rg.addColorStop(0.7, lip[2]); rg.addColorStop(1, lip[1]);
+  ctx.strokeStyle = rg; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(18,26,22,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, r + 1.5, 0, Math.PI * 2); ctx.stroke();
+  // open mouth lip: an ellipse across the top. No lid.
+  const mg = ctx.createLinearGradient(0, 23, 0, 41);
+  mg.addColorStop(0, obsidian ? 'rgba(14,9,20,0.98)' : 'rgba(58,30,8,0.96)');
+  mg.addColorStop(1, obsidian ? 'rgba(58,44,74,0.92)' : 'rgba(128,78,22,0.92)');
+  ctx.fillStyle = mg;
+  ctx.beginPath(); ctx.ellipse(cx, 32, 29, 8, 0, 0, Math.PI * 2); ctx.fill();
+  const lipG = ctx.createLinearGradient(35, 0, 93, 0);
+  lipG.addColorStop(0, lip[2]); lipG.addColorStop(0.3, lip[1]); lipG.addColorStop(0.5, lip[0]); lipG.addColorStop(0.7, lip[1]); lipG.addColorStop(1, lip[2]);
+  ctx.strokeStyle = lipG; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.ellipse(cx, 32, 29.5, 8.2, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(16,24,20,0.34)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(cx, 32, 31.4, 9.5, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
 }
 
 function paintPreview(canvas, item) {
