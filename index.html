@@ -325,52 +325,86 @@
         ctx.fillStyle = is; ctx.fillRect(cx - 100 * sc, cy - 100 * sc, 200 * sc, 200 * sc);
         ctx.restore();
 
-        // Wood rim tones, same mix as src/feel.js.
+        // Wood rim tones, same mix as src/feel.js. At menu and shop sizes (R < 92) the
+        // rim is drawn wider and lighter so the wood and the metal inlay both read
+        // the same way the big game tray does.
         var w1 = mix(woodTop, grainLight, 0.55), w2 = mix(woodMid, woodTop, 0.62), w3 = mix(woodMid, woodBot, 0.16);
         var w4 = mix(woodBot, grainDark, 0.25), w5 = mul(mix(woodBot, grainDark, 0.5), 0.58), warm = mix([255, 248, 236], lamp, 0.32);
+        var small = !!o.menu;
+        var rimR = small ? 104.6 : 103.8;
+        var woodW = (small ? 9.6 : 5.6) * sc;
+        var inlayW = small ? Math.max(1.5, 2.9 * sc) : Math.max(0.85, 1.5 * sc);
+        var edgeR = small ? 109.35 : 107.06;
 
+        // Shadow where the rim meets the floor (kept thin so the wood stays bright).
         var bevel = ctx.createLinearGradient(cx - 64 * sc, cy - 68 * sc, cx + 64 * sc, cy + 68 * sc);
         bevel.addColorStop(0, rgba(mul(w4, 0.58), 1)); bevel.addColorStop(0.3, rgba(mul(w4, 0.74), 1)); bevel.addColorStop(0.56, rgba(mul(w4, 0.9), 1));
         bevel.addColorStop(0.82, rgba(mix(w4, woodTop, 0.22), 1)); bevel.addColorStop(1, rgba(mix(w4, woodTop, 0.34), 1));
-        ctx.strokeStyle = bevel; ctx.lineWidth = 3.1 * sc; ctx.beginPath(); ctx.arc(cx, cy, 99.6 * sc, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = bevel; ctx.lineWidth = (small ? 1.9 : 3.1) * sc; ctx.beginPath(); ctx.arc(cx, cy, (small ? 99.35 : 99.6) * sc, 0, TAU); ctx.stroke();
 
         var rimRnd = rng((o.theme || 'theme-candy') + '|trayrim-v1');
         ctx.lineCap = 'round';
-        for (i = 0; i < 14; i++) {
-          var rad = 101.6 + 4.4 * rimRnd();
+        var rimLines = small ? 22 : 14;
+        for (i = 0; i < rimLines; i++) {
+          var rad = small ? 100.7 + 7.9 * rimRnd() : 101.6 + 4.4 * rimRnd();
           var a0 = rimRnd() * TAU, alen = 0.35 + 1.3 * rimRnd();
-          ctx.strokeStyle = rimRnd() < 0.42 ? rgba(grainLight, 0.08 + 0.12 * rimRnd()) : rgba(grainDark, 0.14 + 0.18 * rimRnd());
-          ctx.lineWidth = Math.max(0.45, (0.35 + 0.45 * rimRnd()) * sc);
+          var lightGrain = rimRnd() < 0.48;
+          ctx.strokeStyle = lightGrain
+            ? rgba(small ? mix(grainLight, warm, 0.15) : grainLight, small ? 0.18 + 0.2 * rimRnd() : 0.08 + 0.12 * rimRnd())
+            : rgba(grainDark, small ? 0.18 + 0.2 * rimRnd() : 0.14 + 0.18 * rimRnd());
+          ctx.lineWidth = small ? Math.max(0.55, (0.6 + 0.75 * rimRnd()) * sc) : Math.max(0.45, (0.35 + 0.45 * rimRnd()) * sc);
           ctx.beginPath(); ctx.arc(cx, cy, rad * sc, a0, a0 + alen); ctx.stroke();
         }
 
         var wg = ctx.createLinearGradient(cx - 66 * sc, cy - 70 * sc, cx + 70 * sc, cy + 72 * sc);
-        wg.addColorStop(0, rgba(mix(w1, warm, 0.18), 1)); wg.addColorStop(0.2, rgba(w1, 1)); wg.addColorStop(0.44, rgba(w2, 1));
-        wg.addColorStop(0.66, rgba(w3, 1)); wg.addColorStop(0.86, rgba(mix(w3, w4, 0.62), 1)); wg.addColorStop(1, rgba(mix(w3, w4, 0.32), 1));
-        ctx.strokeStyle = wg; ctx.lineWidth = 5.6 * sc; ctx.beginPath(); ctx.arc(cx, cy, 103.8 * sc, 0, TAU); ctx.stroke();
+        if (small) {
+          wg.addColorStop(0, rgba(mix(w1, warm, 0.3), 1)); wg.addColorStop(0.18, rgba(mix(w1, warm, 0.1), 1)); wg.addColorStop(0.38, rgba(w1, 1));
+          wg.addColorStop(0.58, rgba(mix(w1, w2, 0.6), 1)); wg.addColorStop(0.76, rgba(w2, 1)); wg.addColorStop(0.9, rgba(w3, 1)); wg.addColorStop(1, rgba(mix(w3, w4, 0.45), 1));
+        } else {
+          wg.addColorStop(0, rgba(mix(w1, warm, 0.18), 1)); wg.addColorStop(0.2, rgba(w1, 1)); wg.addColorStop(0.44, rgba(w2, 1));
+          wg.addColorStop(0.66, rgba(w3, 1)); wg.addColorStop(0.86, rgba(mix(w3, w4, 0.62), 1)); wg.addColorStop(1, rgba(mix(w3, w4, 0.32), 1));
+        }
+        ctx.strokeStyle = wg; ctx.lineWidth = woodW; ctx.beginPath(); ctx.arc(cx, cy, rimR * sc, 0, TAU); ctx.stroke();
 
-        // Brass inlay ring. Widths keep the feel.js ratio (a thin line inside the wood).
-        var inlayW = Math.max(0.85, 1.5 * sc);
+        // Metal inlay ring. At small sizes it is the brightest and boldest line.
         var mg = ctx.createLinearGradient(cx - 60 * sc, cy - 64 * sc, cx + 62 * sc, cy + 66 * sc);
-        mg.addColorStop(0, rgba(metal.hi, 1)); mg.addColorStop(0.2, rgba(metal.l, 1)); mg.addColorStop(0.46, rgba(metal.m, 1));
-        mg.addColorStop(0.74, rgba(metal.d, 1)); mg.addColorStop(1, rgba(mix(metal.d, metal.m, 0.35), 1));
-        ctx.strokeStyle = mg; ctx.lineWidth = inlayW; ctx.beginPath(); ctx.arc(cx, cy, 103.8 * sc, 0, TAU); ctx.stroke();
+        if (small) {
+          mg.addColorStop(0, rgba(metal.hi, 1)); mg.addColorStop(0.16, rgba(mix(metal.hi, metal.l, 0.5), 1)); mg.addColorStop(0.32, rgba(metal.l, 1));
+          mg.addColorStop(0.5, rgba(metal.m, 1)); mg.addColorStop(0.7, rgba(mix(metal.m, metal.d, 0.45), 1)); mg.addColorStop(0.88, rgba(metal.d, 1)); mg.addColorStop(1, rgba(mix(metal.d, metal.m, 0.35), 1));
+        } else {
+          mg.addColorStop(0, rgba(metal.hi, 1)); mg.addColorStop(0.2, rgba(metal.l, 1)); mg.addColorStop(0.46, rgba(metal.m, 1));
+          mg.addColorStop(0.74, rgba(metal.d, 1)); mg.addColorStop(1, rgba(mix(metal.d, metal.m, 0.35), 1));
+        }
+        ctx.strokeStyle = mg; ctx.lineWidth = inlayW; ctx.beginPath(); ctx.arc(cx, cy, rimR * sc, 0, TAU); ctx.stroke();
 
-        ctx.strokeStyle = 'rgba(6,3,2,0.58)'; ctx.lineWidth = Math.max(0.4, 0.34 * sc);
-        ctx.beginPath(); ctx.arc(cx, cy, 103.05 * sc, 0, TAU); ctx.stroke();
-        ctx.beginPath(); ctx.arc(cx, cy, 104.67 * sc, 0, TAU); ctx.stroke();
+        var gap = rimR + (inlayW / sc) / 2 + 0.12;
+        ctx.strokeStyle = small ? 'rgba(6,3,2,0.5)' : 'rgba(6,3,2,0.58)'; ctx.lineWidth = small ? Math.max(0.4, 0.42 * sc) : Math.max(0.4, 0.34 * sc);
+        ctx.beginPath(); ctx.arc(cx, cy, (rimR - (inlayW / sc) / 2 - 0.12) * sc, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, gap * sc, 0, TAU); ctx.stroke();
 
         ctx.lineCap = 'round';
         var arc = function (rad, a1, a2, w, col) { ctx.strokeStyle = col; ctx.lineWidth = Math.max(0.45, w); ctx.beginPath(); ctx.arc(cx, cy, rad * sc, a1, a2); ctx.stroke(); };
-        arc(103.92, -2.72, -1.38, 0.72 * sc, rgba(metal.hi, 0.9));
-        arc(103.46, -2.5, -1.62, 0.42 * sc, rgba(metal.hi, 0.5));
-        arc(106.05, -2.96, -1.28, 0.7 * sc, rgba(warm, 0.6));
-        arc(101.52, -2.86, -1.5, 0.62 * sc, rgba(warm, 0.5));
-        arc(106.1, 0.2, 1.46, 1.35 * sc, 'rgba(6,3,2,0.42)');
-        arc(101.46, 0.16, 1.5, 0.95 * sc, 'rgba(6,3,2,0.5)');
-        arc(101.05, 0, TAU, 0.6 * sc, 'rgba(6,3,2,0.5)');
-        arc(106.48, 0, TAU, 1.15 * sc, rgba(w5, 0.94));
-        arc(107.06, 0.16, 1.5, 1.35 * sc, rgba(mix(w4, w3, 0.5), 0.96));
+        if (small) {
+          // Bright specular on the metal, warm light on the wood, thin dark outer edge.
+          arc(rimR + 0.15, -2.76, -1.34, 1.35 * sc, rgba(metal.hi, 1));
+          arc(rimR - 0.55, -2.5, -1.62, 0.7 * sc, rgba(metal.hi, 0.65));
+          arc(edgeR - 1.05, -2.95, -1.25, 1.35 * sc, rgba(warm, 0.85));
+          arc(edgeR - 4.1, -2.86, -1.5, 0.9 * sc, rgba(warm, 0.55));
+          arc(edgeR - 0.2, 0.2, 1.46, 1.4 * sc, rgba(mix(w4, w3, 0.55), 0.9));
+          arc(100.25, 0.16, 1.5, 0.9 * sc, 'rgba(6,3,2,0.45)');
+          arc(100.0, 0, TAU, 0.7 * sc, 'rgba(6,3,2,0.5)');
+          arc(edgeR, 0, TAU, 0.85 * sc, rgba(mix(woodBot, grainDark, 0.35), 0.72));
+        } else {
+          arc(103.92, -2.72, -1.38, 0.72 * sc, rgba(metal.hi, 0.9));
+          arc(103.46, -2.5, -1.62, 0.42 * sc, rgba(metal.hi, 0.5));
+          arc(106.05, -2.96, -1.28, 0.7 * sc, rgba(warm, 0.6));
+          arc(101.52, -2.86, -1.5, 0.62 * sc, rgba(warm, 0.5));
+          arc(106.1, 0.2, 1.46, 1.35 * sc, 'rgba(6,3,2,0.42)');
+          arc(101.46, 0.16, 1.5, 0.95 * sc, 'rgba(6,3,2,0.5)');
+          arc(101.05, 0, TAU, 0.6 * sc, 'rgba(6,3,2,0.5)');
+          arc(106.48, 0, TAU, 1.15 * sc, rgba(w5, 0.94));
+          arc(107.06, 0.16, 1.5, 1.35 * sc, rgba(mix(w4, w3, 0.5), 0.96));
+        }
 
         // Gold coins near the middle and the gummy dot in the centre.
         if (o.coins !== false) {
@@ -428,7 +462,9 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, W, H);
         var look = lookFromDom();
-        drawTray(ctx, { cx: 85, cy: 73, r: 68, theme: look.theme, finish: look.finish, shadow: true, coins: true, dot: true });
+        // Fill the 176x156 box the way the game tray fills its play circle. The rim
+        // edge lands 0.1px inside the top and bottom so the full ring stays visible.
+        drawTray(ctx, { cx: 88, cy: 78, r: 78, theme: look.theme, finish: look.finish, shadow: true, coins: true, dot: true, menu: true });
       }
 
       window.GREED_DRAW_TRAY = drawTray;
