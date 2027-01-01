@@ -1,103 +1,6 @@
 /*R14F00*/
 
-    woodTop: '#6b3f1d', woodMid: '#55301a', woodBot: '#2f180b', grainDark: '#1f0d05', grainLight: '#b98046',
-    lamp: '#ffd28a', lampA: 0.42, innerTop: '#4e2c15', innerBot: '#28140a', accent: '#ffd166', accentStrong: '#a86200',
-    glow: '#ffd08c', rim: 'brass', wax: ['#fff0e2', '#f0b8b4', '#a85e6a'],
-    flame: ['#ffe2a6', '#d97c2e', '#ffb660', '#c45c1e', '#f08a3a', '#a84014', '#fff5d2', '#ffc274']
-  },
-  'theme-bubblegum': {
-    woodTop: '#66321f', woodMid: '#512619', woodBot: '#2c130c', grainDark: '#1d0a07', grainLight: '#c28070',
-    lamp: '#ffb3c2', lampA: 0.36, innerTop: '#4a2418', innerBot: '#27100c', accent: '#ff8fbf', accentStrong: '#b51f68',
-    glow: '#ffa6c2', rim: 'roseBrass', wax: ['#ffe6f2', '#ee9cc8', '#a04078'],
-    flame: ['#ffd6e2', '#d8607e', '#ffa2be', '#c44668', '#f07c9e', '#a62e52', '#fff0f6', '#ffb8cc']
-  },
-  'theme-mint': {
-    woodTop: '#5c4326', woodMid: '#49341d', woodBot: '#281a0c', grainDark: '#1a1107', grainLight: '#c2a878',
-    lamp: '#b8f0dc', lampA: 0.34, innerTop: '#3d3320', innerBot: '#1f170c', accent: '#52d6b4', accentStrong: '#0b7a63',
-    glow: '#a8f2d6', rim: 'gold', wax: ['#e6fff4', '#98dcc4', '#3f8672'],
-    flame: ['#dcfff2', '#4fcaa8', '#a8f2d8', '#2fa888', '#6ee0be', '#187a62', '#f2fff8', '#c2ffe8']
-  },
-  'theme-sunset': {
-    woodTop: '#70401c', woodMid: '#5c2f14', woodBot: '#331608', grainDark: '#200c04', grainLight: '#d99a58',
-    lamp: '#ffa860', lampA: 0.44, innerTop: '#52301a', innerBot: '#2a1408', accent: '#ff9d5c', accentStrong: '#b8430c',
-    glow: '#ffb26c', rim: 'copper', wax: ['#fff0d6', '#f2b47e', '#a85e30'],
-    flame: ['#ffd896', '#d97a30', '#ffac64', '#c45a20', '#f48c42', '#a84416', '#fff4d4', '#ffc27c']
-  },
-  'theme-midnight': {
-    woodTop: '#3a2a2a', woodMid: '#2c1e20', woodBot: '#150e10', grainDark: '#0c0708', grainLight: '#8c7c8c',
-    lamp: '#a8b2ff', lampA: 0.34, innerTop: '#2c2026', innerBot: '#150e13', accent: '#a58bff', accentStrong: '#5536c9',
-    glow: '#b4b8ff', rim: 'darkBronze', wax: ['#eae8ff', '#a29adc', '#514c8c'],
-    flame: ['#dde2ff', '#7076da', '#aeb6ff', '#545abf', '#868eee', '#3c4094', '#f1f3ff', '#c4caff']
-  },
-  'gold-theme-royal': {
-    woodTop: '#7d5018', woodMid: '#5c3810', woodBot: '#2a1806', grainDark: '#190c03', grainLight: '#ffd98a',
-    lamp: '#ffe08a', lampA: 0.44, innerTop: '#6e4514', innerBot: '#2c1806', accent: '#ffd45c', accentStrong: '#a86a00',
-    glow: '#ffe3a0', surface: 'gilded', rim: 'royalGold', wax: ['#ffeeb0', '#e7b64a', '#9a6516'],
-    flame: ['#ffd066', '#d6802a', '#ffaa3c', '#c45a1c', '#f67a22', '#a63a12', '#fff4b6', '#ffba5a']
-  },
-  'gold-theme-ruby': {
-    woodTop: '#6e1422', woodMid: '#490c17', woodBot: '#1e0509', grainDark: '#100204', grainLight: '#e0707e',
-    lamp: '#ff7a86', lampA: 0.4, innerTop: '#5c1424', innerBot: '#22060b', accent: '#ff4d6a', accentStrong: '#a31030',
-    glow: '#ff8f9c', surface: 'ruby', rim: 'roseBrass', wax: ['#ffdde4', '#e87a8c', '#972a3e'],
-    flame: ['#ff9a92', '#d23a48', '#ff6676', '#b62438', '#e83c58', '#96102a', '#ffe6de', '#ff9a9a']
-  },
-  'gold-theme-emerald': {
-    woodTop: '#156048', woodMid: '#0d4233', woodBot: '#051e17', grainDark: '#020f0b', grainLight: '#84e6c0',
-    lamp: '#92f2c8', lampA: 0.4, innerTop: '#13523f', innerBot: '#06201a', accent: '#52e0aa', accentStrong: '#0b7a55',
-    glow: '#92f6cc', surface: 'jade', rim: 'darkBronze', wax: ['#e2ffec', '#8ee2b4', '#2f7d5c'],
-    flame: ['#a8ffd0', '#26b882', '#66f0b4', '#149468', '#3cd69a', '#0a7052', '#e6fff0', '#9cffc4']
-  }
-};
-
-const METALS = {
-  brass: { hi: '#fff4c4', l: '#f0c862', m: '#bb8434', d: '#6b4316', e: '#382006' },
-  copper: { hi: '#ffe0c2', l: '#ee9a5e', m: '#bc6129', d: '#74300f', e: '#371606' },
-  iron: { hi: '#c8cdd2', l: '#8b949c', m: '#565e66', d: '#2a3036', e: '#111417' },
-  steel: { hi: '#ffffff', l: '#cfdbe2', m: '#8a9da9', d: '#46545f', e: '#1f2930' },
-  gold: { hi: '#fff8cf', l: '#ffdc6a', m: '#e8a622', d: '#8f530b', e: '#4c2a04' },
-  licorice: { hi: '#9674aa', l: '#5c3c6c', m: '#33203c', d: '#1b0f22', e: '#0c0611' },
-  royalGold: { hi: '#fffbe2', l: '#ffe27a', m: '#eeb32a', d: '#9a5d0a', e: '#4f2c03' },
-  roseBrass: { hi: '#ffe6d8', l: '#f2ab90', m: '#c06f58', d: '#74382a', e: '#3a1912' },
-  darkBronze: { hi: '#f8d69c', l: '#c08b4c', m: '#7a5128', d: '#3d2610', e: '#1a0e05' }
-};
-
-const METALS_RGB = {};
-(function () {
-  for (const name in METALS) {
-    const m = METALS[name], out = {};
-    for (const k in m) out[k] = hex(m[k]) || [128, 128, 128];
-    METALS_RGB[name] = out;
-  }
-})();
-
-const DEFAULTS = { dot: 'dot-lime', sweeper: 'sweeper-licorice', coin: 'coin-drop', theme: 'theme-candy', trail: 'trail-none' };
-const SWEEPER_KIND = { rope: 0, cane: 1, worm: 2, mint: 3, swirl: 4, taffy: 5, gold: 6 };
-const COIN_KIND = { drop: 0, lemon: 1, wrapped: 2, sprinkles: 3, cherry: 4 };
-const TRAIL_MODE = { none: 0, sparkle: 1, goo: 2, bubbles: 3, fizz: 4 };
-const DOT_DEFAULT = { m: [141, 255, 58], l: [230, 255, 194], d: [60, 154, 18], g: [196, 255, 107], chew: 1, gloss: 0.95, grain: 0.08 };
-const COIN_DEFAULT = { m: [255, 224, 102], l: [255, 255, 255], d: [255, 159, 28], g: [255, 246, 176] };
-const TRAIL_DEFAULT = { m: [255, 224, 102], l: [255, 255, 255], d: [255, 159, 28], g: [255, 246, 176] };
-const COIN_FALLBACK = [
-  ['#ff9f1c', '#fff0a8', '#c25e00'], ['#ffe14a', '#fffbd1', '#c79a00'], ['#b06bff', '#f1dcff', '#5f2bb8'],
-  ['#ff6fb5', '#fff6fb', '#a82a6b'], ['#e01b3f', '#ff9bb0', '#7d0a24']
-];
-const TRAIL_FALLBACK = [
-  ['#e8d9b0', '#ffffff', '#7a6a4a'], ['#ffe066', '#ffffff', '#ff9f1c'], ['#9cff4f', '#e9ffc4', '#3d8a1e'],
-  ['#7fe9ff', '#e8fbff', '#2a8fc0'], ['#ff7ad9', '#fff0fa', '#a02b8a']
-];
-
-function themeKnown(id) { return typeof id === 'string' && !!THEMES[id]; }
-
-function themePalette(id) {
-  const e = THEMES[id] || THEMES['theme-candy'];
-  const col = (v, fb) => hex(v) || fb;
-  const fl = Array.isArray(e.flame) ? e.flame.map((c) => hex(c) || [255, 255, 255]) : null;
-  const wx = Array.isArray(e.wax) ? e.wax.map((c) => hex(c) || [255, 255, 255]) : null;
-  return {
-    key: THEMES[id] ? id : 'theme-candy',
-    woodTop: col(e.woodTop, [107, 63, 29]), woodMid: col(e.woodMid, [85, 48, 26]), woodBot: col(e.woodBot, [47, 24, 11]),
-    grainDark: col(e.grainDark, [31, 13, 5]), grainLight: col(e.grainLight, [185, 128, 70]),
-    lamp: col(e.lamp, [255, 210, 138]), lampA: Number(e.lampA) || 0.4,
+/*R14F01*/
 
 /*R14F02*/
 
@@ -123,7 +26,114 @@ function themePalette(id) {
 
 /*R14F13*/
 
-/*R14F14*/
+    t = Math.max(0, Math.min(PILE_MAX - 1, Math.floor(t)));
+    let row = 0;
+    while (row < PILE_ROWS.length - 1 && t >= PILE_START[row + 1]) row++;
+    const a = t - PILE_START[row], C = PILE_ROWS[row], rnd = rngNum(7919 * t + 101), y = 86 - 6.35 * row;
+    let r = 0;
+    if (C % 2 === 0) r = 9.8 * ((a % 2) ? -(.5 + Math.floor(a / 2)) : .5 + Math.floor(a / 2));
+    else r = a === 0 ? 0 : 9.8 * ((a % 2) ? -1 : 1) * Math.ceil(a / 2);
+    return { x: r + (rnd() - .5), y: y + .8 * (rnd() - .5) };
+  }
+  function scoreTarget() {
+    if (B && typeof document !== 'undefined') {
+      try {
+        const t = (document.getElementById && document.getElementById('hud-score')) || (document.querySelector && document.querySelector('.hud-cell--left'));
+        if (t && t.getBoundingClientRect) {
+          const r = t.getBoundingClientRect();
+          if (r && r.width > 0 && r.height > 4) {
+            return { x: (r.left + .5 * r.width - B.ox - B.cx) / B.s, y: (r.top + .5 * r.height - B.oy - B.cy) / B.s };
+          }
+        }
+      } catch (err) { /* ignore */ }
+    }
+    return B ? { x: .7 * -B.R / B.s, y: -(B.R + 26 * B.ui) / B.s } : { x: -60, y: -110 };
+  }
+
+  // ------------------------------------------------------------ events
+  function playerXY(st, ev) {
+    const pl = (st && st.player) || {};
+    return {
+      x: Number.isFinite(ev.x) ? ev.x : (Number(pl.x) || 0),
+      y: Number.isFinite(ev.y) ? ev.y : (Number(pl.y) || 0)
+    };
+  }
+
+  function onEvent(ev, st, t) {
+    if (!ev || !ev.type) return;
+    const pos = playerXY(st, ev), px = pos.x, py = pos.y, type = ev.type;
+    if (type === 'coin') {
+      addRing(px, py, 2.4, COIN_VIS * 2.7, .38, coinLook.glow, 1.9);
+      addRing(px, py, 1.4, COIN_VIS * 1.5, .27, accent, 1.1, .03);
+      addParts(px, py, 9, 20, 86, .3, .62, 1.2, 2.6, mixc(coinLook.m, [255, 240, 180], .35), .9, 10, { g: 150, spin: 1 });
+      addParts(px, py, 5, 8, 36, .22, .42, 1.0, 2.0, [255, 246, 204], .92, 11);
+      const potV = Math.max(Number(st && st.pot) || 0, 0);
+      const target = potV > 0 ? Math.min(PILE_MAX, Math.ceil(PILE_MAX * Math.pow(Math.min(1, potV / 200), .9))) : Math.min(PILE_MAX, pile.length + 1);
+      const add = Math.min(8, Math.max(0, target - pile.length));
+      for (let f = 0; f < add; f++) {
+        const s = pile.length, a = pileSlot(s);
+        pile.push({ set: false, rot: .6 * rand(-1, 1) });
+        lifts.push({ sx: px, sy: py, tx: a.x, ty: a.y, age: 0, dl: .03 + .05 * Math.min(f, 6), dur: rand(.26, .36), slot: s });
+      }
+      coinPulse = 1; munch = 1; potPulse = Math.max(potPulse, .35);
+    } else if (type === 'bank') {
+      shake(15, .46);
+      bankBeat = BANK_BEAT; bankFlash = 1; trayFlash = 1; scorePulse = 1; potPulse = 1;
+      addParts(px, py, 22, 26, 128, .34, .86, 1.2, 2.8, accent, .9, 11);
+      addParts(px, py, 14, 30, 120, .3, .62, 1.4, 2.8, [255, 214, 96], .9, 10, { g: 140, spin: 1 });
+      addParts(px, py, 10, 16, 70, .26, .55, 1.0, 2.2, whitec(accent, .55), .9, 9, { g: 40 });
+      addRing(px, py, 4, 46, .46, accent, 2.6);
+      addRing(px, py, 3, 28, .34, whitec(accent, .5), 1.3, .03);
+      addRing(0, 0, 14, 114, .52, accent, 3.4);
+      addRing(0, 0, 8, 88, .4, [255, 238, 176], 1.8, .05);
+      const tgt = scoreTarget(), e = pile.length, n = Math.min(e, 12);
+      for (let o = 0; o < n; o++) {
+        const slot = Math.floor(o * (e - 1) / Math.max(1, n - 1)), s = pileSlot(slot);
+        const tx = tgt.x + rand(-3, 3), ty = tgt.y + rand(-2.6, 2.6), dx = tx - s.x, dy = ty - s.y, dd = Math.hypot(dx, dy) || 1;
+        let nx = -dy / dd, ny = dx / dd;
+        if (ny > 0) { nx = -nx; ny = -ny; }
+        const bend = .16 * dd;
+        addPart({
+          x: s.x, y: s.y, vx: 0, vy: 0, l: 1, m: 1, z: COIN_VIS * rand(.82, 1.0), rgb: [255, 214, 94], d: .95, k: 5,
+          rot: rand(-1, 1), vr: rand(-9, 9), sx: s.x, sy: s.y, tx: tx, ty: ty,
+          bx: (s.x + tx) / 2 + nx * bend, by: (s.y + ty) / 2 + ny * bend, dl: .03 * o, dur: rand(.42, .58), age: 0
+        });
+      }
+      pile.length = 0; lifts.length = 0; munch = 0;
+    } else if (type === 'tierup') {
+      tierFlash = 1; tierPulse = 1; scorePulse = 1; trayFlash = Math.max(trayFlash, .85); potPulse = Math.max(potPulse, .8);
+      addRing(0, 0, 8, 104, .66, accent, 2.8);
+      addRing(0, 0, 4, 76, .52, whitec(accent, .45), 1.4, .07);
+      addRing(0, 0, 30, 116, .58, [255, 240, 180], 2.2, .12);
+      for (let k = 0; k < 18; k++) {
+        const a = k * TAU / 18 + rand(-.12, .12), rr = rand(52, 96);
+        addPart({ x: Math.cos(a) * rr, y: Math.sin(a) * rr, vx: Math.cos(a) * rand(4, 16), vy: Math.sin(a) * rand(4, 16) - 6, l: rand(.5, .95), m: 0, z: rand(1.2, 2.6), rgb: k % 3 ? accent : [255, 244, 196], d: .92, k: 11, g: 0, rot: rand(0, TAU), vr: rand(-4, 4), age: 0 });
+      }
+      addParts(0, -98, 16, 12, 58, .32, .68, 1.0, 2.2, accent, .9, 11);
+    } else if (type === 'bounce') {
+      shake(11, .26); rimBump = 1;
+      let tx = px, ty = py;
+      const rr = Math.hypot(px, py);
+      if (rr > 1) { tx = 98 * px / rr; ty = 98 * py / rr; }
+      const out = Math.atan2(ty, tx);
+      for (let k = 0; k < 6; k++) {
+        const a = out + Math.PI + rand(-.75, .75), v = rand(7, 24);
+        addPart({ x: tx, y: ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, l: rand(.3, .55), m: 0, z: rand(1.2, 2.4), rgb: [200, 182, 162], d: .9, k: 7, g: -6, rot: 0, vr: 0, age: 0 });
+      }
+      for (let k = 0; k < 5; k++) {
+        const a = out + Math.PI + rand(-.7, .7), v = rand(8, 26);
+        addPart({ x: tx, y: ty, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 8, l: rand(.5, .8), m: 0, z: rand(1.8, 3.0), rgb: k % 2 ? [214, 202, 190] : [164, 148, 134], d: .93, k: 12, g: 150, rot: rand(0, TAU), vr: rand(-8, 8), age: 0 });
+      }
+      addRing(tx, ty, 3, 14, .24, [236, 226, 210], 1.1);
+    } else if (type === 'grace') {
+      let ms = Number(ev.ms);
+      if (!Number.isFinite(ms) || ms <= 0) ms = 1400;
+      graceT = clamp(ms > 25 ? ms / 1e3 : ms, .2, 12);
+      graceMax = graceT; gracePop = Math.min(.24, .45 * graceT); graceX = px; graceY = py;
+    } else if (type === 'hit') {
+      shake(22, .4); hitFlash = .95; rimBump = 0;
+      addParts(px, py, 26, 24, 140, .16, .34, 1.2, 3.2, [255, 150, 60], .9, 9, { g: -18 });
+      addParts(px, py, 10, 12, 76, .12, .3, 1.0, 2.4, [255, 236, 190], .9, 9, { g: -18 });
 
 /*R14F15*/
 
