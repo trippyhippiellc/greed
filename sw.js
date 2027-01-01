@@ -1,5 +1,5 @@
 /* GREED service worker: caches the app shell and every local file for offline play. */
-const CACHE = 'greed-shell-v9';
+const CACHE = 'greed-shell-v10';
 
 const SHELL = [
   './',
@@ -81,28 +81,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Local files: serve from cache at once, refresh the cache in the background.
+  // Local files: network first so a deploy is picked up at once and a phone never
+  // runs a new index.html with an old cached script. Fall back to cache offline.
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
       // One cache entry per file: ignore any query string so it cannot shadow the real file.
       const key = new URL(req.url);
       key.search = '';
+      try {
+        const fresh = await fetch(req, { cache: 'no-cache' });
+        if (fresh && fresh.ok) {
+          if (fresh.type === 'basic') cache.put(key.href, fresh.clone());
+          return fresh;
+        }
+      } catch (err) { /* offline: use the cached copy */ }
       const cached = await cache.match(key.href);
-      // Revalidate with the server so a cached file picks up updates on the next load.
-      const network = fetch(req, { cache: 'no-cache' })
-        .then((res) => {
-          if (res && res.ok && res.type === 'basic') cache.put(key.href, res.clone());
-          return res;
-        })
-        .catch(() => null);
-
-      if (cached) {
-        event.waitUntil(network);
-        return cached;
-      }
-      const fresh = await network;
-      return fresh || new Response('', { status: 504, statusText: 'Offline' });
+      return cached || new Response('', { status: 504, statusText: 'Offline' });
     })()
   );
 });
