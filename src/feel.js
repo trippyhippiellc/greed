@@ -1,103 +1,6 @@
 /*R14F00*/
 
-    woodTop: '#6b3f1d', woodMid: '#55301a', woodBot: '#2f180b', grainDark: '#1f0d05', grainLight: '#b98046',
-    lamp: '#ffd28a', lampA: 0.42, innerTop: '#4e2c15', innerBot: '#28140a', accent: '#ffd166', accentStrong: '#a86200',
-    glow: '#ffd08c', rim: 'brass', wax: ['#fff0e2', '#f0b8b4', '#a85e6a'],
-    flame: ['#ffe2a6', '#d97c2e', '#ffb660', '#c45c1e', '#f08a3a', '#a84014', '#fff5d2', '#ffc274']
-  },
-  'theme-bubblegum': {
-    woodTop: '#66321f', woodMid: '#512619', woodBot: '#2c130c', grainDark: '#1d0a07', grainLight: '#c28070',
-    lamp: '#ffb3c2', lampA: 0.36, innerTop: '#4a2418', innerBot: '#27100c', accent: '#ff8fbf', accentStrong: '#b51f68',
-    glow: '#ffa6c2', rim: 'roseBrass', wax: ['#ffe6f2', '#ee9cc8', '#a04078'],
-    flame: ['#ffd6e2', '#d8607e', '#ffa2be', '#c44668', '#f07c9e', '#a62e52', '#fff0f6', '#ffb8cc']
-  },
-  'theme-mint': {
-    woodTop: '#5c4326', woodMid: '#49341d', woodBot: '#281a0c', grainDark: '#1a1107', grainLight: '#c2a878',
-    lamp: '#b8f0dc', lampA: 0.34, innerTop: '#3d3320', innerBot: '#1f170c', accent: '#52d6b4', accentStrong: '#0b7a63',
-    glow: '#a8f2d6', rim: 'gold', wax: ['#e6fff4', '#98dcc4', '#3f8672'],
-    flame: ['#dcfff2', '#4fcaa8', '#a8f2d8', '#2fa888', '#6ee0be', '#187a62', '#f2fff8', '#c2ffe8']
-  },
-  'theme-sunset': {
-    woodTop: '#70401c', woodMid: '#5c2f14', woodBot: '#331608', grainDark: '#200c04', grainLight: '#d99a58',
-    lamp: '#ffa860', lampA: 0.44, innerTop: '#52301a', innerBot: '#2a1408', accent: '#ff9d5c', accentStrong: '#b8430c',
-    glow: '#ffb26c', rim: 'copper', wax: ['#fff0d6', '#f2b47e', '#a85e30'],
-    flame: ['#ffd896', '#d97a30', '#ffac64', '#c45a20', '#f48c42', '#a84416', '#fff4d4', '#ffc27c']
-  },
-  'theme-midnight': {
-    woodTop: '#3a2a2a', woodMid: '#2c1e20', woodBot: '#150e10', grainDark: '#0c0708', grainLight: '#8c7c8c',
-    lamp: '#a8b2ff', lampA: 0.34, innerTop: '#2c2026', innerBot: '#150e13', accent: '#a58bff', accentStrong: '#5536c9',
-    glow: '#b4b8ff', rim: 'darkBronze', wax: ['#eae8ff', '#a29adc', '#514c8c'],
-    flame: ['#dde2ff', '#7076da', '#aeb6ff', '#545abf', '#868eee', '#3c4094', '#f1f3ff', '#c4caff']
-  },
-  'gold-theme-royal': {
-    woodTop: '#7d5018', woodMid: '#5c3810', woodBot: '#2a1806', grainDark: '#190c03', grainLight: '#ffd98a',
-    lamp: '#ffe08a', lampA: 0.44, innerTop: '#6e4514', innerBot: '#2c1806', accent: '#ffd45c', accentStrong: '#a86a00',
-    glow: '#ffe3a0', surface: 'gilded', rim: 'royalGold', wax: ['#ffeeb0', '#e7b64a', '#9a6516'],
-    flame: ['#ffd066', '#d6802a', '#ffaa3c', '#c45a1c', '#f67a22', '#a63a12', '#fff4b6', '#ffba5a']
-  },
-  'gold-theme-ruby': {
-    woodTop: '#6e1422', woodMid: '#490c17', woodBot: '#1e0509', grainDark: '#100204', grainLight: '#e0707e',
-    lamp: '#ff7a86', lampA: 0.4, innerTop: '#5c1424', innerBot: '#22060b', accent: '#ff4d6a', accentStrong: '#a31030',
-    glow: '#ff8f9c', surface: 'ruby', rim: 'roseBrass', wax: ['#ffdde4', '#e87a8c', '#972a3e'],
-    flame: ['#ff9a92', '#d23a48', '#ff6676', '#b62438', '#e83c58', '#96102a', '#ffe6de', '#ff9a9a']
-  },
-  'gold-theme-emerald': {
-    woodTop: '#156048', woodMid: '#0d4233', woodBot: '#051e17', grainDark: '#020f0b', grainLight: '#84e6c0',
-    lamp: '#92f2c8', lampA: 0.4, innerTop: '#13523f', innerBot: '#06201a', accent: '#52e0aa', accentStrong: '#0b7a55',
-    glow: '#92f6cc', surface: 'jade', rim: 'darkBronze', wax: ['#e2ffec', '#8ee2b4', '#2f7d5c'],
-    flame: ['#a8ffd0', '#26b882', '#66f0b4', '#149468', '#3cd69a', '#0a7052', '#e6fff0', '#9cffc4']
-  }
-};
-
-const METALS = {
-  brass: { hi: '#fff4c4', l: '#f0c862', m: '#bb8434', d: '#6b4316', e: '#382006' },
-  copper: { hi: '#ffe0c2', l: '#ee9a5e', m: '#bc6129', d: '#74300f', e: '#371606' },
-  iron: { hi: '#c8cdd2', l: '#8b949c', m: '#565e66', d: '#2a3036', e: '#111417' },
-  steel: { hi: '#ffffff', l: '#cfdbe2', m: '#8a9da9', d: '#46545f', e: '#1f2930' },
-  gold: { hi: '#fff8cf', l: '#ffdc6a', m: '#e8a622', d: '#8f530b', e: '#4c2a04' },
-  licorice: { hi: '#9674aa', l: '#5c3c6c', m: '#33203c', d: '#1b0f22', e: '#0c0611' },
-  royalGold: { hi: '#fffbe2', l: '#ffe27a', m: '#eeb32a', d: '#9a5d0a', e: '#4f2c03' },
-  roseBrass: { hi: '#ffe6d8', l: '#f2ab90', m: '#c06f58', d: '#74382a', e: '#3a1912' },
-  darkBronze: { hi: '#f8d69c', l: '#c08b4c', m: '#7a5128', d: '#3d2610', e: '#1a0e05' }
-};
-
-const METALS_RGB = {};
-(function () {
-  for (const name in METALS) {
-    const m = METALS[name], out = {};
-    for (const k in m) out[k] = hex(m[k]) || [128, 128, 128];
-    METALS_RGB[name] = out;
-  }
-})();
-
-const DEFAULTS = { dot: 'dot-lime', sweeper: 'sweeper-licorice', coin: 'coin-drop', theme: 'theme-candy', trail: 'trail-none' };
-const SWEEPER_KIND = { rope: 0, cane: 1, worm: 2, mint: 3, swirl: 4, taffy: 5, gold: 6 };
-const COIN_KIND = { drop: 0, lemon: 1, wrapped: 2, sprinkles: 3, cherry: 4 };
-const TRAIL_MODE = { none: 0, sparkle: 1, goo: 2, bubbles: 3, fizz: 4 };
-const DOT_DEFAULT = { m: [141, 255, 58], l: [230, 255, 194], d: [60, 154, 18], g: [196, 255, 107], chew: 1, gloss: 0.95, grain: 0.08 };
-const COIN_DEFAULT = { m: [255, 224, 102], l: [255, 255, 255], d: [255, 159, 28], g: [255, 246, 176] };
-const TRAIL_DEFAULT = { m: [255, 224, 102], l: [255, 255, 255], d: [255, 159, 28], g: [255, 246, 176] };
-const COIN_FALLBACK = [
-  ['#ff9f1c', '#fff0a8', '#c25e00'], ['#ffe14a', '#fffbd1', '#c79a00'], ['#b06bff', '#f1dcff', '#5f2bb8'],
-  ['#ff6fb5', '#fff6fb', '#a82a6b'], ['#e01b3f', '#ff9bb0', '#7d0a24']
-];
-const TRAIL_FALLBACK = [
-  ['#e8d9b0', '#ffffff', '#7a6a4a'], ['#ffe066', '#ffffff', '#ff9f1c'], ['#9cff4f', '#e9ffc4', '#3d8a1e'],
-  ['#7fe9ff', '#e8fbff', '#2a8fc0'], ['#ff7ad9', '#fff0fa', '#a02b8a']
-];
-
-function themeKnown(id) { return typeof id === 'string' && !!THEMES[id]; }
-
-function themePalette(id) {
-  const e = THEMES[id] || THEMES['theme-candy'];
-  const col = (v, fb) => hex(v) || fb;
-  const fl = Array.isArray(e.flame) ? e.flame.map((c) => hex(c) || [255, 255, 255]) : null;
-  const wx = Array.isArray(e.wax) ? e.wax.map((c) => hex(c) || [255, 255, 255]) : null;
-  return {
-    key: THEMES[id] ? id : 'theme-candy',
-    woodTop: col(e.woodTop, [107, 63, 29]), woodMid: col(e.woodMid, [85, 48, 26]), woodBot: col(e.woodBot, [47, 24, 11]),
-    grainDark: col(e.grainDark, [31, 13, 5]), grainLight: col(e.grainLight, [185, 128, 70]),
-    lamp: col(e.lamp, [255, 210, 138]), lampA: Number(e.lampA) || 0.4,
+/*R14F01*/
 
 /*R14F02*/
 
@@ -121,7 +24,154 @@ function themePalette(id) {
 
 /*R14F12*/
 
-/*R14F13*/
+        st.setProperty('--accent-strong', toHex(accentStrong));
+      }
+    } catch (err) { /* ignore */ }
+  }
+
+  // ------------------------------------------------------------ layout
+  function layout() {
+    let w = (typeof window !== 'undefined' && window.innerWidth) || 360;
+    let h = (typeof window !== 'undefined' && window.innerHeight) || 640;
+    let ox = 0, oy = 0;
+    try {
+      const r = canvas.getBoundingClientRect();
+      if (r && r.width > 0 && r.height > 0) { w = r.width; h = r.height; ox = r.left || 0; oy = r.top || 0; }
+    } catch (err) { /* ignore */ }
+    w = Math.max(200, Math.round(w)); h = Math.max(200, Math.round(h));
+    const dpr = Math.min(2, Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (canvas.width !== pw) canvas.width = pw;
+    if (canvas.height !== ph) canvas.height = ph;
+    const ss = readSafeArea();
+    const ui = clamp(Math.min(w, h) / 390, 0.8, 1.3);
+    const wide = h >= 0.95 * w;
+    const margin = Math.max(12, 16 * ui);
+    const hb = hudBottom();
+    const topY = hb > 0 ? hb - oy + 112 * ui : ss.top + 138 * ui;
+    const fuseY = hb > 0 ? hb - oy + 9 * ui : ss.top + 12 * ui + 11 + 3 + clamp(0.076 * w, 27, 38) + 10;
+    const botY = wide ? ss.bottom + 136 * ui + 24 : Math.max(ss.bottom, 12) + 18;
+    const availW = Math.max(80, w - ss.left - ss.right - 2 * margin);
+    const availH = Math.max(80, h - topY - botY);
+    const R = Math.max(40, Math.min(availW, availH) / 2);
+    B = {
+      w: w, h: h, dpr: dpr, ox: ox, oy: oy, cx: ss.left + margin + availW / 2, cy: topY + availH / 2,
+      R: R, s: R / ARENA, ui: ui, ss: ss, hudY: fuseY
+    };
+    buildScene();
+    try { hideSpillOverlay(); } catch (err) { /* ignore */ }
+  }
+
+  function queueLayout() {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    const run = function () { resizeQueued = false; try { layout(); } catch (err) { /* ignore */ } };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+    else if (typeof setTimeout === 'function') setTimeout(run, 50);
+  }
+  try {
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('resize', queueLayout, { passive: true });
+      window.addEventListener('orientationchange', queueLayout, { passive: true });
+    }
+  } catch (err) { /* ignore */ }
+  // ------------------------------------------------------------ particles, rings, shake
+  function shake(mag, dur) {
+    const cur = shakeDur > 0 ? shakeMag * Math.pow(Math.max(0, 1 - shakeT / shakeDur), 2) : 0;
+    if (mag >= cur) { shakeMag = mag; shakeT = 0; shakeDur = dur; }
+  }
+  function addRing(x, y, r0, r1, life, rgb, w, delay) {
+    if (rings.length > 40) rings.shift();
+    rings.push({ x: x, y: y, r0: r0, r1: r1, l: life, m: life, rgb: rgb, w: w, d: delay || 0 });
+  }
+  function addPart(p) {
+    if (parts.length >= MAX_PARTS) parts.shift();
+    p.m = p.l;
+    if (p.age == null) p.age = 0;
+    parts.push(p);
+  }
+  function addParts(x, y, n, vLo, vHi, lLo, lHi, zLo, zHi, rgb, d, k, extra) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * TAU, v = rand(vLo, vHi);
+      const p = {
+        x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: rand(lLo, lHi), m: 0, z: rand(zLo, zHi),
+        rgb: rgb, d: d, k: k || 0, g: 0, rot: 0, vr: 0, age: 0
+      };
+      if (extra) {
+        for (const key in extra) if (key !== 'spin') p[key] = extra[key];
+        if (extra.spin) { p.rot = rand(0, TAU); p.vr = rand(-9, 9) * extra.spin; }
+      }
+      addPart(p);
+    }
+  }
+
+  function stepParticles(dt) {
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const a = parts[i];
+      if (a.k === 5) {
+        a.age += dt;
+        if (a.age <= a.dl) { a.x = a.sx; a.y = a.sy; a.l = 1; continue; }
+        const o = clamp((a.age - a.dl) / a.dur, 0, 1), s = o * o * (3 - 2 * o), n = 1 - s;
+        a.x = n * n * a.sx + 2 * n * s * a.bx + s * s * a.tx;
+        a.y = n * n * a.sy + 2 * n * s * a.by + s * s * a.ty;
+        a.l = 1 - o;
+        a.rot += (a.vr || 0) * dt;
+        if (o >= 1) {
+          addParts(a.tx, a.ty, 3, 6, 24, .14, .3, .9, 1.7, [255, 236, 170], .9, 11);
+          addRing(a.tx, a.ty, 1, 7, .22, accent, 1.2);
+          scorePulse = Math.max(scorePulse, .8);
+          parts.splice(i, 1);
+        }
+        continue;
+      }
+      a.l -= dt;
+      if (a.l <= 0) { parts.splice(i, 1); continue; }
+      a.age += dt;
+      a.x += a.vx * dt; a.y += a.vy * dt;
+      if (a.g) a.vy += a.g * dt;
+      const damp = Math.pow(a.d, 60 * dt);
+      a.vx *= damp; a.vy *= damp;
+      if (a.vr) a.rot += a.vr * dt;
+      if (a.k !== 7 && a.k !== 13) {
+        const r2 = a.x * a.x + a.y * a.y;
+        if (r2 > 9604) {
+          const k = 98 / Math.sqrt(r2);
+          a.x *= k; a.y *= k;
+          if (a.k === 12) { a.vx = -a.vx * .45; a.vy = -a.vy * .45; }
+          else { a.vx *= .5; a.vy *= .5; }
+        }
+      }
+    }
+  }
+
+  function stepRings(dt) {
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const a = rings[i];
+      if (a.d > 0) a.d -= dt;
+      else { a.l -= dt; if (a.l <= 0) rings.splice(i, 1); }
+    }
+  }
+
+  function stepTimers(dt) {
+    if (shakeDur > 0) { shakeT += dt; if (shakeT >= shakeDur) { shakeDur = 0; shakeMag = 0; shakeT = 0; } }
+    if (hitFlash > 0) hitFlash = Math.max(0, hitFlash - 3.4 * dt);
+    if (bankFlash > 0) bankFlash = Math.max(0, bankFlash - 2.6 * dt);
+    if (trayFlash > 0) trayFlash = Math.max(0, trayFlash - 2.2 * dt);
+    if (bankBeat > 0) bankBeat = Math.max(0, bankBeat - dt);
+    if (scorePulse > 0) scorePulse = Math.max(0, scorePulse - 4.5 * dt);
+    if (potPulse > 0) potPulse = Math.max(0, potPulse - 4.5 * dt);
+    if (coinPulse > 0) coinPulse = Math.max(0, coinPulse - 5 * dt);
+    if (munch > 0) munch = Math.max(0, munch - 3.2 * dt);
+    if (gracePop > 0) gracePop = Math.max(0, gracePop - dt);
+    if (tierPulse > 0) tierPulse = Math.max(0, tierPulse - 3.5 * dt);
+    if (tierFlash > 0) tierFlash = Math.max(0, tierFlash - 2.4 * dt);
+    if (fuseOut > 0) fuseOut = Math.max(0, fuseOut - .55 * dt);
+    if (nearGlow > 0) nearGlow = Math.max(0, nearGlow - 2.4 * dt);
+    if (nearCool > 0) nearCool = Math.max(0, nearCool - dt);
+  }
+
+  // ------------------------------------------------------------ pile
+  function pileSlot(t) {
 
 /*R14F14*/
 
