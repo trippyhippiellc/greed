@@ -80,7 +80,7 @@
   #ready-overlay { padding-bottom: calc(var(--safe-bottom) + 6px); }
 }
 
-/* ===== Round 7: menu around the glass jar ===== */
+/* ===== Round 7: menu around the coin tray ===== */
 
 .screen--menu { padding-left: calc(var(--safe-left) + 14px); padding-right: calc(var(--safe-right) + 14px); }
 .menu { max-width: 460px; padding: 8px 4px 6px; gap: 10px; border-radius: 0; background: none; box-shadow: none; }
@@ -88,9 +88,10 @@
 .menu-tagline { margin: 0; max-width: none; font-size: 13.5px; font-weight: 800; line-height: 1.3; color: var(--ink-soft); white-space: nowrap; }
 @media (max-width: 350px) { .menu-tagline { white-space: normal; } }
 
-/* Menu jar: a small canvas drawn like the in-game jar. Open glass mouth, thin
-   grey-green lip, no lid. index.html paints it (inline script); src/coin_shop.js
-   calls GREED_PAINT_MENU_JAR when the jar finish changes. */
+/* Menu tray: a small top-down canvas drawn like the in-game coin tray: wooden rim
+   with a brass inlay, dark lined floor, cast shadow, gold coins and the gummy dot.
+   index.html paints it (inline script); src/coin_shop.js calls GREED_PAINT_MENU_JAR
+   when the theme or tray finish changes. */
 .menu-jar { position: relative; width: 176px; height: 156px; margin: 2px auto 0; flex: none; }
 .menu-jar-canvas { display: block; width: 100%; height: 100%; }
 
@@ -182,7 +183,7 @@
 #end-achievements-wrap .end-reward-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 #end-achievements-wrap .end-reward-value { margin-left: auto; flex: none; font-size: 10.5px; }
 
-/* Short phones: keep the jar but give the menu room. */
+/* Short phones: keep the tray but give the menu room. */
 @media (max-height: 700px) {
   .menu-jar { width: 148px; height: 131px; }
   .menu { gap: 8px; }
@@ -345,4 +346,5 @@
 
 /* Premium themes (Coin Shop). feel.js now knows the gold-theme-* ids and draws
    them itself (wood, lamp, wax, accent), so no canvas filter or accent override
-   is needed here. The menu jar repaints from data-gold-jar in src/coin_shop.js. */
+   is needed here. The menu tray repaints from data-gold-theme, data-gold-jar and
+   greed.equipped in src/coin_shop.js. */
