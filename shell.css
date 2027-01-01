@@ -88,52 +88,10 @@
 .menu-tagline { margin: 0; max-width: none; font-size: 13.5px; font-weight: 800; line-height: 1.3; color: var(--ink-soft); white-space: nowrap; }
 @media (max-width: 350px) { .menu-tagline { white-space: normal; } }
 
-/* Glass jar drawn in CSS. If styles.css draws the jar, these rules can be removed. */
+/* Menu jar: a small canvas drawn like the in-game jar. Open glass mouth, thin
+   grey-green lip, no lid. src/coin_shop.js paints it (menu jar art section). */
 .menu-jar { position: relative; width: 176px; height: 156px; margin: 2px auto 0; flex: none; }
-.jar-shadow {
-  position: absolute; left: 20px; right: 20px; bottom: 0; height: 14px; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(150, 80, 50, 0.3), rgba(150, 80, 50, 0));
-}
-.jar-body {
-  position: absolute; left: 20px; top: 32px; width: 136px; height: 122px; overflow: hidden;
-  border-radius: 24px 24px 40px 40px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.9) 0%, rgba(226, 244, 247, 0.55) 28%, rgba(176, 222, 232, 0.3) 56%, rgba(255, 230, 200, 0.36) 100%);
-  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.82), inset 0 0 0 4.5px rgba(120, 80, 70, 0.16),
-    inset -10px -14px 20px rgba(120, 170, 190, 0.2), inset 10px 12px 18px rgba(255, 255, 255, 0.55),
-    0 10px 18px rgba(120, 70, 45, 0.16);
-}
-.jar-body::before {
-  content: ""; position: absolute; left: 14px; top: 16px; width: 15px; height: 66px; border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
-  transform: rotate(4deg);
-}
-.jar-lid {
-  position: absolute; left: 34px; top: 12px; z-index: 2; width: 108px; height: 26px; border-radius: 11px 11px 7px 7px;
-  background: linear-gradient(180deg, #ffd68e 0%, #f0a24e 62%, #d0783a 100%);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), inset 0 -3px 0 rgba(120, 50, 20, 0.24), 0 4px 6px rgba(130, 70, 40, 0.2);
-}
-.jar-lid::after {
-  content: ""; position: absolute; left: 8px; right: 8px; top: 9px; height: 3px; border-radius: 3px; background: rgba(140, 70, 30, 0.22);
-}
-.jar-gummy {
-  position: absolute; left: 16px; bottom: 8px; z-index: 1; width: 36px; height: 30px; transform: rotate(-8deg);
-  border-radius: 46% 54% 50% 50% / 55% 52% 48% 45%;
-  background: radial-gradient(55% 50% at 34% 28%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 70%),
-    linear-gradient(160deg, #ff8fa8, #e8476a 70%, #b52b56);
-  box-shadow: 0 3px 0 rgba(140, 30, 60, 0.25);
-}
-.jar-coin {
-  position: absolute; z-index: 1; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff5b8 0%, #ffd166 48%, #e09a1e 100%);
-  box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, 0.45), inset 0 -3px 0 rgba(160, 90, 10, 0.35), 0 3px 0 rgba(140, 80, 20, 0.22);
-}
-.jar-coin--a { right: 20px; bottom: 9px; width: 26px; height: 26px; }
-.jar-coin--b { right: 44px; bottom: 24px; width: 20px; height: 20px; }
-.jar-dot {
-  position: absolute; left: 60px; bottom: 36px; z-index: 2; width: 18px; height: 18px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff, #ffd166 48%, #ff8c4a 100%);
-  box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.28), 0 0 14px rgba(255, 150, 80, 0.6);
-}
+.menu-jar-canvas { display: block; width: 100%; height: 100%; }
 
 /* Challenge line from a ?beat= link. */
 .menu-challenge {
@@ -225,12 +183,7 @@
 
 /* Short phones: keep the jar but give the menu room. */
 @media (max-height: 700px) {
-  .menu-jar { width: 152px; height: 134px; transform-origin: 50% 50%; }
-  .menu-jar .jar-body { left: 14px; top: 28px; width: 124px; height: 106px; }
-  .menu-jar .jar-lid { left: 28px; top: 9px; width: 96px; height: 23px; }
-  .menu-jar .jar-dot { left: 53px; bottom: 30px; }
-  .menu-jar .jar-coin--a { right: 16px; bottom: 8px; }
-  .menu-jar .jar-coin--b { right: 38px; bottom: 22px; }
+  .menu-jar { width: 148px; height: 131px; }
   .menu { gap: 8px; }
 }
 
@@ -387,32 +340,6 @@
 .coin-shop .shop-msg.is-error { color: #b3182c; box-shadow: inset 0 0 0 1.5px rgba(var(--danger-rgb), 0.55); }
 .coin-shop .shop-msg.is-ok { color: #8f5a12; box-shadow: inset 0 0 0 1.5px rgba(196, 134, 34, 0.85); }
 
-/* Premium themes (Coin Shop). feel.js only knows the standard theme ids, so the
-   equipped premium theme sets its own arena colour and gold accent here. */
-/* feel.js writes --accent inline from its standard theme table, so premium themes
-   use !important here to win over that inline value. */
-html[data-gold-theme="royal"] { --accent: #ffd76a !important; --accent-rgb: 255, 215, 106 !important; --accent-strong: #a86200 !important; }
-html[data-gold-theme="royal"] #game-canvas { filter: sepia(0.3) saturate(1.6) brightness(1.06) contrast(1.04); }
-html[data-gold-theme="ruby"] { --accent: #ff8aa6 !important; --accent-rgb: 255, 138, 166 !important; --accent-strong: #a83050 !important; }
-html[data-gold-theme="ruby"] #game-canvas { filter: hue-rotate(-34deg) saturate(1.55) brightness(1.05) contrast(1.06); }
-html[data-gold-theme="emerald"] { --accent: #7ff0b4 !important; --accent-rgb: 127, 240, 180 !important; --accent-strong: #0f7a5a !important; }
-html[data-gold-theme="emerald"] #game-canvas { filter: hue-rotate(86deg) saturate(1.4) brightness(1.05) contrast(1.05); }
-
-/* Premium jar finishes (Coin Shop): repaint the menu jar. */
-html[data-gold-jar="gilded"] .screen--menu .jar-body {
-  background: linear-gradient(160deg, rgba(255, 252, 236, 0.92) 0%, rgba(255, 226, 150, 0.6) 30%, rgba(240, 178, 62, 0.45) 62%, rgba(255, 240, 200, 0.5) 100%);
-  box-shadow: inset 0 0 0 3px rgba(255, 246, 214, 0.9), inset 0 0 0 4.5px rgba(150, 92, 20, 0.36), inset -10px -14px 20px rgba(190, 130, 36, 0.28),
-    inset 10px 12px 18px rgba(255, 255, 255, 0.6), 0 10px 18px rgba(120, 70, 20, 0.22), 0 0 22px rgba(255, 210, 110, 0.45);
-}
-html[data-gold-jar="gilded"] .screen--menu .jar-lid {
-  background: linear-gradient(180deg, #fffbe0 0%, #ffe07a 34%, #e2a52e 70%, #9a6212 100%);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), inset 0 -4px 0 rgba(110, 60, 10, 0.45), 0 4px 8px rgba(40, 20, 6, 0.35), 0 0 14px rgba(255, 214, 110, 0.6);
-}
-html[data-gold-jar="obsidian"] .screen--menu .jar-body {
-  background: linear-gradient(160deg, rgba(150, 132, 170, 0.6) 0%, rgba(66, 52, 78, 0.78) 32%, rgba(26, 18, 34, 0.88) 66%, rgba(70, 52, 84, 0.6) 100%);
-  box-shadow: inset 0 0 0 3px rgba(255, 226, 150, 0.55), inset 0 0 0 4.5px rgba(10, 6, 14, 0.7), inset -10px -14px 20px rgba(0, 0, 0, 0.4),
-    inset 10px 12px 18px rgba(210, 190, 230, 0.28), 0 10px 18px rgba(10, 6, 2, 0.4), 0 0 20px rgba(150, 110, 200, 0.35);
-}
-html[data-gold-jar="obsidian"] .screen--menu .jar-lid {
-  background: linear-gradient(180deg, #fff3c0 0%, #e8c25a 34%, #b98a2e 72%, #6b4a16 100%);
-}
+/* Premium themes (Coin Shop). feel.js now knows the gold-theme-* ids and draws
+   them itself (wood, lamp, wax, accent), so no canvas filter or accent override
+   is needed here. The menu jar repaints from data-gold-jar in src/coin_shop.js. */
