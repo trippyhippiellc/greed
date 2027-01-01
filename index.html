@@ -49,6 +49,11 @@
         var dpr = Math.max(1, Math.min(3, Math.round((window.devicePixelRatio || 1) * 2) / 2));
         var cw = Math.round(W * dpr), ch = Math.round(H * dpr);
         if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+        // Pin the on-screen size here, so a phone with an old cached shell.css
+        // can never show the jar at full backing-store pixels.
+        var small = (window.innerHeight || 0) <= 700;
+        canvas.style.width = (small ? 148 : 176) + 'px';
+        canvas.style.height = (small ? 131 : 156) + 'px';
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, W, H);
         var gilded = jarKey === 'gilded';
