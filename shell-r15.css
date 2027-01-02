@@ -29,41 +29,19 @@
   --sh-label: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
-html, body { background: #150a05; color: var(--sh-cream); }
+html, body { background: #0e0604; color: var(--sh-cream); }
+/* Painted table (img/table.avif): full bleed, cropped to cover the screen on every screen. */
 .app {
-  background: #1a0c07;
-  background-image: none;
+  background: #120905 url('img/table.avif') center center / cover no-repeat;
 }
-.stage { background: #1a0c07; background-image: none; }
+.stage { background: transparent; background-image: none; }
 .screen--menu, .screen--shop, .screen--coin-shop, .screen--achievements, .screen--end {
   background: transparent;
   background-image: none;
 }
-#greed-menu-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  pointer-events: none;
-}
 
 /* ---------- Chosen type: slab display with ink edge and hard drop shadow ---------- */
 .screen .shop-title, .screen .achievements-title, .screen .end-title, #screen-menu .menu-title {
-  font-family: var(--sh-slab);
-  font-weight: 400;
-  letter-spacing: 0.045em;
-  background: linear-gradient(180deg, #f8eacb 0%, #f3ddab 26%, #e6bd73 52%, #cb9847 76%, #b07f36 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.4px var(--sh-ink-edge);
-  paint-order: stroke fill;
-  filter: drop-shadow(2px 2px 0 #140805) drop-shadow(4px 4px 0 rgba(8, 4, 2, 0.6));
-}
-#screen-menu .menu-title {
   position: relative;
   margin: 0;
   padding: 2px 0 10px;
@@ -72,8 +50,22 @@ html, body { background: #150a05; color: var(--sh-cream); }
   letter-spacing: 0.055em;
   text-indent: 0.055em;
   transform: rotate(-1.2deg);
-  -webkit-text-stroke: 1.8px var(--sh-ink-edge);
-  filter: drop-shadow(2px 2px 0 #140805) drop-shadow(5px 5px 0 #3a1010) drop-shadow(7px 8px 0 rgba(8, 4, 2, 0.55));
+  /* Foil face: cream top bevel, brass mid, amber low, with faint hand-rubbed streaks. */
+  background:
+    repeating-linear-gradient(101deg, rgba(255, 250, 232, 0.16) 0 2px, rgba(108, 60, 14, 0.13) 2px 5px, rgba(255, 255, 255, 0) 5px 12px),
+    linear-gradient(180deg, #fff8e2 0%, #fbe6b0 14%, #f1c56c 34%, #da9d3d 58%, #b37420 80%, #87500f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 3.2px var(--sh-ink-edge);
+  paint-order: stroke fill;
+  /* Ink rim thicker on the lower right (hand-cut, uneven) and a hard block shadow on the wood. */
+  filter:
+    drop-shadow(1.6px 0.4px 0 #150905)
+    drop-shadow(0.3px 1.8px 0 #150905)
+    drop-shadow(1.6px 2.2px 0 #120705)
+    drop-shadow(2.4px 3.2px 0 #0a0402);
 }
 #screen-menu .menu-title::after {
   content: "";
@@ -81,11 +73,11 @@ html, body { background: #150a05; color: var(--sh-cream); }
   left: 50%;
   bottom: -3px;
   width: min(78%, 250px);
-  height: 9px;
+  height: 10px;
   transform: translateX(-50%) rotate(0.9deg);
   background:
-    linear-gradient(180deg, #e7c176 0 2.4px, rgba(0, 0, 0, 0) 2.4px 4.6px, #9b6a2a 4.6px 6.4px, rgba(0, 0, 0, 0) 6.4px) center / 100% 100% no-repeat;
-  filter: drop-shadow(0 2px 0 #120805);
+    linear-gradient(180deg, #f6d892 0 2.6px, rgba(0, 0, 0, 0) 2.6px 5px, #a26e2a 5px 6.8px, rgba(0, 0, 0, 0) 6.8px) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 0 #120805) drop-shadow(1px 3px 0 rgba(8, 4, 2, 0.55));
   pointer-events: none;
 }
 
@@ -335,84 +327,85 @@ html, body { background: #150a05; color: var(--sh-cream); }
 /* ---------- In-play HUD: oxblood and ink plate, stamped brass POT tag ---------- */
 .hud-top {
   position: relative;
-  width: min(100%, 360px);
-  max-width: 360px;
-  padding: 8px 14px 9px;
+  width: min(100%, 372px);
+  max-width: 372px;
+  padding: 10px 16px 11px;
   border: 2px solid #120805;
-  border-radius: 10px;
+  border-radius: 12px;
   background:
     repeating-linear-gradient(93deg, rgba(10, 5, 3, 0.16) 0 1px, rgba(0, 0, 0, 0) 1px 9px),
-    linear-gradient(180deg, #451317 0%, #300c10 56%, #200709 100%);
+    linear-gradient(180deg, #4c1519 0%, #330d11 56%, #210709 100%);
   box-shadow:
-    inset 0 0 0 1px #8a5f27,
-    inset 0 2px 0 rgba(246, 222, 164, 0.16),
-    inset 0 -4px 0 rgba(10, 4, 3, 0.4),
-    0 4px 0 #120805,
-    0 6px 0 rgba(8, 4, 2, 0.45);
+    inset 0 0 0 1px #9a6c2d,
+    inset 0 2px 0 rgba(246, 222, 164, 0.18),
+    inset 0 -5px 0 rgba(10, 4, 3, 0.42),
+    0 5px 0 #120805,
+    0 7px 0 rgba(8, 4, 2, 0.5);
 }
 .hud-top::after {
   content: "";
   position: absolute;
   inset: -5px;
-  border-radius: 13px;
+  border-radius: 15px;
   border: 2px solid #f0684c;
   pointer-events: none;
   opacity: 0;
   box-shadow: 0 3px 0 rgba(8, 4, 2, 0.5);
   transition: opacity 0.1s ease;
 }
+.hud-cell { gap: 5px; padding: 0 2px; }
 .hud-tag {
   font-family: var(--sh-label);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   line-height: 1;
-  letter-spacing: 0.2em;
-  color: #c39a58;
-  padding: 0 2px;
+  letter-spacing: 0.16em;
+  color: #efcf92;
+  padding: 0 2px 1px;
   text-shadow: 0 1px 0 #120805;
 }
 .hud-value { font-family: var(--sh-slab); font-weight: 400; line-height: 0.95; font-variant-numeric: tabular-nums; }
 .hud-score {
   order: 2;
-  font-size: clamp(31px, 9.4vw, 42px);
-  color: var(--sh-cream);
-  text-shadow: 0 2px 0 #120805;
+  font-size: clamp(38px, 11vw, 52px);
+  color: #f7e8ca;
+  text-shadow: 0 3px 0 #120805;
 }
 .hud-pot {
   order: 2;
   position: relative;
   display: inline-block;
-  min-width: 64px;
-  padding: 3px 12px 4px;
-  border-radius: 6px;
-  font-size: clamp(29px, 8.8vw, 40px);
+  min-width: 88px;
+  padding: 4px 16px 6px;
+  border-radius: 8px;
+  font-size: clamp(36px, 10.6vw, 50px);
   text-align: center;
-  color: #23100a;
-  background: linear-gradient(180deg, #efd190 0%, #dcab5a 52%, #bb8438 100%);
+  color: #1c0b05;
+  background: linear-gradient(180deg, #fce6ae 0%, #eec068 48%, #cd9846 100%);
   box-shadow:
-    inset 0 2px 0 rgba(255, 246, 214, 0.72),
-    inset 0 0 0 1px #7c4f1c,
-    inset 0 -3px 0 rgba(84, 50, 16, 0.38),
-    0 3px 0 #5a350f,
-    0 5px 0 rgba(8, 4, 2, 0.45);
-  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.5);
+    inset 0 2px 0 rgba(255, 248, 220, 0.82),
+    inset 0 0 0 2px #2a1608,
+    inset 0 -4px 0 rgba(96, 56, 16, 0.42),
+    0 3px 0 #4a2a0c,
+    0 6px 0 rgba(8, 4, 2, 0.5);
+  text-shadow: 0 1px 0 rgba(255, 242, 206, 0.55);
 }
 .hud-pot::after { content: none; display: none; }
 .hud-tier {
   order: 2;
   display: inline-block;
-  font-size: clamp(23px, 6.8vw, 31px);
+  font-size: clamp(28px, 7.8vw, 36px);
   color: var(--sh-brass-hi);
   text-shadow: 0 2px 0 #120805;
 }
 .hud.is-danger .hud-top::after { opacity: 1; animation: hud-danger 0.46s ease-in-out infinite alternate; }
 .hud.is-danger .hud-pot {
   animation: none;
-  background: linear-gradient(180deg, #ffd9a0 0%, #f09058 55%, #c2502c 100%);
-  box-shadow: inset 0 2px 0 rgba(255, 244, 220, 0.72), inset 0 0 0 1px #6d2410, inset 0 -3px 0 rgba(80, 24, 10, 0.4), 0 3px 0 #5a1c0e;
+  background: linear-gradient(180deg, #ffdca8 0%, #f2925a 55%, #c4502c 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 244, 220, 0.72), inset 0 0 0 2px #6d2410, inset 0 -4px 0 rgba(80, 24, 10, 0.42), 0 3px 0 #5a1c0e, 0 6px 0 rgba(8, 4, 2, 0.5);
 }
 .hud.is-danger .hud-tag { color: #ffb59c; }
-.hud.is-danger .hud-score { color: #ffe3d4; text-shadow: 0 2px 0 #120805; }
+.hud.is-danger .hud-score { color: #ffe3d4; text-shadow: 0 3px 0 #120805; }
 .hud.is-danger .hud-tier { color: #ffc9b0; }
 @keyframes hud-danger {
   from { opacity: 0.35; }
@@ -525,7 +518,7 @@ html, body { background: #150a05; color: var(--sh-cream); }
 /* ---------- Shared shell buttons and panels for shop, achievements, end ---------- */
 .screen .btn {
   color: var(--sh-cream);
-  background: linear-gradient(180deg, #4f171a 0%, #3a1014 56%, #2a0b0e 100%);
+  background: linear-gradient(180deg, #4f171a 0%, #3a1014 56%, #2e0b0e 100%);
   border: 2px solid #120805;
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px #8a5f27, inset 0 2px 0 rgba(246, 222, 164, 0.14), 0 4px 0 #120805, 0 6px 0 rgba(8, 4, 2, 0.4);
@@ -576,8 +569,8 @@ html, body { background: #150a05; color: var(--sh-cream); }
   box-shadow: none;
 }
 .screen .shop::after, .screen .achievements::after, .screen .end-panel::after { opacity: 0.75; }
-.screen .shop-title, .screen .achievements-title { font-size: clamp(26px, 7.6vw, 36px); line-height: 1.02; }
-.screen .end-title { font-size: clamp(27px, 8.2vw, 36px); line-height: 1; }
+.screen .shop-title, .screen .achievements-title { font-size: clamp(26px, 7.6vw, 36px); line-height: 1.02; -webkit-text-stroke-width: 1.8px; }
+.screen .end-title { font-size: clamp(27px, 8.2vw, 36px); line-height: 1; -webkit-text-stroke-width: 1.8px; }
 #screen-end .end-reason, .screen .shop-sub, .screen .achievements-sub, .screen .coin-sub {
   color: #e3cda6;
   font-family: var(--sh-label);
@@ -626,7 +619,7 @@ html, body { background: #150a05; color: var(--sh-cream); }
 
 /* Coin Shop header: keep the slab title whole beside the gold pill on narrow phones. */
 #screen-coin-shop .shop-head { gap: 6px; }
-#screen-coin-shop .coin-shop-title { font-size: clamp(21px, 6vw, 28px); letter-spacing: 0.03em; white-space: nowrap; }
+#screen-coin-shop .coin-shop-title { font-size: clamp(21px, 6vw, 28px); letter-spacing: 0.03em; white-space: nowrap; -webkit-text-stroke-width: 1.5px; }
 @media (max-width: 430px) {
   #screen-coin-shop .gold-pill .gold-pill-label { display: none; }
 }
@@ -662,7 +655,7 @@ html, body { background: #150a05; color: var(--sh-cream); }
   font-weight: 400;
   font-size: 15px;
   letter-spacing: 0.05em;
-  background: linear-gradient(180deg, #4f171a 0%, #3a1014 56%, #2a0b0e 100%);
+  background: linear-gradient(180deg, #4f171a 0%, #3a1014 56%, #2e0b0e 100%);
   box-shadow:
     inset 0 0 0 1px #8a5f27,
     inset 0 2px 0 rgba(246, 222, 164, 0.14),
