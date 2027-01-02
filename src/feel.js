@@ -162,7 +162,8 @@ function paintMenuJar15() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
   const look = r15MenuLook();
-  drawMenuTray15(ctx, { cx: 118, cy: 103, r: 100, theme: look.theme, finish: look.finish, coins: true, dot: true, menu: true, shadow: true });
+  // round 18: painted tray centred in the 236x210 jar box and fully inside it (rim 104.4 px < 105)
+  drawMenuTray15(ctx, { cx: 118, cy: 105, r: 96, theme: look.theme, finish: look.finish, coins: true, dot: true, menu: true, shadow: true });
 }
 
 function installR15Look() {

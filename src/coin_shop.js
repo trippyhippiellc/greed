@@ -143,7 +143,7 @@ if(!ctx)return;
 let W=236,H=210,dpr=Math.max(1,Math.min(3,Math.round((window.devicePixelRatio||1)*2)/2)),cw=Math.round(W*dpr),ch=Math.round(H*dpr);
 if(canvas.width!==cw||canvas.height!==ch)canvas.width=cw,canvas.height=ch;
 let small=(window.innerHeight||0)<=700;
-canvas.style.width=(small?178:236)+"px",canvas.style.height=(small?158:210)+"px",ctx.setTransform(dpr,0,0,dpr,0,0),ctx.clearRect(0,0,W,H),paintTrayImageLocal(ctx,{cx:118,cy:103,r:100})}
+canvas.style.width=(small?178:236)+"px",canvas.style.height=(small?158:210)+"px",ctx.setTransform(dpr,0,0,dpr,0,0),ctx.clearRect(0,0,W,H),paintTrayImageLocal(ctx,{cx:118,cy:105,r:96})}
 var tab="theme",openedFrom="menu";
 function safeGold(){try{return getGold()}catch(err){return 0}}
 function setMsg(text,tone){if(!el.coinShopMsg)return;

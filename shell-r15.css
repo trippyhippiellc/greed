@@ -30,9 +30,12 @@
 }
 
 html, body { background: #0e0604; color: var(--sh-cream); }
-/* Painted table (img/table.avif): full bleed, cropped to cover the screen on every screen. */
-.app {
-  background: #120905 url('img/table.avif') center center / cover no-repeat;
+/* Painted table (img/table.avif): round 18, overscaled 16% (116% box clipped by .app) so the
+   torn paper edge of the painting is always outside the window, any size or aspect. */
+.app { background: #120905; }
+.app::before {
+  content: ""; position: absolute; left: -8%; top: -8%; width: 116%; height: 116%;
+  pointer-events: none; background: #120905 url('img/table.avif') center center / cover no-repeat;
 }
 .stage { background: transparent; background-image: none; }
 .screen--menu, .screen--shop, .screen--coin-shop, .screen--achievements, .screen--end {
@@ -500,6 +503,13 @@ html, body { background: #0e0604; color: var(--sh-cream); }
   letter-spacing: 0.005em;
   text-shadow: none;
   transform: rotate(-0.6deg);
+}
+/* Round 18: ready slip in the lower tray (JS sets --ready-y), clear of the centre dot. The
+   ready-bob animation drives transform, so centre it with the separate translate property. */
+#ready-overlay { align-items: flex-start; justify-content: flex-start; padding: 0; }
+#ready-overlay .ready-line {
+  position: absolute; left: 50%; top: var(--ready-y, 62%); margin: 0;
+  width: max-content; max-width: min(88vw, 360px); translate: -50% -50%;
 }
 
 /* Toasts: ink tags with brass keyline. */
