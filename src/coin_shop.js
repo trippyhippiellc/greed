@@ -143,14 +143,14 @@ if(!ctx)return;
 let W=236,H=210,dpr=Math.max(1,Math.min(3,Math.round((window.devicePixelRatio||1)*2)/2)),cw=Math.round(W*dpr),ch=Math.round(H*dpr);
 if(canvas.width!==cw||canvas.height!==ch)canvas.width=cw,canvas.height=ch;
 let small=(window.innerHeight||0)<=700;
-canvas.style.width=(small?178:236)+"px",canvas.style.height=(small?158:210)+"px",ctx.setTransform(dpr,0,0,dpr,0,0),ctx.clearRect(0,0,W,H),paintTrayImageLocal(ctx,{cx:118,cy:103,r:100})}
+canvas.style.width=(small?178:236)+"px",canvas.style.height=(small?158:210)+"px",ctx.setTransform(dpr,0,0,dpr,0,0),ctx.clearRect(0,0,W,H),paintTrayImageLocal(ctx,{cx:118,cy:105,r:96})}
 var tab="theme",openedFrom="menu";
 function safeGold(){try{return getGold()}catch(err){return 0}}
 function setMsg(text,tone){if(!el.coinShopMsg)return;
 el.coinShopMsg.textContent=text,el.coinShopMsg.className="shop-msg coin-msg"+(tone?" is-"+tone:"")}
 function goldIcon(){let icon=document.createElement("span");
 return icon.className="gold-icon",icon.setAttribute("aria-hidden","true"),icon}
-function sparkle(ctx,x,y,r,color){ctx.fillStyle=color,ctx.beginPath(),ctx.moveTo(x,y-r),ctx.quadraticCurveTo(x+r*0.24,y-r*0.24,x+r,y),ctx.quadraticCurveTo(x+r*0.24,y+r*0.24,x,y+r),ctx.quadraticCurveTo(x-r*0.24,y+r*0.24,x-r,y),ctx.quadraticCurveTo(x-r*0.24,y-r*0.24,x,y-r),ctx.fill()}
+function sparkle(ctx,x,y,r,color){ctx.fillStyle=color,ctx.beginPath(),ctx.moveTo(x,y-r),ctx.quadraticCurveTo(x+r*0.24,y+r*0.24,x+r,y),ctx.quadraticCurveTo(x+r*0.24,y+r*0.24,x,y+r),ctx.quadraticCurveTo(x-r*0.24,y+r*0.24,x-r,y),ctx.quadraticCurveTo(x-r*0.24,y+r*0.24,x,y-r),ctx.fill()}
 function drawTrayPreview(canvas,item){let ctx=canvas.getContext?canvas.getContext("2d"):null;
 if(!ctx)return;
 if(canvas.width!==160||canvas.height!==128)canvas.width=160,canvas.height=128;
