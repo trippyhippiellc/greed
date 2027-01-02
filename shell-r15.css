@@ -30,9 +30,9 @@
 }
 
 html, body { background: #0e0604; color: var(--sh-cream); }
-/* Painted table (img/table.jpg): full bleed, cropped to cover the screen on every screen. */
+/* Painted table (img/table.avif): full bleed, cropped to cover the screen on every screen. */
 .app {
-  background: #120905 url('img/table.jpg') center center / cover no-repeat;
+  background: #120905 url('img/table.avif') center center / cover no-repeat;
 }
 .stage { background: transparent; background-image: none; }
 .screen--menu, .screen--shop, .screen--coin-shop, .screen--achievements, .screen--end {
@@ -518,7 +518,7 @@ html, body { background: #0e0604; color: var(--sh-cream); }
 /* ---------- Shared shell buttons and panels for shop, achievements, end ---------- */
 .screen .btn {
   color: var(--sh-cream);
-  background: linear-gradient(180deg, #4f171a 0%, #3a1014 56%, #2a0b0e 100%);
+  background: linear-gradient(180deg, #4f171a 0%, #3a1014 56%, #2e0b0e 100%);
   border: 2px solid #120805;
   border-radius: 8px;
   box-shadow: inset 0 0 0 1px #8a5f27, inset 0 2px 0 rgba(246, 222, 164, 0.14), 0 4px 0 #120805, 0 6px 0 rgba(8, 4, 2, 0.4);
