@@ -1,11 +1,12 @@
-// GREED feel.js (round 16): entry. Art lives in feel-base.js, feel-art.js and feel-render.js.
-// The scene is painted: img/table.avif is the table and img/tray.avif is the tray. No canvas code
-// draws the table or the tray. This file re-exports the audio bridge and the renderer, then
-// installs the painted-tray menu art (tray image + the gummy coins and the gummy dot on top).
+// GREED feel.js (round 17): entry. Art lives in feel-base.js, feel-paint.js and feel-render.js.
+// The scene is painted: img/table.avif is the table, img/tray.avif the tray, img/coin.avif the
+// coin, img/dot.avif the gummy dot and img/sweeper.avif the sweeper bar. No canvas code draws
+// any of them. This file re-exports the audio bridge and the renderer, then installs the
+// painted-tray menu art (tray image + painted coins and gummy on top).
 export { createAudio } from './feel-base.js';
 export { createRenderer } from './feel-render.js';
-import { TAU, DOT_DEFAULT, makeCanvas } from './feel-base.js';
-import { paintCrownCoin15, paintGummy15 } from './feel-art.js';
+import { TAU, makeCanvas } from './feel-base.js';
+import { r17MenuArt, r17OnArt } from './feel-paint.js';
 
 // ---------------------------------------------------------------- painted tray geometry (img/tray.avif, 1024x1024)
 // Measured on the painted image: tray centre (508, 510) px, outer rim radius 428 px.
@@ -39,14 +40,10 @@ function r16DrawPaintedTray(c) {
   return true;
 }
 
-const R15_COIN_FALLBACK = { m: [255, 178, 45], l: [255, 244, 190], d: [182, 93, 9], glow: [255, 218, 124] };
-const R15_GM = { m: DOT_DEFAULT.m, l: DOT_DEFAULT.l, d: DOT_DEFAULT.d, g: DOT_DEFAULT.g, gloss: DOT_DEFAULT.gloss };
-
 function r15MenuSprites() {
   if (r15Sprites) return r15Sprites;
   let coin = null, gummy = null;
-  try { coin = paintCrownCoin15(R15_COIN_FALLBACK); } catch (err) { coin = null; }
-  try { gummy = paintGummy15(R15_GM.m, R15_GM.l, R15_GM.d, R15_GM.gloss); } catch (err) { gummy = null; }
+  try { const a = r17MenuArt(); coin = a.coin; gummy = a.dot; } catch (err) { coin = null; gummy = null; }
   r15Sprites = { coin: coin, gummy: gummy };
   return r15Sprites;
 }
@@ -74,8 +71,8 @@ function r15MenuCoin(c, coin, x, y, faceR, rot) {
   c.fillStyle = 'rgba(8,4,2,0.52)';
   c.save(); c.translate(x - faceR * 0.3, y + faceR * 0.44); c.scale(1, 0.55); c.beginPath(); c.arc(0, 0, faceR * 1.02, 0, TAU); c.fill(); c.restore();
   c.translate(x, y); c.rotate(rot || 0);
-  const half = faceR * 1.28;
-  c.drawImage(coin.cv, -half, -half, half * 2, half * 2);
+  // painted coin (img/coin.avif): the coin is inscribed in the square sprite
+  c.drawImage(coin, -faceR, -faceR, faceR * 2, faceR * 2);
   c.restore();
 }
 
@@ -111,8 +108,8 @@ function r15RenderTray(c, ox, oy, R, shadow, coins, dot) {
     c.fillStyle = 'rgba(8,4,2,0.55)';
     c.save(); c.translate(-pr * 0.26, pr * 0.34); c.scale(1, 0.5); c.beginPath(); c.arc(0, 0, pr, 0, TAU); c.fill(); c.restore();
     if (sp.gummy) {
-      const bx = pr / 0.625;
-      c.drawImage(sp.gummy.cv, -bx, -bx, bx * 2, bx * 2);
+      // painted gummy (img/dot.avif): the ball is inscribed in the square sprite
+      c.drawImage(sp.gummy, -pr, -pr, pr * 2, pr * 2);
     } else {
       c.fillStyle = 'rgba(166, 255, 76, 1)'; c.beginPath(); c.arc(0, 0, pr, 0, TAU); c.fill();
     }
@@ -170,6 +167,8 @@ function paintMenuJar15() {
 
 function installR15Look() {
   r16LoadTray();
+  // repaint menu coins and gummy when the painted sprites arrive
+  try { r17OnArt(function () { r15Sprites = null; r15MenuCache.clear(); try { paintMenuJar15(); } catch (err) { /* ignore */ } }); } catch (err) { /* ignore */ }
   try {
     window.GREED_DRAW_TRAY = drawMenuTray15;
     window.GREED_PAINT_MENU_JAR = paintMenuJar15;
