@@ -121,7 +121,7 @@ let has=Map.prototype.has,get=Map.prototype.get;
 Map.prototype.has=function(key){if(typeof key==="string"&&key.startsWith("gold-")&&has.call(GOLD_BY_ID,key))return!0;
 return has.call(this,key)},Map.prototype.get=function(key){if(typeof key==="string"&&key.startsWith("gold-")&&has.call(GOLD_BY_ID,key))return get.call(GOLD_BY_ID,key);
 return get.call(this,key)}}catch(err){}}
-var TRAY_IMG=null,TRAY_READY=!1;try{TRAY_IMG=new Image(),TRAY_IMG.onload=function(){TRAY_READY=!0;try{paintMenuJar()}catch(err){}},TRAY_IMG.src="img/tray.jpg"}catch(err){}
+var TRAY_IMG=null,TRAY_READY=!1;try{TRAY_IMG=new Image(),TRAY_IMG.onload=function(){TRAY_READY=!0;try{paintMenuJar()}catch(err){}},TRAY_IMG.src="img/tray.avif"}catch(err){}
 function paintTrayImageLocal(ctx,opt){let o=opt||{},cx=Number(o.cx)||0,cy=Number(o.cy)||0,R=Math.max(8,Number(o.r)||60);if(!ctx||!TRAY_READY||!TRAY_IMG)return;ctx.save(),ctx.beginPath(),ctx.arc(cx,cy,R*0.9936,0,Math.PI*2),ctx.clip(),ctx.drawImage(TRAY_IMG,77,79,862,862,cx-R,cy-R,R*2,R*2),ctx.restore()}
 function trayEquippedRaw(){let raw=readRaw(KEY_EQUIPPED);
 if(!raw)return{};
