@@ -150,7 +150,7 @@ function setMsg(text,tone){if(!el.coinShopMsg)return;
 el.coinShopMsg.textContent=text,el.coinShopMsg.className="shop-msg coin-msg"+(tone?" is-"+tone:"")}
 function goldIcon(){let icon=document.createElement("span");
 return icon.className="gold-icon",icon.setAttribute("aria-hidden","true"),icon}
-function sparkle(ctx,x,y,r,color){ctx.fillStyle=color,ctx.beginPath(),ctx.moveTo(x,y-r),ctx.quadraticCurveTo(x+r*0.24,y+r*0.24,x+r,y),ctx.quadraticCurveTo(x+r*0.24,y+r*0.24,x,y+r),ctx.quadraticCurveTo(x-r*0.24,y+r*0.24,x-r,y),ctx.quadraticCurveTo(x-r*0.24,y+r*0.24,x,y-r),ctx.fill()}
+function sparkle(ctx,x,y,r,color){ctx.fillStyle=color,ctx.beginPath(),ctx.moveTo(x,y-r),ctx.quadraticCurveTo(x+r*0.24,y-r*0.24,x+r,y),ctx.quadraticCurveTo(x+r*0.24,y+r*0.24,x,y+r),ctx.quadraticCurveTo(x-r*0.24,y+r*0.24,x-r,y),ctx.quadraticCurveTo(x-r*0.24,y-r*0.24,x,y-r),ctx.fill()}
 function drawTrayPreview(canvas,item){let ctx=canvas.getContext?canvas.getContext("2d"):null;
 if(!ctx)return;
 if(canvas.width!==160||canvas.height!==128)canvas.width=160,canvas.height=128;
