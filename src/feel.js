@@ -1,5 +1,5 @@
 // GREED feel.js (round 16): entry. Art lives in feel-base.js, feel-art.js and feel-render.js.
-// The scene is painted: img/table.jpg is the table and img/tray.jpg is the tray. No canvas code
+// The scene is painted: img/table.avif is the table and img/tray.avif is the tray. No canvas code
 // draws the table or the tray. This file re-exports the audio bridge and the renderer, then
 // installs the painted-tray menu art (tray image + the gummy coins and the gummy dot on top).
 export { createAudio } from './feel-base.js';
@@ -7,7 +7,7 @@ export { createRenderer } from './feel-render.js';
 import { TAU, DOT_DEFAULT, makeCanvas } from './feel-base.js';
 import { paintCrownCoin15, paintGummy15 } from './feel-art.js';
 
-// ---------------------------------------------------------------- painted tray geometry (img/tray.jpg, 1024x1024)
+// ---------------------------------------------------------------- painted tray geometry (img/tray.avif, 1024x1024)
 // Measured on the painted image: tray centre (508, 510) px, outer rim radius 428 px.
 // A 431 px square around that centre maps onto the old tray sprite: centre (0, 0), outer radius 109.5.
 const R16_TRAY_SRC = { cx: 508, cy: 510, r: 431 };
@@ -24,7 +24,7 @@ function r16LoadTray() {
     r15MenuCache.clear();
     try { paintMenuJar15(); } catch (err) { /* ignore */ }
   };
-  r16TrayImg.src = 'img/tray.jpg';
+  r16TrayImg.src = 'img/tray.avif';
   if (r16TrayImg.complete && r16TrayImg.naturalWidth) r16TrayReady = true;
 }
 
@@ -194,7 +194,7 @@ function installR15Look() {
   } catch (err) { /* ignore */ }
 }
 
-// Round 16: painted table (CSS background) and painted tray (img/tray.jpg) with the gummy coins and dot on top.
+// Round 16: painted table (CSS background) and painted tray (img/tray.avif) with the gummy coins and dot on top.
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   try { installR15Look(); } catch (err) { /* ignore */ }
 }
